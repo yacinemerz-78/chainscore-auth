@@ -138,48 +138,10 @@ export async function middleware(request: NextRequest) {
   }
 
   // ── Vérification essai / abonnement ──────────────────────────────────────
-  // Exclure :
-  // - /register/* : évite la boucle infinie vers /register/checkout
-  // - /api/*      : les routes API ont leur propre auth ; une redirection 302
-  //                 sur une route JSON casse les fetch() côté client
-  const isRegisterPath = pathname.startsWith("/register");
-  const isApiPath      = pathname.startsWith("/api");
-  const isSettingsPath = pathname.startsWith("/settings");
-  if (!isRegisterPath && !isApiPath && !isSettingsPath && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    try {
-      const serviceSupabase = createServerClient<any>(  // eslint-disable-line @typescript-eslint/no-explicit-any
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.SUPABASE_SERVICE_ROLE_KEY!,
-        {
-          cookies: {
-            getAll() { return []; },
-            setAll() {},
-          },
-        }
-      );
-
-      const { data: sub } = await serviceSupabase
-        .from("subscriptions")
-        .select("status, trial_end, current_period_end")
-        .eq("user_id", user.id)
-        .maybeSingle();
-
-      const now = Date.now();
-      const isActive   = sub?.status === "active";
-      const isTrialing = sub?.status === "trialing" && sub.trial_end && new Date(sub.trial_end).getTime() > now;
-      const hasAccess  = isActive || isTrialing;
-
-      if (!hasAccess) {
-        console.warn(`[middleware] ⛔ Accès bloqué — user=${user.email} status=${sub?.status ?? "none"} trial_end=${sub?.trial_end ?? "null"}`);
-        const url = request.nextUrl.clone();
-        url.pathname = "/register/checkout";
-        return NextResponse.redirect(url);
-      }
-    } catch (err) {
-      // En cas d'erreur DB, on laisse passer plutôt que de bloquer à tort.
-      console.error("[middleware] Erreur vérification abonnement :", err);
-    }
-  }
+  // Intentionnellement absente du middleware Edge (timeout trop court pour
+  // deux requêtes réseau séquentielles sur Vercel Hobby).
+  // La vérification abonnement est déléguée à app/page.tsx (Server Component)
+  // qui redirige vers /register/checkout si l'abonnement est expiré.
 
   return supabaseResponse;
 }
