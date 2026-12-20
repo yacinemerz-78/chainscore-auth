@@ -15,6 +15,7 @@ import { signIn, requestPasswordReset } from "@/app/api/auth/actions";
 import Logo from "@/components/ui/Logo";
 import BiometricButton from "@/components/ui/BiometricButton";
 import OAuthButtons from "@/components/ui/OAuthButtons";
+import LegalLinks from "@/components/legal/LegalLinks";
 
 const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://chainscore-app.vercel.app";
 
@@ -187,6 +188,7 @@ function LoginPageClient() {
             Essayer gratuitement 30 jours →
           </Link>
         </p>
+        <LegalLinks className="mt-6" />
       </div>
     </main>
   );

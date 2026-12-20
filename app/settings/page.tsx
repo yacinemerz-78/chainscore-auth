@@ -6,6 +6,7 @@
  */
 import { redirect } from "next/navigation";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
+import LegalLinks from "@/components/legal/LegalLinks";
 import Logo from "@/components/ui/Logo";
 import Link from "next/link";
 
@@ -78,6 +79,8 @@ export default async function SettingsPage() {
             )}
           </div>
         </div>
+
+        <LegalLinks className="pt-2" />
       </main>
     </div>
   );

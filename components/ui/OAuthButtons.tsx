@@ -12,6 +12,7 @@
  * Cela évite l'erreur Supabase "Unsupported provider" quand un provider
  * n'est pas activé dans Authentication → Providers.
  */
+import Link from "next/link";
 import { useTransition } from "react";
 import { Loader2 } from "lucide-react";
 import { signInWithOAuth } from "@/app/api/auth/actions";
@@ -98,6 +99,12 @@ export default function OAuthButtons({ onError }: Props) {
           <span>Continuer avec {p.label}</span>
         </button>
       ))}
+      <p className="text-center text-xs text-ink leading-relaxed">
+        En continuant, tu acceptes les{" "}
+        <Link href="/cgu" target="_blank" rel="noopener noreferrer" className="text-gold hover:underline">CGU</Link>{" "}
+        et la{" "}
+        <Link href="/confidentialite" target="_blank" rel="noopener noreferrer" className="text-gold hover:underline">politique de confidentialité</Link>.
+      </p>
     </div>
   );
 }

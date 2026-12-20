@@ -10,6 +10,7 @@ import { redirect } from "next/navigation";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { logActivity } from "@/lib/activity";
 import { getAdminEmails, isAdminEmail } from "@/lib/admin";
+import { LEGAL_VERSION } from "@/lib/legal";
 import type { Provider } from "@supabase/supabase-js";
 
 const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://chainscore-app.vercel.app";
@@ -132,6 +133,11 @@ export async function signUp(formData: FormData) {
 
   if (!email || !password) return { error: "Email et mot de passe requis." };
   if (password.length < 8)  return { error: "Le mot de passe doit contenir au moins 8 caractères." };
+  // Consentement obligatoire, vérifié côté serveur (le bouton désactivé côté client ne suffit pas)
+  const accepted = formData.get("accept_terms");
+  if (accepted !== "on" && accepted !== "true") {
+    return { error: "Merci d'accepter les conditions générales d'utilisation et la politique de confidentialité pour créer ton compte." };
+  }
 
   const { data, error } = await supabase.auth.signUp({
     email,
@@ -149,7 +155,8 @@ export async function signUp(formData: FormData) {
       event_type: "signup",
       user_id:    data.user.id,
       user_email: data.user.email,
-      metadata:   { method: "email" },
+      // Preuve du consentement : version des textes acceptés (la date est celle de l'événement)
+      metadata:   { method: "email", terms_accepted: true, legal_version: LEGAL_VERSION },
     });
 
     // Filet de sécurité : s'assure qu'une ligne existe dans profiles même si le

@@ -10,6 +10,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { isAdminEmail } from "@/lib/admin";
+import LegalLinks from "@/components/legal/LegalLinks";
 import Logo from "@/components/ui/Logo";
 import { CheckCircle2, Zap, Bell, Shield, ArrowRight } from "lucide-react";
 import Showreel from "@/components/landing/Showreel";
@@ -343,6 +344,9 @@ export default async function LandingPage() {
           <Link href="/login" className="text-xs text-ink hover:text-gold transition-colors">
             Se connecter
           </Link>
+        </div>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-8">
+          <LegalLinks />
         </div>
       </footer>
 

@@ -25,6 +25,9 @@ const PUBLIC_PATHS = [
   "/",           // landing page publique
   "/login",
   "/register",
+  "/mentions-legales",     // pages légales : toujours lisibles, connecté ou non
+  "/confidentialite",
+  "/cgu",
   "/auth/callback",
   "/auth/reset",           // retour du lien « mot de passe oublié » (échange du code, pas encore de session)
   "/api/webauthn",

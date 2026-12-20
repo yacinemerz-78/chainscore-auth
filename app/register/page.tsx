@@ -8,6 +8,7 @@ import Link from "next/link";
 import { Eye, EyeOff, Loader2, Mail, Lock, User, CheckCircle2 } from "lucide-react";
 import { signUp } from "@/app/api/auth/actions";
 import Logo from "@/components/ui/Logo";
+import LegalLinks from "@/components/legal/LegalLinks";
 
 export default function RegisterPage() {
   const [isPending, startTransition] = useTransition();
@@ -16,6 +17,7 @@ export default function RegisterPage() {
   const [password,  setPassword] = useState("");
   const [fullName,  setFullName] = useState("");
   const [showPass,  setShowPass] = useState(false);
+  const [accepted,  setAccepted] = useState(false);   // consentement CGU + confidentialité (obligatoire)
   const [error,     setError]    = useState<string | null>(null);
   const [success,   setSuccess]  = useState<string | null>(null);
 
@@ -202,16 +204,30 @@ export default function RegisterPage() {
               )}
             </div>
 
-            {/* CGU */}
-            <p className="text-xs text-ink leading-relaxed">
-              En créant un compte, tu acceptes que tes données soient utilisées uniquement
-              pour te fournir le service MyChainScore. Aucune revente de données.
-            </p>
+            {/* Consentement : case à cocher obligatoire, liens réels vers les pages légales */}
+            <div className="flex items-start gap-3">
+              <input
+                id="accept_terms"
+                name="accept_terms"
+                type="checkbox"
+                required
+                checked={accepted}
+                onChange={(e) => setAccepted(e.target.checked)}
+                className="mt-0.5 h-4 w-4 flex-shrink-0 rounded border-line bg-panel-2 accent-gold"
+              />
+              <label htmlFor="accept_terms" className="text-xs text-ink leading-relaxed cursor-pointer">
+                J&apos;ai lu et j&apos;accepte les{" "}
+                <Link href="/cgu" target="_blank" rel="noopener noreferrer" className="text-gold hover:underline">conditions générales d&apos;utilisation</Link>{" "}
+                et la{" "}
+                <Link href="/confidentialite" target="_blank" rel="noopener noreferrer" className="text-gold hover:underline">politique de confidentialité</Link>.
+                Tes données servent uniquement à te fournir le service ; aucune revente.
+              </label>
+            </div>
 
             {/* Bouton */}
             <button
               type="submit"
-              disabled={isPending || !email || !password || password.length < 8}
+              disabled={isPending || !email || !password || password.length < 8 || !accepted}
               className="btn-primary flex items-center justify-center gap-2 mt-2"
             >
               {isPending ? (
@@ -225,6 +241,8 @@ export default function RegisterPage() {
             </button>
           </form>
         </div>
+
+        <LegalLinks className="mt-6" />
 
         {/* Lien connexion */}
         <p className="text-center text-sm text-ink mt-6">
