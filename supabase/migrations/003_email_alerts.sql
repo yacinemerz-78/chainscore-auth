@@ -4,6 +4,19 @@
 -- ni doublon. Retour arrière : 003_email_alerts_rollback.sql
 -- =============================================================================
 
+-- ── 0. Fonction de mise à jour de updated_at ────────────────────────────────
+-- Absente de la base de production (constaté à l'exécution) : créée ici.
+-- `create or replace` : sans effet si elle existe déjà avec le même rôle.
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
 -- ── 1. Réglages d'alertes (un enregistrement par utilisateur) ────────────────
 create table if not exists public.alert_settings (
   user_id        uuid        primary key references public.profiles(id) on delete cascade,

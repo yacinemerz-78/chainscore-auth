@@ -5,3 +5,4 @@
 -- =============================================================================
 drop table if exists public.alert_state;
 drop table if exists public.alert_settings;
+-- La fonction public.set_updated_at() est volontairement conservée (réutilisable, sans effet seule).
