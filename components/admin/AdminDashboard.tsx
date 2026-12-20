@@ -101,7 +101,11 @@ export default function AdminDashboard({ adminEmail, adminName }: AdminDashboard
   // ── Fetch stats ────────────────────────────────────────────────────────────
   const fetchStats = useCallback(async () => {
     const res = await fetch("/api/admin/stats");
-    if (res.ok) setStats(await res.json());
+    if (res.ok) { setStats(await res.json()); return; }
+    // Erreur visible (avant : silence et compteurs vides)
+    const d = await res.json().catch(() => null);
+    showToast(d?.error ?? `Compteurs indisponibles (erreur ${res.status})`, "err");
+    console.error("[AdminDashboard] fetchStats error:", res.status, d);
   }, []);
 
   // ── Fetch users ────────────────────────────────────────────────────────────
@@ -129,6 +133,10 @@ export default function AdminDashboard({ adminEmail, adminName }: AdminDashboard
     if (res.ok) {
       const data = await res.json();
       setLogs(data.logs);
+    } else {
+      const d = await res.json().catch(() => null);
+      showToast(d?.error ?? `Journal indisponible (erreur ${res.status})`, "err");
+      console.error("[AdminDashboard] fetchActivity error:", res.status, d);
     }
   }, []);
 
@@ -195,17 +203,36 @@ export default function AdminDashboard({ adminEmail, adminName }: AdminDashboard
           .admin-header-search { flex-direction: row !important; align-items: center !important; }
         }
         .user-action-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+
+        /* En-tête : sur téléphone (< 640 px) il passe sur deux lignes — logo/badge + déconnexion en haut,
+           bouton « Accéder à l'application » pleine largeur en dessous (il sortait de l'écran avant). */
+        .admin-hdr { padding: 10px 16px; min-height: 60px; flex-wrap: wrap; row-gap: 10px; }
+        .admin-hdr-right { display: contents; }
+        .admin-hdr-email { display: none; }
+        .admin-hdr-logout { margin-left: auto; }
+        .admin-hdr-logout-label { display: none; }
+        .admin-hdr-app { order: 3; flex: 1 0 100%; justify-content: center; padding: 11px 14px !important; font-size: 14px !important; }
+        .admin-tabs { overflow-x: auto; padding: 0 8px !important; }
+        .admin-tabs button { padding: 0 12px !important; white-space: nowrap; flex-shrink: 0; }
+        @media (min-width: 420px) { .admin-hdr-logout-label { display: inline; } }
+        @media (min-width: 640px) {
+          .admin-hdr { padding: 0 24px; height: 60px; flex-wrap: nowrap; row-gap: 0; }
+          .admin-hdr-right { display: flex; align-items: center; gap: 12px; }
+          .admin-hdr-email { display: inline; }
+          .admin-hdr-logout { margin-left: 0; }
+          .admin-hdr-app { order: 0; flex: 0 0 auto; padding: 5px 12px !important; font-size: 12px !important; }
+          .admin-tabs { padding: 0 24px !important; }
+          .admin-tabs button { padding: 0 16px !important; }
+        }
       `}</style>
 
       {/* ── Header ─────────────────────────────────────────────────────────── */}
-      <header style={{
+      <header className="admin-hdr" style={{
         background: "#161b26",
         borderBottom: "1px solid #2a3347",
-        padding: "0 24px",
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        height: 60,
         flexShrink: 0,
         position: "sticky",
         top: 0,
@@ -226,35 +253,34 @@ export default function AdminDashboard({ adminEmail, adminName }: AdminDashboard
           }}>Admin</span>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span style={{ fontSize: 13, color: "#8b95a8" }}>{adminName ?? adminEmail}</span>
+        <div className="admin-hdr-right">
+          <span className="admin-hdr-email" style={{ fontSize: 13, color: "#8b95a8" }}>{adminName ?? adminEmail}</span>
           {/* Navigation complète (pas de fetch) : la route redirige vers l'application avec le jeton */}
-          <a href="/api/admin/app-link" style={{
+          <a href="/api/admin/app-link" className="admin-hdr-app" style={{
             background: "rgba(245,166,35,.12)", border: "1px solid rgba(245,166,35,.35)", borderRadius: 8,
             color: "#f5a623", padding: "5px 12px", cursor: "pointer", fontSize: 12, fontWeight: 600,
             display: "flex", alignItems: "center", gap: 5, textDecoration: "none",
           }}>
             Accéder à l&apos;application
           </a>
-          <form action={signOut}>
-            <button type="submit" style={{
+          <form action={signOut} className="admin-hdr-logout">
+            <button type="submit" aria-label="Déconnexion" style={{
               background: "none", border: "1px solid #2a3347", borderRadius: 8,
               color: "#8b95a8", padding: "5px 10px", cursor: "pointer", fontSize: 12,
               display: "flex", alignItems: "center", gap: 5,
               transition: "color .15s, border-color .15s",
             }}>
-              <LogOut size={13} /> Déconnexion
+              <LogOut size={13} /> <span className="admin-hdr-logout-label">Déconnexion</span>
             </button>
           </form>
         </div>
       </header>
 
       {/* ── Tab nav ────────────────────────────────────────────────────────── */}
-      <nav style={{
+      <nav className="admin-tabs" style={{
         background: "#161b26",
         borderBottom: "1px solid #2a3347",
         display: "flex",
-        padding: "0 24px",
         gap: 0,
       }}>
         {([

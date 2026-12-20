@@ -6,6 +6,7 @@ export const dynamic = "force-dynamic"; // désactive le cache Vercel sur cette 
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { isAdminEmail } from "@/lib/admin";
+import { logAdminError, isMissingTable } from "@/lib/admin-log";
 
 export async function GET(request: NextRequest) {
   const supabase = await createClient();
@@ -32,6 +33,13 @@ export async function GET(request: NextRequest) {
     .order("created_at", { ascending: false })
     .limit(limit);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) {
+    logAdminError("admin/activity", "lecture activity_log", error);
+    const missing = isMissingTable(error);
+    return NextResponse.json(
+      { error: missing ? "Le journal d'activité n'existe pas encore en base (migration 006 à exécuter)." : "Lecture du journal impossible : " + error.message, code: error.code ?? null },
+      { status: 500 }
+    );
+  }
   return NextResponse.json({ logs: data ?? [] });
 }

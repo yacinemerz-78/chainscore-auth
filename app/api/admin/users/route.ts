@@ -8,7 +8,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { logActivity } from "@/lib/activity";
 import type { SubscriptionStatus } from "@/types/supabase";
-import { isAdminEmail, adminEmailsInFilter } from "@/lib/admin";
+import { isAdminEmail, getAdminEmails } from "@/lib/admin";
+import { logAdminError } from "@/lib/admin-log";
 
 async function assertAdmin() {
   const supabase = await createClient();
@@ -64,8 +65,8 @@ export async function GET(request: NextRequest) {
     .order("email", { ascending: true })
     .range(from, from + limit - 1);
   // Les comptes de la liste ADMIN_EMAILS sont aussi des admins, même si leur role en base est NULL.
-  const adminIn = adminEmailsInFilter();
-  if (adminIn) profilesQuery = profilesQuery.not("email", "in", adminIn);
+  // (un « neq » par adresse : syntaxe PostgREST la plus simple, sans liste entre guillemets)
+  for (const adminMail of getAdminEmails()) profilesQuery = profilesQuery.neq("email", adminMail);
 
   if (search) {
     profilesQuery = profilesQuery.ilike("email", `%${search}%`);
@@ -73,7 +74,7 @@ export async function GET(request: NextRequest) {
 
   const { data: profiles, count, error } = await profilesQuery;
   if (error) {
-    console.error("[admin/users] erreur requête profiles :", error.message);
+    logAdminError("admin/users", "lecture profiles", error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
@@ -83,10 +84,11 @@ export async function GET(request: NextRequest) {
 
   // ── 2. Récupérer les abonnements pour ces profils ─────────────────────────
   const userIds = profiles.map((p) => p.id);
-  const { data: subscriptions } = await service
+  const { data: subscriptions, error: subsError } = await service
     .from("subscriptions")
     .select("user_id, status, trial_end, current_period_end, stripe_customer_id")
     .in("user_id", userIds);
+  if (subsError) logAdminError("admin/users", "lecture subscriptions", subsError);
 
   // ── 3. Récupérer les dates d'inscription depuis auth.users ────────────────
   // profiles n'a pas de colonne created_at en base → on lit auth.users via
@@ -97,7 +99,8 @@ export async function GET(request: NextRequest) {
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
     { auth: { autoRefreshToken: false, persistSession: false } }
   );
-  const { data: authUsersData } = await authAdmin.auth.admin.listUsers({ perPage: 1000 });
+  const { data: authUsersData, error: authListError } = await authAdmin.auth.admin.listUsers({ perPage: 1000 });
+  if (authListError) logAdminError("admin/users", "listUsers (auth)", authListError);
   const createdAtById: Record<string, string> = Object.fromEntries(
     (authUsersData?.users ?? []).map((u) => [u.id, u.created_at])
   );
@@ -146,7 +149,7 @@ export async function POST(request: NextRequest) {
       updated_at: new Date().toISOString(),
     }, { onConflict: "user_id" });
 
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) { logAdminError("admin/users", "set_subscription", error); return NextResponse.json({ error: error.message }, { status: 500 }); }
 
     await logActivity({
       event_type: "subscription_change",
@@ -162,12 +165,13 @@ export async function POST(request: NextRequest) {
     const days = (body.payload as { days?: number })?.days ?? 7;
     const newEnd = new Date(Date.now() + days * 86400000).toISOString();
 
-    await service.from("subscriptions").upsert({
+    const { error: extendError } = await service.from("subscriptions").upsert({
       user_id:  userId,
       status:   "trialing",
       trial_end: newEnd,
       updated_at: new Date().toISOString(),
     }, { onConflict: "user_id" });
+    if (extendError) { logAdminError("admin/users", "extend_trial", extendError); return NextResponse.json({ error: extendError.message }, { status: 500 }); }
 
     await logActivity({
       event_type: "admin_action",
@@ -185,7 +189,7 @@ export async function POST(request: NextRequest) {
       .delete()
       .eq("user_id", userId);
 
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) { logAdminError("admin/users", "reset_passkeys", error); return NextResponse.json({ error: error.message }, { status: 500 }); }
 
     await logActivity({
       event_type: "passkey_reset",
@@ -205,7 +209,8 @@ export async function POST(request: NextRequest) {
       process.env.SUPABASE_SERVICE_ROLE_KEY!,
       { auth: { autoRefreshToken: false, persistSession: false } }
     );
-    await adminClient.auth.admin.signOut(userId);
+    const { error: signOutError } = await adminClient.auth.admin.signOut(userId);
+    if (signOutError) { logAdminError("admin/users", "force_signout", signOutError); return NextResponse.json({ error: signOutError.message }, { status: 500 }); }
 
     await logActivity({
       event_type: "admin_action",
@@ -226,7 +231,7 @@ export async function POST(request: NextRequest) {
     );
     // Supprime l'utilisateur auth (cascade supprime le profile + subscriptions via FK)
     const { error } = await adminClient.auth.admin.deleteUser(userId);
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) { logAdminError("admin/users", "delete_user", error); return NextResponse.json({ error: error.message }, { status: 500 }); }
 
     await logActivity({
       event_type: "account_deleted",
