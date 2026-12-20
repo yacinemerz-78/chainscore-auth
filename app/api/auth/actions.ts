@@ -3,24 +3,23 @@
  * Server Actions d'authentification
  * - Email / password (signIn, signUp, signOut)
  * - OAuth (signInWithOAuth) → Google, GitHub, Apple
- * - Routage admin intelligent (ADMIN_EMAIL + rôle DB via service_role)
+ * - Routage admin intelligent (liste ADMIN_EMAILS + rôle DB via service_role)
  */
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { logActivity } from "@/lib/activity";
+import { getAdminEmails, isAdminEmail } from "@/lib/admin";
 import type { Provider } from "@supabase/supabase-js";
 
 const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://chainscore-app.vercel.app";
 const APP_URL      = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-const ADMIN_EMAIL  = process.env.ADMIN_EMAIL ?? "";
 
-// Alerte immédiate au démarrage si ADMIN_EMAIL n'est pas défini sur Vercel
-// → visible dans les logs Vercel Functions dès le premier appel à actions.ts
-if (!ADMIN_EMAIL) {
+// Alerte au démarrage si aucune adresse admin n'est configurée sur Vercel (ADMIN_EMAILS).
+if (getAdminEmails().length === 0) {
   console.warn(
-    "[auth/actions] ⚠️  ADMIN_EMAIL est vide ou manquant. " +
-    "L'admin sera redirigé vers /register/checkout au lieu de /admin. " +
+    "[auth/actions] ⚠️  ADMIN_EMAILS est vide ou manquant. " +
+    "Les administrateurs seront redirigés vers /register/checkout au lieu de /admin. " +
     "Configure cette variable dans Vercel → Settings → Environment Variables."
   );
 }
@@ -53,25 +52,11 @@ async function hasActiveSubscription(userId: string): Promise<boolean> {
 
 /** Détermine où rediriger après connexion selon le rôle et le statut d'abonnement */
 async function getPostLoginRedirect(userId: string, email: string): Promise<string> {
-  // ── DIAGNOSTIC BLOC — logs exhaustifs pour Vercel Functions ────────────────
-  const rawAdminEmail = process.env.ADMIN_EMAIL;
-  const adminEmailTrimmed = (rawAdminEmail ?? "").trim();
-  const emailTrimmed = email.trim();
-
-  console.log("[auth/actions][diag] ─────────────────────────────────────────");
-  console.log(`[auth/actions][diag] email reçu         : "${email}"`);
-  console.log(`[auth/actions][diag] email.trim()       : "${emailTrimmed}"`);
-  console.log(`[auth/actions][diag] ADMIN_EMAIL raw     : ${rawAdminEmail === undefined ? "UNDEFINED (variable absente sur Vercel)" : `"${rawAdminEmail}"`}`);
-  console.log(`[auth/actions][diag] ADMIN_EMAIL.trim()  : "${adminEmailTrimmed}"`);
-  console.log(`[auth/actions][diag] match (strict)      : ${email === rawAdminEmail}`);
-  console.log(`[auth/actions][diag] match (trim)        : ${emailTrimmed === adminEmailTrimmed}`);
-  console.log("[auth/actions][diag] ─────────────────────────────────────────");
-
   // 1. Admin → /admin
-  //    Comparaison avec trim() pour neutraliser espaces invisibles.
+  //    Liste ADMIN_EMAILS (comparaison insensible à la casse et aux espaces).
   //    Court-circuit ABSOLU : on retourne /admin sans aucune condition DB.
-  if (adminEmailTrimmed && emailTrimmed === adminEmailTrimmed) {
-    console.log(`[auth/actions] ✅ Admin identifié par email — redirection /admin forcée`);
+  if (isAdminEmail(email)) {
+    console.log(`[auth/actions] ✅ Admin identifié par la liste ADMIN_EMAILS — redirection /admin forcée`);
 
     // Lecture DB pour le log uniquement (n'affecte PAS la redirection)
     try {

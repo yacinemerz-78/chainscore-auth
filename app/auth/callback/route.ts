@@ -7,9 +7,9 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { logActivity } from "@/lib/activity";
+import { isAdminEmail } from "@/lib/admin";
 
 const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://chainscore-app.vercel.app";
-const ADMIN_EMAIL  = process.env.ADMIN_EMAIL ?? "";
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
@@ -41,24 +41,10 @@ export async function GET(request: Request) {
         metadata:   { provider: user.app_metadata?.provider ?? "unknown" },
       });
 
-      // 1. Routage admin (double vérification : ADMIN_EMAIL + rôle DB)
+      // 1. Routage admin (double vérification : liste ADMIN_EMAILS + rôle DB)
       //    Court-circuit : l'admin ne passe pas par la vérification d'abonnement
-      if (ADMIN_EMAIL && user.email === ADMIN_EMAIL) {
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("role")
-          .eq("id", user.id)
-          .single() as { data: { role: string } | null; error: unknown };
-
-        // Redirige vers /admin si :
-        //  - le rôle est explicitement 'admin' en base, OU
-        //  - le profil est absent (failsafe : évite de bloquer l'admin dans le tunnel checkout
-        //    si la ligne profiles n'a pas encore été créée)
-        if (profile?.role === "admin" || !profile) {
-          return NextResponse.redirect(`${origin}/admin`);
-        }
-        // Si le profil existe mais role !== 'admin' → on laisse passer au flux normal
-        // (ne devrait pas arriver si la DB est correctement configurée)
+      if (isAdminEmail(user.email)) {
+        return NextResponse.redirect(`${origin}/admin`);
       }
 
       // 2. next explicite (ex: magic link WebAuthn avec ?next=/register/checkout)

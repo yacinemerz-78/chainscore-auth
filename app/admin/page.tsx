@@ -3,15 +3,14 @@
  * Accessible uniquement si role='admin' (vérifié en middleware)
  *
  * Stratégie d'accès en deux niveaux :
- * 1. Bypass ADMIN_EMAIL : si user.email === ADMIN_EMAIL → accès immédiat,
+ * 1. Liste ADMIN_EMAILS : si l'adresse y figure → accès immédiat,
  *    indépendamment du rôle en base (failsafe si profil absent ou mal configuré)
- * 2. Vérification rôle DB : pour les admins dont l'email ≠ ADMIN_EMAIL
+ * 2. Vérification rôle DB : pour les admins dont l'adresse n'est pas dans la liste
  */
 import { redirect } from "next/navigation";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import AdminDashboard from "@/components/admin/AdminDashboard";
-
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "";
+import { isAdminEmail } from "@/lib/admin";
 
 export default async function AdminPage() {
   // createClient() pour vérifier la session auth (cookies)
@@ -23,20 +22,17 @@ export default async function AdminPage() {
     redirect("/login");
   }
 
-  const userEmailTrimmed  = (user.email ?? "").trim();
-  const adminEmailTrimmed = ADMIN_EMAIL.trim();
-
-  // ── Niveau 1 : bypass ADMIN_EMAIL ─────────────────────────────────────────
-  // Si l'email correspond à ADMIN_EMAIL → accès accordé sans vérifier la DB.
+  // ── Niveau 1 : liste ADMIN_EMAILS ─────────────────────────────────────────
+  // Si l'adresse figure dans la liste → accès accordé sans vérifier la DB.
   // Failsafe critique : fonctionne même si public.profiles est absent ou
   // si le rôle n'a pas encore été mis à jour en base.
-  if (adminEmailTrimmed && userEmailTrimmed === adminEmailTrimmed) {
-    console.log(`[admin/page] ✅ Bypass ADMIN_EMAIL — accès accordé pour ${user.email}`);
+  if (isAdminEmail(user.email)) {
+    console.log(`[admin/page] ✅ Liste ADMIN_EMAILS — accès accordé pour ${user.email}`);
     return <AdminDashboard adminEmail={user.email!} adminName={null} />;
   }
 
   // ── Niveau 2 : vérification rôle DB ───────────────────────────────────────
-  // Pour les admins dont l'email ≠ ADMIN_EMAIL (rôle configuré directement en DB)
+  // Pour les admins hors liste (rôle configuré directement en DB)
   const serviceSupabase = createAdminClient();
   const { data: profile, error: profileError } = await serviceSupabase
     .from("profiles")

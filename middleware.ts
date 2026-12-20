@@ -2,7 +2,7 @@
  * Middleware Next.js — Session Supabase + protection des routes
  *
  * Logique de routage :
- * - /admin/* → réservé role='admin' (vérifié via DB avec service_role) + ADMIN_EMAIL
+ * - /admin/* → réservé role='admin' (vérifié via DB avec service_role) + liste ADMIN_EMAILS
  * - Routes protégées non-admin → redirige vers /login si non connecté
  * - Routes publiques → toujours accessibles
  *
@@ -12,12 +12,12 @@
  */
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { getAdminEmails, isAdminEmail } from "@/lib/admin";
 
-const ADMIN_EMAIL  = process.env.ADMIN_EMAIL ?? "";
 const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://chainscore-app.vercel.app";
 
-if (!ADMIN_EMAIL) {
-  console.error("[middleware] ⛔ ADMIN_EMAIL manquant — /admin inaccessible pour tout le monde. Configure cette variable sur Vercel.");
+if (getAdminEmails().length === 0) {
+  console.error("[middleware] ⛔ ADMIN_EMAILS manquant — seuls les profils role='admin' en base accèdent à /admin. Configure cette variable sur Vercel.");
 }
 
 // Routes toujours accessibles sans auth
@@ -80,21 +80,15 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(url);
     }
 
-    console.log(`[middleware] /admin — user="${user.email}" ADMIN_EMAIL="${ADMIN_EMAIL}"`);
-
-    // Court-circuit ABSOLU : si email === ADMIN_EMAIL (trim), on laisse passer
-    // sans aucune query DB (la query DB peut échouer en Edge Runtime ou sur RLS).
-    // La vérification de rôle fine est déléguée à app/admin/page.tsx.
-    const adminEmailTrimmed = ADMIN_EMAIL.trim();
-    const userEmailTrimmed  = (user.email ?? "").trim();
-
-    if (adminEmailTrimmed && userEmailTrimmed === adminEmailTrimmed) {
-      console.log(`[middleware] ✅ Admin email match — accès /admin accordé`);
+    // Court-circuit : adresse présente dans la liste ADMIN_EMAILS → on laisse passer sans query DB
+    // (la query DB peut échouer en Edge Runtime ou sur RLS). Le contrôle fin est refait par app/admin/page.tsx.
+    if (isAdminEmail(user.email)) {
+      console.log(`[middleware] ✅ Admin (liste ADMIN_EMAILS) — accès /admin accordé`);
       return supabaseResponse;
     }
 
-    // Vérification rôle en base via service_role pour les admins sans ADMIN_EMAIL
-    // (cas où le rôle est 'admin' en DB mais email différent de ADMIN_EMAIL)
+    // Vérification rôle en base via service_role pour les admins hors liste
+    // (cas où le rôle est 'admin' en DB mais l'adresse n'est pas dans ADMIN_EMAILS)
     if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
       const serviceSupabase = createServerClient<any>(  // eslint-disable-line @typescript-eslint/no-explicit-any
         process.env.NEXT_PUBLIC_SUPABASE_URL!,

@@ -5,18 +5,15 @@ export const dynamic = "force-dynamic"; // désactive le cache Vercel sur cette 
 
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
-
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "";
+import { isAdminEmail } from "@/lib/admin";
 
 export async function GET(request: NextRequest) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
 
-  // Bypass ADMIN_EMAIL (même logique que middleware et admin/page.tsx)
-  const adminEmailTrimmed = ADMIN_EMAIL.trim();
-  const userEmailTrimmed  = (user.email ?? "").trim();
-  const isAdminByEmail    = adminEmailTrimmed && userEmailTrimmed === adminEmailTrimmed;
+  // Liste ADMIN_EMAILS (même logique que middleware et admin/page.tsx)
+  const isAdminByEmail = isAdminEmail(user.email);
 
   if (!isAdminByEmail) {
     // Fallback : vérification rôle en DB via service_role (bypass RLS)

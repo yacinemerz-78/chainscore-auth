@@ -8,8 +8,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { logActivity } from "@/lib/activity";
 import type { SubscriptionStatus } from "@/types/supabase";
-
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "";
+import { isAdminEmail, adminEmailsInFilter } from "@/lib/admin";
 
 async function assertAdmin() {
   const supabase = await createClient();
@@ -21,11 +20,10 @@ async function assertAdmin() {
     return null;
   }
 
-  // Bypass ADMIN_EMAIL (même logique que middleware et admin/page.tsx)
-  const adminEmailTrimmed = ADMIN_EMAIL.trim();
-  const userEmailTrimmed  = (user.email ?? "").trim();
-  if (adminEmailTrimmed && userEmailTrimmed === adminEmailTrimmed) {
-    console.log(`[admin/users] assertAdmin: admin identifié par email (${userEmailTrimmed})`);
+  // Liste ADMIN_EMAILS (même logique que middleware et admin/page.tsx)
+  const userEmailTrimmed = (user.email ?? "").trim();
+  if (isAdminEmail(user.email)) {
+    console.log(`[admin/users] assertAdmin: admin identifié par la liste ADMIN_EMAILS`);
     return user;
   }
 
@@ -65,6 +63,9 @@ export async function GET(request: NextRequest) {
     .or("role.is.null,role.neq.admin")
     .order("email", { ascending: true })
     .range(from, from + limit - 1);
+  // Les comptes de la liste ADMIN_EMAILS sont aussi des admins, même si leur role en base est NULL.
+  const adminIn = adminEmailsInFilter();
+  if (adminIn) profilesQuery = profilesQuery.not("email", "in", adminIn);
 
   if (search) {
     profilesQuery = profilesQuery.ilike("email", `%${search}%`);

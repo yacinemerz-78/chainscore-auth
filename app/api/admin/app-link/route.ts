@@ -7,7 +7,7 @@
  *
  * Sécurité :
  *  - identité vérifiée côté serveur avec getUser() (pas avec le seul contenu du cookie) ;
- *  - réservé à l'administrateur (ADMIN_EMAIL ou rôle « admin » en base), comme les autres routes admin ;
+ *  - réservé à l'administrateur (liste ADMIN_EMAILS ou rôle « admin » en base), comme les autres routes admin ;
  *  - le jeton voyage dans le fragment (jamais envoyé au serveur de destination, ni dans un Referer),
  *    la réponse n'est jamais mise en cache et n'écrit pas le jeton dans les journaux.
  */
@@ -15,8 +15,7 @@ export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
-
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "";
+import { isAdminEmail } from "@/lib/admin";
 const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://chainscore-app.vercel.app";
 
 function redirectTo(url: string) {
@@ -33,9 +32,7 @@ export async function GET(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return redirectTo(`${origin}/login`);
 
-  const adminEmail = ADMIN_EMAIL.trim();
-  const isAdminByEmail = !!adminEmail && (user.email ?? "").trim() === adminEmail;
-  if (!isAdminByEmail) {
+  if (!isAdminEmail(user.email)) {
     const { data: profile } = await createAdminClient().from("profiles").select("role").eq("id", user.id).single();
     if (profile?.role !== "admin") return redirectTo(`${origin}/login`);
   }
@@ -50,6 +47,7 @@ export async function GET(request: NextRequest) {
   const hash =
     `#access_token=${encodeURIComponent(session.access_token)}` +
     `&refresh_token=${encodeURIComponent(session.refresh_token ?? "")}` +
-    `&expires_in=${expiresIn}`;
+    `&expires_in=${expiresIn}` +
+    `&admin=1`; // simple indicateur d'affichage côté app (lien « Retour admin ») : aucun droit n'en découle
   return redirectTo(`${MAIN_APP_URL}/${hash}`);
 }

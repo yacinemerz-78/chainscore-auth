@@ -6,8 +6,7 @@ export const dynamic = "force-dynamic"; // désactive le cache Vercel sur cette 
 
 import { NextResponse } from "next/server";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
-
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "";
+import { isAdminEmail, adminEmailsInFilter } from "@/lib/admin";
 
 export async function GET() {
   // Vérifier que c'est bien l'admin connecté
@@ -15,10 +14,8 @@ export async function GET() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
 
-  // Bypass ADMIN_EMAIL (même logique que middleware et admin/page.tsx)
-  const adminEmailTrimmed = ADMIN_EMAIL.trim();
-  const userEmailTrimmed  = (user.email ?? "").trim();
-  const isAdminByEmail    = adminEmailTrimmed && userEmailTrimmed === adminEmailTrimmed;
+  // Liste ADMIN_EMAILS (même logique que middleware et admin/page.tsx)
+  const isAdminByEmail = isAdminEmail(user.email);
 
   if (!isAdminByEmail) {
     // Fallback : vérification rôle en DB via service_role (bypass RLS)
@@ -42,11 +39,17 @@ export async function GET() {
     resActive,
     resCanceled,
   ] = await Promise.all([
-    // Inscrits = tous les comptes (profils). L'ancien filtre « role <> 'admin' » excluait en
-    // plus toute ligne dont `role` est NULL (en SQL, NULL <> 'admin' n'est pas vrai).
-    service
-      .from("profiles")
-      .select("*", { count: "exact", head: true }),
+    // Inscrits = comptes clients : on retire les admins (role='admin' ou adresse de ADMIN_EMAILS)
+    // mais PAS les profils à role NULL (en SQL, NULL <> 'admin' n'est pas vrai : d'où le « is.null » explicite).
+    (() => {
+      let q = service
+        .from("profiles")
+        .select("*", { count: "exact", head: true })
+        .or("role.is.null,role.neq.admin");
+      const adminIn = adminEmailsInFilter();
+      if (adminIn) q = q.not("email", "in", adminIn);
+      return q;
+    })(),
     // Essais EN COURS = statut trialing et fin d'essai non dépassée.
     service
       .from("subscriptions")
