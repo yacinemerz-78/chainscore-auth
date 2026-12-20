@@ -8,7 +8,7 @@
  * 2. Vérification rôle DB : pour les admins dont l'email ≠ ADMIN_EMAIL
  */
 import { redirect } from "next/navigation";
-import { createClient, createServiceClient } from "@/lib/supabase/server";
+import { createClient, createAdminClient } from "@/lib/supabase/server";
 import AdminDashboard from "@/components/admin/AdminDashboard";
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "";
@@ -37,7 +37,7 @@ export default async function AdminPage() {
 
   // ── Niveau 2 : vérification rôle DB ───────────────────────────────────────
   // Pour les admins dont l'email ≠ ADMIN_EMAIL (rôle configuré directement en DB)
-  const serviceSupabase = await createServiceClient();
+  const serviceSupabase = createAdminClient();
   const { data: profile, error: profileError } = await serviceSupabase
     .from("profiles")
     .select("role, email")

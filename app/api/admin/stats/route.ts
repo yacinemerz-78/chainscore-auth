@@ -5,8 +5,7 @@
 export const dynamic = "force-dynamic"; // désactive le cache Vercel sur cette route
 
 import { NextResponse } from "next/server";
-import { createServiceClient } from "@/lib/supabase/server";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, createClient } from "@/lib/supabase/server";
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "";
 
@@ -23,7 +22,7 @@ export async function GET() {
 
   if (!isAdminByEmail) {
     // Fallback : vérification rôle en DB via service_role (bypass RLS)
-    const service = await createServiceClient();
+    const service = createAdminClient();
     const { data: profile } = await service.from("profiles").select("role").eq("id", user.id).single();
     if (profile?.role !== "admin") return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
   }
@@ -32,7 +31,10 @@ export async function GET() {
   // La fonction SQL `get_admin_stats()` peut retourner NULL si elle n'est pas
   // encore déployée sur le projet Supabase. On calcule ici les mêmes valeurs
   // avec des requêtes simples via service_role (bypass RLS garanti).
-  const service = await createServiceClient();
+  // createAdminClient : vraie clé service_role, sans session utilisateur (sinon la RLS
+  // de l'admin connecté s'appliquerait et tous les compteurs retomberaient à 0).
+  const service = createAdminClient();
+  const nowIso = new Date().toISOString();
 
   const [
     resUsers,
@@ -40,14 +42,17 @@ export async function GET() {
     resActive,
     resCanceled,
   ] = await Promise.all([
+    // Inscrits = tous les comptes (profils). L'ancien filtre « role <> 'admin' » excluait en
+    // plus toute ligne dont `role` est NULL (en SQL, NULL <> 'admin' n'est pas vrai).
     service
       .from("profiles")
-      .select("*", { count: "exact", head: true })
-      .neq("role", "admin"),
+      .select("*", { count: "exact", head: true }),
+    // Essais EN COURS = statut trialing et fin d'essai non dépassée.
     service
       .from("subscriptions")
       .select("*", { count: "exact", head: true })
-      .eq("status", "trialing"),
+      .eq("status", "trialing")
+      .or(`trial_end.is.null,trial_end.gt.${nowIso}`),
     service
       .from("subscriptions")
       .select("*", { count: "exact", head: true })

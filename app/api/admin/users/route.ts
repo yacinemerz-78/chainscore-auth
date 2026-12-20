@@ -5,7 +5,7 @@
 export const dynamic = "force-dynamic"; // désactive le cache Vercel sur cette route
 
 import { NextRequest, NextResponse } from "next/server";
-import { createClient, createServiceClient } from "@/lib/supabase/server";
+import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { logActivity } from "@/lib/activity";
 import type { SubscriptionStatus } from "@/types/supabase";
 
@@ -30,7 +30,7 @@ async function assertAdmin() {
   }
 
   // Fallback : vérification rôle en DB via service_role (bypass RLS)
-  const service = await createServiceClient();
+  const service = createAdminClient();
   const { data: profile, error: profileError } = await service
     .from("profiles").select("role").eq("id", user.id).single();
   if (profileError) console.warn("[admin/users] lecture profil:", profileError.message);
@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
   const limit  = 20;
   const from   = (page - 1) * limit;
 
-  const service = await createServiceClient();
+  const service = createAdminClient();
 
   // ── 1. Récupérer les profils (sans jointure) ──────────────────────────────
   // La jointure inline `subscriptions(…)` peut silencieusement retourner 0
@@ -130,7 +130,7 @@ export async function POST(request: NextRequest) {
 
   if (!action || !userId) return NextResponse.json({ error: "action et userId requis" }, { status: 400 });
 
-  const service = await createServiceClient();
+  const service = createAdminClient();
 
   // Récupérer l'email pour le log
   const { data: target } = await service.from("profiles").select("email").eq("id", userId).single();

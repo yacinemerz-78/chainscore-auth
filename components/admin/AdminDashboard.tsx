@@ -228,6 +228,14 @@ export default function AdminDashboard({ adminEmail, adminName }: AdminDashboard
 
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <span style={{ fontSize: 13, color: "#8b95a8" }}>{adminName ?? adminEmail}</span>
+          {/* Navigation complète (pas de fetch) : la route redirige vers l'application avec le jeton */}
+          <a href="/api/admin/app-link" style={{
+            background: "rgba(245,166,35,.12)", border: "1px solid rgba(245,166,35,.35)", borderRadius: 8,
+            color: "#f5a623", padding: "5px 12px", cursor: "pointer", fontSize: 12, fontWeight: 600,
+            display: "flex", alignItems: "center", gap: 5, textDecoration: "none",
+          }}>
+            Accéder à l&apos;application
+          </a>
           <form action={signOut}>
             <button type="submit" style={{
               background: "none", border: "1px solid #2a3347", borderRadius: 8,
