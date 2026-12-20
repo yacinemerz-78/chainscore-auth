@@ -19,10 +19,6 @@ export interface Database {
           email: string;
           full_name: string | null;
           role: UserRole;
-          telegram_chat_id: string | null;
-          telegram_linked_at: string | null;
-          telegram_link_token: string | null;
-          telegram_token_expires: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -31,10 +27,6 @@ export interface Database {
           email: string;
           full_name?: string | null;
           role?: UserRole;
-          telegram_chat_id?: string | null;
-          telegram_linked_at?: string | null;
-          telegram_link_token?: string | null;
-          telegram_token_expires?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -42,10 +34,6 @@ export interface Database {
           email?: string;
           full_name?: string | null;
           role?: UserRole;
-          telegram_chat_id?: string | null;
-          telegram_linked_at?: string | null;
-          telegram_link_token?: string | null;
-          telegram_token_expires?: string | null;
           updated_at?: string;
         };
       };

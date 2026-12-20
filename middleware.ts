@@ -29,8 +29,6 @@ const PUBLIC_PATHS = [
   "/api/webauthn",
   "/api/auth",
   "/api/stripe/webhook",   // webhook Stripe — signature HMAC propre
-  "/api/telegram/webhook", // webhook Telegram — vérifié par X-Telegram-Bot-Api-Secret-Token
-  "/api/cron",             // crons Vercel — vérifiés par Authorization: Bearer CRON_SECRET
   "/_next",
   "/favicon",
 ];

@@ -1,7 +1,7 @@
 "use client";
 /**
  * Showreel — section interactive "Comment ça marche en action"
- * 3 étapes animées : formulaire actif → dashboard → Telegram
+ * 3 étapes animées : formulaire actif → dashboard → e-mail
  * Client Component (état + animations CSS)
  */
 import { useState, useEffect, useRef } from "react";
@@ -19,7 +19,7 @@ const STEPS = [
   },
   {
     id: 3,
-    label: "Briefing Telegram",
+    label: "Bilan par e-mail",
     sublabel: "Chaque matin à 8h00",
   },
 ];
@@ -220,7 +220,7 @@ function Step2() {
   );
 }
 
-/* ── Étape 3 : mockup bulle Telegram ───────────────────────────────────── */
+/* ── Étape 3 : mockup e-mail ───────────────────────────────────── */
 function Step3() {
   const lines = [
     { delay: 0,    text: "🌅 Bonjour ! Voici votre briefing crypto du matin." },
@@ -245,14 +245,14 @@ function Step3() {
       {/* Faux téléphone */}
       <div className="bg-panel-2 border border-line rounded-2xl overflow-hidden">
 
-        {/* Header Telegram */}
+        {/* En-tête e-mail */}
         <div className="bg-[#1e2535] px-4 py-3 flex items-center gap-3 border-b border-line">
-          <div className="w-9 h-9 rounded-full bg-[#2AABEE]/20 border border-[#2AABEE]/30 flex items-center justify-center text-sm">
-            🤖
+          <div className="w-9 h-9 rounded-full bg-gold/20 border border-gold/30 flex items-center justify-center text-sm">
+            ✉️
           </div>
           <div>
-            <p className="text-sm font-semibold text-ink-white">MyChainScore Bot</p>
-            <p className="text-xs text-[#2AABEE]">● en ligne</p>
+            <p className="text-sm font-semibold text-ink-white">MyChainScore</p>
+            <p className="text-xs text-gold">Votre bilan crypto du jour</p>
           </div>
           <div className="ml-auto text-xs text-ink">08:00</div>
         </div>
@@ -290,10 +290,7 @@ function Step3() {
 
         <div className="px-4 py-3 border-t border-line flex items-center gap-2 bg-[#161b26]">
           <div className="flex-1 bg-panel rounded-full px-4 py-2 text-xs text-ink">
-            Message…
-          </div>
-          <div className="w-8 h-8 rounded-full bg-[#2AABEE]/20 flex items-center justify-center text-sm">
-            ✈️
+            Reçu chaque matin dans votre boîte e-mail
           </div>
         </div>
       </div>
@@ -351,7 +348,7 @@ export default function Showreel() {
         </h2>
         <p className="mt-3 text-ink max-w-lg mx-auto">
           Voyez exactement ce que vous ferez — de l&apos;ajout de vos actifs à votre
-          briefing du matin sur Telegram.
+          bilan du matin par e-mail.
         </p>
       </div>
 

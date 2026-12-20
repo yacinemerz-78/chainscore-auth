@@ -105,8 +105,8 @@ export default async function LandingPage() {
 
           <p className="mt-6 text-lg text-ink leading-relaxed max-w-2xl mx-auto">
             Suivez vos positions, analysez vos performances en un coup d&apos;œil et recevez
-            chaque matin votre rapport personnalisé sur{" "}
-            <span className="text-ink-light font-medium">Telegram</span>.
+            chaque matin votre rapport personnalisé{" "}
+            <span className="text-ink-light font-medium">par e-mail</span>.
           </p>
 
           {/* CTA */}
@@ -135,7 +135,7 @@ export default async function LandingPage() {
             <span className="text-line">•</span>
             <span className="flex items-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5 text-up" />
-              Alertes Telegram incluses
+              Alertes e-mail incluses
             </span>
             <span className="text-line">•</span>
             <span className="flex items-center gap-1">
@@ -182,11 +182,11 @@ export default async function LandingPage() {
                 <Bell className="w-5 h-5 text-gold" />
               </div>
               <h3 className="text-lg font-semibold text-ink-white mb-3">
-                Alertes Telegram quotidiennes
+                Bilan quotidien par e-mail
               </h3>
               <p className="text-ink text-sm leading-relaxed">
                 Recevez chaque matin à heure fixe un résumé précis de vos positions
-                directement sur votre téléphone.
+                directement dans votre boîte e-mail.
               </p>
             </div>
 
@@ -213,7 +213,7 @@ export default async function LandingPage() {
               Prêt en 3 étapes
             </h2>
             <p className="mt-3 text-ink">
-              De zéro à votre premier rapport Telegram en moins de 5 minutes.
+              De zéro à votre premier rapport par e-mail en moins de 5 minutes.
             </p>
           </div>
 
@@ -234,8 +234,8 @@ export default async function LandingPage() {
               },
               {
                 step: "03",
-                title: "Connectez Telegram",
-                desc: "Liez votre compte Telegram et laissez MyChainScore travailler pour vous chaque matin.",
+                title: "Activez vos alertes e-mail",
+                desc: "Choisissez vos alertes et laissez MyChainScore travailler pour vous chaque matin.",
               },
             ].map(({ step, title, desc }) => (
               <div key={step} className="flex flex-col items-center text-center">
@@ -289,8 +289,8 @@ export default async function LandingPage() {
                 a: "Le score (de 0 à 100) synthétise l'état de votre portefeuille : diversification, performances globales et exposition au risque. Pas de jargon technique — juste un indicateur clair pour savoir si votre portefeuille est en bonne forme.",
               },
               {
-                q: "Le briefing Telegram est-il vraiment automatique ?",
-                a: "Oui. Chaque matin à 8h00, notre bot Telegram vous envoie un résumé personnalisé de vos positions sans aucune action de votre part. Vous avez votre rapport avant même d'ouvrir votre ordinateur.",
+                q: "Le bilan par e-mail est-il vraiment automatique ?",
+                a: "Oui. Chaque matin à 8h00, nous vous envoyons par e-mail un résumé personnalisé de vos positions sans aucune action de votre part. Vous avez votre rapport avant même d'ouvrir votre ordinateur.",
               },
               {
                 q: "Est-ce que mes données sont en sécurité ?",

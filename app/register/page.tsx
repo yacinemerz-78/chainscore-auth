@@ -75,7 +75,7 @@ export default function RegisterPage() {
           <ul className="space-y-2">
             {[
               "Scores automatiques pour tes cryptos",
-              "Alertes Telegram quotidiennes",
+              "Bilan crypto quotidien par e-mail",
               "Météo du marché simplifiée",
               "Aucun débit pendant 30 jours",
             ].map((item) => (
