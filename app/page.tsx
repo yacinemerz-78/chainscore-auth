@@ -325,10 +325,11 @@ export default async function LandingPage() {
           <div className="text-center mt-10">
             <p className="text-sm text-ink">
               Une autre question ?{" "}
-              <Link href="/login" className="text-gold hover:underline">
+              <a href="mailto:yacinemerz@gmail.com" className="text-gold hover:underline">
                 Contactez-nous
-              </Link>
+              </a>
             </p>
+            <p className="text-xs text-ink mt-1 select-all">yacinemerz@gmail.com</p>
           </div>
         </section>
 

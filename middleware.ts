@@ -26,6 +26,7 @@ const PUBLIC_PATHS = [
   "/login",
   "/register",
   "/auth/callback",
+  "/auth/reset",           // retour du lien « mot de passe oublié » (échange du code, pas encore de session)
   "/api/webauthn",
   "/api/auth",
   "/api/stripe/webhook",   // webhook Stripe — signature HMAC propre

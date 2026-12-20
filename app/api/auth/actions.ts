@@ -238,6 +238,54 @@ export async function signInWithOAuth(provider: Provider) {
   if (data.url) redirect(data.url);
 }
 
+// ── Mot de passe oublié ───────────────────────────────────────────────────────
+// Envoie le lien de réinitialisation. La réponse ne dit jamais si le compte existe
+// (Supabase répond « ok » pour une adresse inconnue) : pas d'énumération de comptes.
+// URL de retour à autoriser dans Supabase → Authentication → URL Configuration :
+//   ${APP_URL}/auth/reset   (sans paramètre de requête : correspondance exacte)
+export async function requestPasswordReset(emailRaw: string): Promise<{ ok: true } | { error: string }> {
+  const email = (typeof emailRaw === "string" ? emailRaw : "").trim().toLowerCase();
+  if (!email || email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    return { error: "Saisis une adresse e-mail valide." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${APP_URL}/auth/reset` });
+
+  if (error) {
+    // L'adresse n'est volontairement pas journalisée.
+    console.error("[auth/actions] reset password :", error.status ?? "", error.code ?? error.message);
+    if (error.status === 429 || /rate limit|too many/i.test(error.message)) {
+      return { error: "Trop de demandes. Réessaie dans quelques minutes." };
+    }
+    return { error: "Impossible d'envoyer l'e-mail pour le moment. Réessaie plus tard." };
+  }
+  return { ok: true };
+}
+
+// ── Nouveau mot de passe (après clic sur le lien reçu par e-mail) ─────────────
+export async function updatePassword(password: string, confirm: string): Promise<{ ok: true } | { error: string }> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Ce lien a expiré. Redemande un lien de réinitialisation depuis la page de connexion." };
+
+  if (typeof password !== "string" || password.length < 8) return { error: "Le mot de passe doit faire au moins 8 caractères." };
+  if (password.length > 72) return { error: "Le mot de passe est trop long (72 caractères maximum)." };
+  if (password !== confirm) return { error: "Les deux mots de passe ne correspondent pas." };
+
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    console.error("[auth/actions] update password :", error.status ?? "", error.code ?? error.message);
+    if (error.code === "same_password") return { error: "Le nouveau mot de passe doit être différent de l'ancien." };
+    if (error.code === "weak_password") return { error: "Ce mot de passe est trop faible. Choisis-en un plus long ou plus varié." };
+    return { error: "Impossible de modifier le mot de passe. Redemande un lien et réessaie." };
+  }
+
+  // Toutes les sessions sont fermées : la personne se reconnecte avec le nouveau mot de passe.
+  await supabase.auth.signOut();
+  return { ok: true };
+}
+
 // ── Déconnexion ────────────────────────────────────────────────────────────────
 export async function signOut() {
   const supabase = await createClient();

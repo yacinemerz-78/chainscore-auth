@@ -9,6 +9,13 @@ import {
   startAuthentication,
   browserSupportsWebAuthn,
 } from "@simplewebauthn/browser";
+import {
+  BiometricUserError,
+  BIOMETRIC_GENERIC,
+  friendlyBiometricError,
+  friendlyServerError,
+  readJsonSafe,
+} from "@/lib/webauthn-errors";
 
 interface Props {
   email?: string;
@@ -39,15 +46,15 @@ export default function BiometricButton({ email, onSuccess, onError }: Props) {
         body: JSON.stringify({ email: email || undefined }),
       });
 
-      if (!optionsRes.ok) {
-        const data = await optionsRes.json();
-        throw new Error(data.error ?? "Impossible de démarrer l'authentification.");
+      // Corps lu en sécurité : une page 404 (HTML) ne doit jamais remonter en « erreur JSON » à l'écran.
+      const options = await readJsonSafe(optionsRes);
+      if (!optionsRes.ok || !options || typeof options !== "object") {
+        throw new BiometricUserError(friendlyServerError(optionsRes.status, options));
       }
 
-      const options = await optionsRes.json();
-
       // 2. Invoquer l'API biométrique du navigateur (Face ID / Touch ID / Windows Hello)
-      const authResponse = await startAuthentication(options);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const authResponse = await startAuthentication(options as any);
 
       // 3. Envoyer la réponse au serveur pour vérification
       const verifyRes = await fetch("/api/webauthn/authenticate/verify", {
@@ -56,12 +63,12 @@ export default function BiometricButton({ email, onSuccess, onError }: Props) {
         body: JSON.stringify(authResponse),
       });
 
-      if (!verifyRes.ok) {
-        const data = await verifyRes.json();
-        throw new Error(data.error ?? "Authentification biométrique échouée.");
+      const result = (await readJsonSafe(verifyRes)) as
+        | { verified?: boolean; token?: string; email?: string; redirectUrl?: string }
+        | null;
+      if (!verifyRes.ok || !result) {
+        throw new BiometricUserError(friendlyServerError(verifyRes.status, result));
       }
-
-      const result = await verifyRes.json();
 
       if (result.verified && result.token && result.email) {
         // 4. Échanger le token contre une session Supabase
@@ -75,22 +82,17 @@ export default function BiometricButton({ email, onSuccess, onError }: Props) {
         });
 
         if (sessionError) {
-          throw new Error("Impossible de créer la session. Réessaie.");
+          throw new BiometricUserError("Impossible de créer la session. Réessaie.");
         }
 
-        onSuccess(result.redirectUrl);
+        onSuccess(result.redirectUrl ?? "");
       } else {
-        throw new Error("Réponse serveur inattendue.");
+        throw new BiometricUserError(BIOMETRIC_GENERIC);
       }
     } catch (err: unknown) {
-      // Erreur annulée par l'utilisateur — pas un vrai problème
-      if (err instanceof Error && err.name === "NotAllowedError") {
-        onError("Authentification annulée.");
-      } else if (err instanceof Error) {
-        onError(err.message);
-      } else {
-        onError("Erreur inconnue.");
-      }
+      // Détail technique réservé à la console ; l'utilisateur ne voit qu'un message clair.
+      console.warn("[biometric]", err instanceof Error ? err.name : typeof err);
+      onError(friendlyBiometricError(err));
     } finally {
       setLoading(false);
     }

@@ -11,7 +11,7 @@ import { useState, useTransition, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Eye, EyeOff, Loader2, Mail, Lock } from "lucide-react";
-import { signIn } from "@/app/api/auth/actions";
+import { signIn, requestPasswordReset } from "@/app/api/auth/actions";
 import Logo from "@/components/ui/Logo";
 import BiometricButton from "@/components/ui/BiometricButton";
 import OAuthButtons from "@/components/ui/OAuthButtons";
@@ -36,12 +36,38 @@ function LoginPageClient() {
   const [showPass,   setShowPass]   = useState(false);
   const [error,      setError]      = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [infoMsg,    setInfoMsg]    = useState<string | null>(null);
+  const [resetPending, startResetTransition] = useTransition();
+  const [resetCooldownUntil, setResetCooldownUntil] = useState(0);
 
   useEffect(() => {
     const err = searchParams.get("error");
     if (err === "callback_failed") setError("Lien de confirmation invalide ou expiré.");
     if (err === "exchange_failed")  setError("Erreur d'authentification. Réessaie.");
+    if (err === "reset_failed")     setError("Ce lien de réinitialisation est invalide ou a expiré. Redemande-en un avec « Mot de passe oublié ? ».");
+    if (searchParams.get("reset") === "ok") setInfoMsg("Mot de passe mis à jour. Connecte-toi avec ton nouveau mot de passe.");
   }, [searchParams]);
+
+  // « Mot de passe oublié ? » : envoie le lien à l'adresse saisie ci-dessus.
+  const handleForgotPassword = () => {
+    setError(null);
+    setInfoMsg(null);
+    if (!email.trim()) {
+      setError("Saisis d'abord ton adresse e-mail ci-dessus, puis clique sur « Mot de passe oublié ? ».");
+      return;
+    }
+    if (Date.now() < resetCooldownUntil) {
+      setError("Un e-mail vient d'être demandé. Patiente une minute avant d'en redemander un.");
+      return;
+    }
+    startResetTransition(async () => {
+      const result = await requestPasswordReset(email);
+      if ("error" in result) { setError(result.error); return; }
+      setResetCooldownUntil(Date.now() + 60_000);
+      // Même message que le compte existe ou non (aucune fuite d'information).
+      setInfoMsg("Si un compte existe pour cette adresse, un e-mail avec un lien de réinitialisation vient d'être envoyé. Pense à vérifier tes courriers indésirables.");
+    });
+  };
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -85,6 +111,7 @@ function LoginPageClient() {
 
         <div className="card">
           {error && <div className="alert-error mb-5" role="alert">{error}</div>}
+          {infoMsg && <div className="alert-success mb-5" role="status">{infoMsg}</div>}
           {successMsg && (
             <div className="alert-success mb-5 flex items-center gap-2" role="status">
               <Loader2 className="w-4 h-4 animate-spin" />{successMsg}
@@ -132,8 +159,9 @@ function LoginPageClient() {
                   className="w-4 h-4 rounded border-line bg-panel-2 text-gold focus:ring-gold/30 focus:ring-1" />
                 <span className="text-sm text-ink">Se souvenir de moi</span>
               </label>
-              <button type="button" className="text-sm text-gold hover:text-amber-400 transition-colors">
-                Mot de passe oublié ?
+              <button type="button" onClick={handleForgotPassword} disabled={resetPending}
+                className="text-sm text-gold hover:text-amber-400 transition-colors disabled:opacity-60">
+                {resetPending ? "Envoi…" : "Mot de passe oublié ?"}
               </button>
             </div>
 
@@ -149,14 +177,7 @@ function LoginPageClient() {
           <BiometricButton email={email} onSuccess={handleBiometricSuccess}
             onError={(msg) => msg && setError(msg)} />
 
-          {/* Séparateur OAuth */}
-          <div className="flex items-center gap-3 my-5">
-            <div className="flex-1 h-px bg-line" />
-            <span className="text-ink text-xs">ou continuer avec</span>
-            <div className="flex-1 h-px bg-line" />
-          </div>
-
-          {/* OAuth buttons */}
+          {/* Boutons OAuth : n'apparaissent que si un fournisseur est activé (NEXT_PUBLIC_OAUTH_*) */}
           <OAuthButtons onError={(msg) => setError(msg)} />
         </div>
 
