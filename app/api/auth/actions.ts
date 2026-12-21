@@ -7,10 +7,11 @@
  */
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { logActivity } from "@/lib/activity";
 import { getAdminEmails, isAdminEmail } from "@/lib/admin";
-import { LEGAL_VERSION } from "@/lib/legal";
+import { LEGAL_VERSION, TERMS_COOKIE } from "@/lib/legal";
 import type { Provider } from "@supabase/supabase-js";
 
 const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://chainscore-app.vercel.app";
@@ -212,7 +213,22 @@ export async function signUp(formData: FormData) {
 }
 
 // ── OAuth (Google / GitHub / Apple) ───────────────────────────────────────────
-export async function signInWithOAuth(provider: Provider) {
+export async function signInWithOAuth(provider: Provider, acceptedTerms?: boolean) {
+  // Consentement obligatoire AVANT de partir chez Google / GitHub / Apple (vérifié côté serveur).
+  if (acceptedTerms !== true) {
+    return { error: "Merci d'accepter les conditions générales d'utilisation et la politique de confidentialité pour continuer." };
+  }
+  // Preuve du consentement : cookie court (httpOnly) relu par /auth/callback, qui l'enregistre avec la version des textes.
+  // (Pas de paramètre dans l'URL de retour : Supabase exige une correspondance exacte avec la liste d'URL autorisées.)
+  const jar = await cookies();
+  jar.set(TERMS_COOKIE, LEGAL_VERSION, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure:   process.env.NODE_ENV === "production",
+    path:     "/",
+    maxAge:   30 * 60,
+  });
+
   const supabase = await createClient();
 
   const { data, error } = await supabase.auth.signInWithOAuth({

@@ -8,6 +8,8 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { logActivity } from "@/lib/activity";
 import { isAdminEmail } from "@/lib/admin";
+import { cookies } from "next/headers";
+import { TERMS_COOKIE } from "@/lib/legal";
 
 const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://chainscore-app.vercel.app";
 
@@ -34,11 +36,40 @@ export async function GET(request: Request) {
     const { data: { user } } = await supabase.auth.getUser();
 
     if (user) {
+      // Consentement : cookie posé par signInWithOAuth avant la redirection (jamais fourni par l'URL)
+      const jar = await cookies();
+      const consent = jar.get(TERMS_COOKIE)?.value;
+      const termsAccepted = !!consent;
+      jar.delete(TERMS_COOKIE);
+
+      // Compte tout juste créé sans consentement (parcours détourné ou cookie expiré) : on n'ouvre pas de session.
+      // Le compte reste sans accès ; au prochain essai, le consentement sera demandé puis enregistré.
+      const justCreated = Date.now() - new Date(user.created_at).getTime() < 5 * 60 * 1000;
+      // Ne concerne que les fournisseurs OAuth : la confirmation d'e-mail / le lien magique passent par ce même callback,
+      // et leur consentement a déjà été exigé et enregistré par le formulaire d'inscription.
+      const provider = user.app_metadata?.provider ?? "unknown";
+      const isOAuth  = provider !== "email" && provider !== "unknown";
+      if (isOAuth && justCreated && !termsAccepted) {
+        await logActivity({
+          event_type: "oauth_login",
+          user_id:    user.id,
+          user_email: user.email,
+          metadata:   { provider: user.app_metadata?.provider ?? "unknown", terms_accepted: false, refused: "consentement manquant" },
+        });
+        await supabase.auth.signOut();
+        return NextResponse.redirect(`${origin}/login?error=terms_required`);
+      }
+
       await logActivity({
         event_type: "oauth_login",
         user_id:    user.id,
         user_email: user.email,
-        metadata:   { provider: user.app_metadata?.provider ?? "unknown" },
+        metadata:   {
+          provider: user.app_metadata?.provider ?? "unknown",
+          terms_accepted: termsAccepted,
+          // version des textes acceptés (celle du cookie, posée au moment du clic) ; absente si aucun consentement
+          ...(termsAccepted ? { legal_version: consent } : {}),
+        },
       });
 
       // 1. Routage admin (double vérification : liste ADMIN_EMAILS + rôle DB)

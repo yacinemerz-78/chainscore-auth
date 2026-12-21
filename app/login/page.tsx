@@ -45,6 +45,7 @@ function LoginPageClient() {
     const err = searchParams.get("error");
     if (err === "callback_failed") setError("Lien de confirmation invalide ou expiré.");
     if (err === "exchange_failed")  setError("Erreur d'authentification. Réessaie.");
+    if (err === "terms_required")   setError("Pour créer ton compte, accepte d'abord les CGU et la politique de confidentialité, puis réessaie.");
     if (err === "reset_failed")     setError("Ce lien de réinitialisation est invalide ou a expiré. Redemande-en un avec « Mot de passe oublié ? ».");
     if (searchParams.get("reset") === "ok") setInfoMsg("Mot de passe mis à jour. Connecte-toi avec ton nouveau mot de passe.");
   }, [searchParams]);

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import LegalShell, { Section } from "@/components/legal/LegalShell";
-import Todo from "@/components/legal/Todo";
-import { PUBLISHER, SITE } from "@/lib/legal";
+import { PUBLISHER, SITE, DB_REGION } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Politique de confidentialité — MyChainScore",
@@ -20,7 +19,7 @@ export default function ConfidentialitePage() {
     >
       <Section title="1. Qui est responsable ?">
         <p>
-          Le responsable du traitement est <strong className="text-ink-white">{PUBLISHER.name}</strong> (voir les{" "}
+          Le responsable du traitement est <strong className="text-ink-white">{PUBLISHER.name}</strong> (marque {PUBLISHER.brand}), {PUBLISHER.status} (voir les{" "}
           <Link href="/mentions-legales" className="text-gold hover:underline">mentions légales</Link>). Contact pour toute question
           relative à vos données : <Mail />.
         </p>
@@ -33,7 +32,7 @@ export default function ConfidentialitePage() {
               <tr>
                 <th className="p-2 border-b border-line">Données</th>
                 <th className="p-2 border-b border-line">Finalité</th>
-                <th className="p-2 border-b border-line">Base légale <Todo>[à valider]</Todo></th>
+                <th className="p-2 border-b border-line">Base légale</th>
               </tr>
             </thead>
             <tbody className="align-top">
@@ -80,14 +79,14 @@ export default function ConfidentialitePage() {
         <p>Nous faisons appel à des prestataires techniques qui traitent des données pour notre compte :</p>
         <ul className="list-disc pl-5 space-y-1.5">
           <li><strong className="text-ink-white">Vercel</strong> — hébergement du site, de l&apos;application et des fonctions serveur.</li>
-          <li><strong className="text-ink-white">Supabase</strong> — authentification et base de données (comptes, abonnements, portefeuille synchronisé, réglages, journal). Région : <Todo>[à compléter : région de la base]</Todo>.</li>
+          <li><strong className="text-ink-white">Supabase</strong> — authentification et base de données (comptes, abonnements, portefeuille synchronisé, réglages, journal). Région : {DB_REGION}.</li>
           <li><strong className="text-ink-white">Stripe</strong> — paiement de l&apos;abonnement (saisie de la carte sur la page sécurisée de Stripe).</li>
           <li><strong className="text-ink-white">Resend</strong> — envoi des e-mails (alertes, bilan quotidien, e-mail de test).</li>
           <li><strong className="text-ink-white">CoinGecko</strong> — cours et indicateurs de marché. Les requêtes passent par nos serveurs : aucune donnée de compte ni de portefeuille ne leur est transmise.</li>
         </ul>
         <p>
-          Transferts hors Union européenne : certains de ces prestataires peuvent traiter des données hors de l&apos;UE.{" "}
-          <Todo>[à compléter : garanties applicables à chaque prestataire — clauses contractuelles types / cadre de protection des données UE-États-Unis — à confirmer dans leurs conditions]</Todo>.
+          La base de données est hébergée dans l&apos;Union européenne (Irlande). Certains prestataires (Vercel, Stripe, Resend) peuvent traiter des données aux États-Unis,
+          dans le cadre de leurs clauses contractuelles types et du cadre de protection des données UE–États-Unis (Data Privacy Framework) lorsqu&apos;ils y sont certifiés.
         </p>
       </Section>
 
@@ -114,10 +113,8 @@ export default function ConfidentialitePage() {
 
       <Section title="5. Combien de temps ?">
         <p>
-          Les données de votre compte sont conservées tant que le compte est actif. À votre demande, nous supprimons votre compte et les données qui y sont rattachées
-          (profil, abonnement, portefeuille synchronisé, réglages d&apos;alertes). Certaines informations peuvent être gardées plus longtemps lorsque la loi l&apos;impose
-          (par exemple les justificatifs de paiement) ou pour la sécurité (journal d&apos;activité).{" "}
-          <Todo>[à compléter : durées précises — compte inactif, journal d&apos;activité, justificatifs comptables]</Todo>.
+          Votre compte, votre portefeuille synchronisé et vos réglages sont conservés jusqu&apos;à la suppression du compte. Le journal d&apos;activité est conservé 12 mois.
+          Les justificatifs de paiement et documents comptables sont conservés 10 ans, conformément aux obligations légales.
         </p>
       </Section>
 
@@ -142,7 +139,7 @@ export default function ConfidentialitePage() {
 
       <Section title="8. Mineurs">
         <p>
-          <Todo>[à confirmer : service réservé aux personnes majeures]</Todo> Nous ne collectons pas sciemment de données concernant des mineurs.
+          Le service est réservé aux personnes majeures. Nous ne collectons pas sciemment de données concernant des mineurs.
         </p>
       </Section>
 

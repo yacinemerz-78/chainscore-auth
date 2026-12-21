@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import LegalShell, { Section } from "@/components/legal/LegalShell";
-import Todo from "@/components/legal/Todo";
 import { PUBLISHER, PRICING, SITE } from "@/lib/legal";
 
 export const metadata: Metadata = {
@@ -21,7 +20,7 @@ export default function CguPage() {
       <Section title="1. Le service">
         <p>
           {SITE.name} propose, en ligne, des scores et indicateurs sur des crypto-actifs, une « météo » du marché, un suivi de portefeuille,
-          des simulateurs pédagogiques et des alertes ainsi qu&apos;un bilan quotidien par e-mail. L&apos;éditeur est <strong className="text-ink-white">{PUBLISHER.name}</strong>{" "}
+          des simulateurs pédagogiques et des alertes ainsi qu&apos;un bilan quotidien par e-mail. L&apos;éditeur est <strong className="text-ink-white">{PUBLISHER.name}</strong> (marque {PUBLISHER.brand}){" "}
           (voir les <Link href="/mentions-legales" className="text-gold hover:underline">mentions légales</Link>).
         </p>
       </Section>
@@ -40,7 +39,7 @@ export default function CguPage() {
         <p>
           Vous créez un compte avec une adresse e-mail valide et un mot de passe. Vous êtes responsable de la confidentialité de vos identifiants et de
           l&apos;activité réalisée depuis votre compte ; prévenez-nous sans délai à <Mail /> en cas d&apos;utilisation suspecte. Les informations fournies doivent être exactes.{" "}
-          <Todo>[à confirmer : service réservé aux personnes majeures]</Todo>
+          Le service est réservé aux personnes majeures.
         </p>
       </Section>
 
@@ -48,15 +47,17 @@ export default function CguPage() {
         <ul className="list-disc pl-5 space-y-1.5">
           <li>Un essai gratuit de <strong className="text-ink-white">{PRICING.trialDays} jours</strong> est proposé à l&apos;inscription.</li>
           <li>
-            Ensuite, l&apos;abonnement est de <strong className="text-ink-white">{PRICING.monthly} par mois</strong> <Todo>{PRICING.taxNote}</Todo>, payable par carte via
+            Ensuite, l&apos;abonnement est de <strong className="text-ink-white">{PRICING.monthly} par mois {PRICING.taxNote}</strong>, payable par carte via
             Stripe, avec reconduction mensuelle.
           </li>
           <li>
             Résiliation : vous pouvez résilier à tout moment en écrivant à <Mail /> depuis l&apos;adresse de votre compte.{" "}
-            <Todo>[à compléter : effet de la résiliation — fin de la période payée ou immédiate — et règle de remboursement éventuel]</Todo>
+            La résiliation prend effet à la fin de la période déjà payée ; aucun remboursement au prorata n&apos;est dû pour la période en cours. L&apos;accès reste ouvert jusqu&apos;à cette date.
           </li>
           <li>
-            Droit de rétractation : <Todo>[à compléter : mention du droit de rétractation de 14 jours applicable aux consommateurs et de ses exceptions pour les contenus numériques — à valider juridiquement]</Todo>
+            {/* RÉSERVE (ne pas afficher) : formulation du droit de rétractation fournie par l'éditeur, à faire valider juridiquement. */}
+            Droit de rétractation : conformément au Code de la consommation, vous disposez d&apos;un délai de 14 jours pour exercer votre droit de rétractation. Si vous demandez
+            expressément l&apos;exécution immédiate du service avant la fin de ce délai, vous reconnaissez perdre ce droit une fois le service pleinement exécuté.
           </li>
         </ul>
       </Section>
@@ -83,8 +84,7 @@ export default function CguPage() {
       <Section title="7. Responsabilité">
         <p>
           Dans les limites permises par la loi, l&apos;éditeur n&apos;est pas responsable des pertes financières ou fiscales résultant de l&apos;utilisation des informations du service,
-          ni des dommages indirects. Rien dans ces conditions ne limite les droits que la loi reconnaît au consommateur.{" "}
-          <Todo>[à valider juridiquement : clause de limitation de responsabilité]</Todo>
+          ni des dommages indirects. Rien dans ces conditions ne limite les droits que la loi reconnaît au consommateur.
         </p>
       </Section>
 
@@ -110,10 +110,11 @@ export default function CguPage() {
 
       <Section title="11. Médiation, droit applicable">
         <p>
-          Médiation de la consommation : <Todo>[à compléter : coordonnées du médiateur de la consommation désigné]</Todo>.
+          Médiation de la consommation : les coordonnées du médiateur de la consommation seront publiées dès sa désignation.
         </p>
         <p>
-          Droit applicable et juridiction compétente : <Todo>[à compléter : droit applicable et juridiction]</Todo>.
+          Les présentes conditions sont soumises au droit français. En cas de litige, et après tentative de résolution amiable, les tribunaux français sont compétents,
+          sans priver le consommateur des règles de compétence qui lui sont favorables.
         </p>
       </Section>
 

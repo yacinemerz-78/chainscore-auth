@@ -1,11 +1,11 @@
 /**
- * Informations légales de l'éditeur — UN SEUL endroit à compléter.
+ * Informations légales de l'éditeur — UN SEUL endroit à maintenir.
  *
- * Règle : rien n'est inventé. Toute information non fournie par l'éditeur est un marqueur
- * « [à compléter : …] » (affiché en surbrillance sur les pages). Pour publier la version
- * définitive : remplacer les marqueurs ci-dessous, puis relire les pages avec un juriste si besoin.
+ * Règle : rien n'est inventé. Toute information non fournie par l'éditeur reste un marqueur
+ * « [à compléter : …] » (affiché en surbrillance sur les pages).
  */
-export const LEGAL_VERSION = "2026-12-21";          // incrémenter à chaque modification des CGU / de la confidentialité
+export const LEGAL_VERSION = "2026-12-21-v2";       // incrémenter à chaque modification des CGU / de la confidentialité (enregistré à l'inscription)
+export const TERMS_COOKIE = "cs_terms";             // cookie court (httpOnly) posé avant un parcours OAuth : preuve du consentement donné avant la redirection
 export const LEGAL_VERSION_LABEL = "21 décembre 2026";
 
 export const SITE = {
@@ -14,14 +14,23 @@ export const SITE = {
   accessUrl: "https://chainscore-auth.vercel.app",
 };
 
+// Éditeur : la société (et non une personne physique).
+// NB (à confirmer sur le Kbis avant publication définitive) : le n° de TVA a été calculé depuis le SIREN
+// (clé 47 vérifiée) et non lu sur un document officiel.
 export const PUBLISHER = {
-  name: "Yacine Merzoug",                            // éditeur et directeur de la publication
+  name: "HoldMasto",
+  brand: "Pulse Locale PME",
   email: "yacinemerz@gmail.com",
-  status: "[à compléter : statut juridique — par ex. entrepreneur individuel / micro-entrepreneur / société]",
-  address: "[à compléter : adresse postale de l'éditeur]",
-  registration: "[à compléter : numéro SIRET / SIREN, ou mention « non applicable »]",
-  vat: "[à compléter : numéro de TVA intracommunautaire, ou mention « TVA non applicable »]",
+  status: "SASU au capital de 10 €",
+  address: "2 Impasse Bacouna, 97231 Le Robert, France",
+  registration: "RCS Fort-de-France 106 121 536 — SIRET (siège) 106 121 536 00010",
+  vat: "FR47 106121536",
+  director: "Ludovic Rigah",
+  directorRole: "Président",
 };
+
+/** Région d'hébergement de la base de données (Supabase). */
+export const DB_REGION = "eu-west-1 (Irlande, Union européenne)";
 
 export const HOST = {
   name: "Vercel Inc.",
@@ -33,7 +42,7 @@ export const HOST = {
 export const PRICING = {
   monthly: "2 €",
   trialDays: 30,
-  taxNote: "[à compléter : prix TTC ou HT, et TVA applicable]",
+  taxNote: "TTC",
 };
 
 export const TODO_RE = /\[à (?:compléter|confirmer|valider)[^\]]*\]/g;

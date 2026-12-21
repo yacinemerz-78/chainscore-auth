@@ -13,7 +13,7 @@
  * n'est pas activé dans Authentication → Providers.
  */
 import Link from "next/link";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Loader2 } from "lucide-react";
 import { signInWithOAuth } from "@/app/api/auth/actions";
 import type { Provider } from "@supabase/supabase-js";
@@ -70,13 +70,14 @@ interface Props {
 
 export default function OAuthButtons({ onError }: Props) {
   const [pending, startTransition] = useTransition();
+  const [accepted, setAccepted] = useState(false);   // consentement CGU + confidentialité (obligatoire)
 
   // Si aucun provider n'est activé, ne rien rendre (évite une section vide)
   if (ENABLED_PROVIDERS.length === 0) return null;
 
   const handleOAuth = (provider: Provider) => {
     startTransition(async () => {
-      const result = await signInWithOAuth(provider);
+      const result = await signInWithOAuth(provider, accepted);
       if (result?.error) onError(result.error);
     });
   };
@@ -88,8 +89,8 @@ export default function OAuthButtons({ onError }: Props) {
           key={p.id}
           type="button"
           onClick={() => handleOAuth(p.id)}
-          disabled={pending}
-          className="btn-secondary"
+          disabled={pending || !accepted}
+          className="btn-secondary disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {pending ? (
             <Loader2 className="w-4 h-4 animate-spin text-gold" />
@@ -99,12 +100,22 @@ export default function OAuthButtons({ onError }: Props) {
           <span>Continuer avec {p.label}</span>
         </button>
       ))}
-      <p className="text-center text-xs text-ink leading-relaxed">
-        En continuant, tu acceptes les{" "}
-        <Link href="/cgu" target="_blank" rel="noopener noreferrer" className="text-gold hover:underline">CGU</Link>{" "}
-        et la{" "}
-        <Link href="/confidentialite" target="_blank" rel="noopener noreferrer" className="text-gold hover:underline">politique de confidentialité</Link>.
-      </p>
+      <div className="flex items-start gap-3 pt-1">
+        <input
+          id="oauth_accept_terms"
+          type="checkbox"
+          checked={accepted}
+          onChange={(e) => setAccepted(e.target.checked)}
+          className="mt-0.5 h-4 w-4 flex-shrink-0 rounded border-line bg-panel-2 accent-gold"
+        />
+        <label htmlFor="oauth_accept_terms" className="text-xs text-ink leading-relaxed cursor-pointer">
+          J&apos;ai lu et j&apos;accepte les{" "}
+          <Link href="/cgu" target="_blank" rel="noopener noreferrer" className="text-gold hover:underline">CGU</Link>{" "}
+          et la{" "}
+          <Link href="/confidentialite" target="_blank" rel="noopener noreferrer" className="text-gold hover:underline">politique de confidentialité</Link>{" "}
+          (nécessaire pour créer un compte).
+        </label>
+      </div>
     </div>
   );
 }

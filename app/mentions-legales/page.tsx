@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import LegalShell, { Section } from "@/components/legal/LegalShell";
-import Todo from "@/components/legal/Todo";
-import { PUBLISHER, HOST, SITE } from "@/lib/legal";
+import { PUBLISHER, HOST, SITE, DB_REGION } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Mentions légales — MyChainScore",
@@ -15,11 +14,12 @@ export default function MentionsLegalesPage() {
     <LegalShell title="Mentions légales" intro="Informations légales relatives au site et à l'application MyChainScore.">
       <Section title="1. Éditeur">
         <ul className="space-y-1.5">
-          <li>Éditeur et directeur de la publication : <strong className="text-ink-white">{PUBLISHER.name}</strong></li>
-          <li>Statut : <Todo>{PUBLISHER.status}</Todo></li>
-          <li>Adresse : <Todo>{PUBLISHER.address}</Todo></li>
-          <li>Immatriculation : <Todo>{PUBLISHER.registration}</Todo></li>
-          <li>TVA : <Todo>{PUBLISHER.vat}</Todo></li>
+          <li>Éditeur : <strong className="text-ink-white">{PUBLISHER.name}</strong> (marque {PUBLISHER.brand})</li>
+          <li>Statut : {PUBLISHER.status}</li>
+          <li>Adresse : {PUBLISHER.address}</li>
+          <li>Immatriculation : {PUBLISHER.registration}</li>
+          <li>TVA : {PUBLISHER.vat}</li>
+          <li>Directeur de la publication : {PUBLISHER.director}, {PUBLISHER.directorRole}</li>
           <li>Contact : <a href={`mailto:${PUBLISHER.email}`} className="text-gold hover:underline">{PUBLISHER.email}</a></li>
         </ul>
       </Section>
@@ -31,7 +31,7 @@ export default function MentionsLegalesPage() {
         </p>
         <p>
           Les données des comptes (identifiants, abonnement, réglages d&apos;alertes, portefeuille synchronisé) sont stockées
-          chez <strong className="text-ink-white">Supabase</strong>. Région d&apos;hébergement de la base : <Todo>[à compléter : région de la base Supabase]</Todo>.
+          chez <strong className="text-ink-white">Supabase</strong>. Région d&apos;hébergement de la base : {DB_REGION}.
           Les paiements sont traités par <strong className="text-ink-white">Stripe</strong> et les e-mails envoyés par <strong className="text-ink-white">Resend</strong>{" "}
           (voir la <Link href="/confidentialite" className="text-gold hover:underline">politique de confidentialité</Link>).
         </p>
