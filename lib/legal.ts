@@ -4,7 +4,7 @@
  * Règle : rien n'est inventé. Toute information non fournie par l'éditeur reste un marqueur
  * « [à compléter : …] » (affiché en surbrillance sur les pages).
  */
-export const LEGAL_VERSION = "2026-12-21-v2";       // incrémenter à chaque modification des CGU / de la confidentialité (enregistré à l'inscription)
+export const LEGAL_VERSION = "2026-12-21-v3";       // incrémenter à chaque modification des CGU / de la confidentialité (enregistré à l'inscription)
 export const TERMS_COOKIE = "cs_terms";             // cookie court (httpOnly) posé avant un parcours OAuth : preuve du consentement donné avant la redirection
 export const LEGAL_VERSION_LABEL = "21 décembre 2026";
 

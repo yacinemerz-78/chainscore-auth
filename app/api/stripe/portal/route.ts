@@ -42,10 +42,18 @@ export async function POST(_req: NextRequest) {
   const mainAppUrl = process.env.MAIN_APP_URL ?? "https://chainscore-app.vercel.app/";
 
   // ── 3. Créer la Billing Portal Session ───────────────────────────────────
-  const portalSession = await stripe.billingPortal.sessions.create({
-    customer:   subscription.stripe_customer_id,
-    return_url: mainAppUrl,       // retour vers l'app principale après action
-  });
-
-  return NextResponse.json({ url: portalSession.url });
+  // Une erreur Stripe (portail non configuré, client inconnu…) ne doit jamais remonter en page d'erreur brute.
+  try {
+    const portalSession = await stripe.billingPortal.sessions.create({
+      customer:   subscription.stripe_customer_id,
+      return_url: mainAppUrl,       // retour vers l'app principale après action
+    });
+    return NextResponse.json({ url: portalSession.url });
+  } catch (err) {
+    console.error("[stripe/portal] création de la session échouée :", err instanceof Error ? err.message : err);
+    return NextResponse.json(
+      { error: "La gestion de l'abonnement est momentanément indisponible. Réessaie plus tard ou écris à yacinemerz@gmail.com." },
+      { status: 502 }
+    );
+  }
 }

@@ -8,6 +8,7 @@ import { redirect } from "next/navigation";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import LegalLinks from "@/components/legal/LegalLinks";
 import Logo from "@/components/ui/Logo";
+import ManageSubscription from "@/components/settings/ManageSubscription";
 import Link from "next/link";
 
 const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://chainscore-app.vercel.app";
@@ -27,6 +28,20 @@ export default async function SettingsPage() {
     .single();
 
   if (!profile) redirect("/login");
+
+  // Abonnement (lecture avec la session de l'utilisateur : la policy RLS ne laisse voir que le sien)
+  const { data: sub } = await supabase
+    .from("subscriptions")
+    .select("status, trial_end")   // colonnes réellement présentes en production (pas de current_period_end)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  const fmtDate = (iso?: string | null) =>
+    iso ? new Date(iso).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", year: "numeric" }) : null;
+  const subLine =
+    sub?.status === "trialing" ? `Essai gratuit en cours${fmtDate(sub.trial_end) ? ` — jusqu'au ${fmtDate(sub.trial_end)}` : ""}.` :
+    sub?.status === "active"   ? "Abonnement actif (2 € par mois)." :
+    sub?.status                ? `Statut de l'abonnement : ${sub.status}.` :
+    "Aucun abonnement trouvé pour ce compte.";
 
   return (
     <div className="min-h-screen bg-bg text-ink-white">
@@ -67,6 +82,26 @@ export default async function SettingsPage() {
           >
             Régler mes alertes
           </Link>
+        </div>
+
+        {/* Abonnement : résiliation en un clic via le portail Stripe */}
+        <div className="bg-panel border border-line rounded-2xl p-6 space-y-3" data-testid="abonnement">
+          <h3 className="font-semibold text-sm text-ink-white">Abonnement</h3>
+          <p className="text-sm text-ink leading-relaxed">{subLine}</p>
+          {sub ? (
+            <>
+              <ManageSubscription />
+              <p className="text-xs text-ink leading-relaxed">
+                Vous serez redirigé vers le portail de facturation sécurisé de Stripe, où vous pouvez résilier,
+                mettre à jour votre carte et télécharger vos factures.
+              </p>
+            </>
+          ) : (
+            <p className="text-xs text-ink leading-relaxed">
+              Une question sur votre abonnement ? Écrivez-nous à{" "}
+              <a href="mailto:yacinemerz@gmail.com" className="text-gold hover:underline">yacinemerz@gmail.com</a>.
+            </p>
+          )}
         </div>
 
         {/* Info compte */}

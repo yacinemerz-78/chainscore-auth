@@ -14,6 +14,7 @@ import { Eye, EyeOff, Loader2, Mail, Lock } from "lucide-react";
 import { signIn, requestPasswordReset } from "@/app/api/auth/actions";
 import Logo from "@/components/ui/Logo";
 import BiometricButton from "@/components/ui/BiometricButton";
+import { BIOMETRICS_ENABLED } from "@/lib/features";
 import OAuthButtons from "@/components/ui/OAuthButtons";
 import LegalLinks from "@/components/legal/LegalLinks";
 
@@ -175,9 +176,11 @@ function LoginPageClient() {
             </button>
           </form>
 
-          {/* WebAuthn */}
-          <BiometricButton email={email} onSuccess={handleBiometricSuccess}
-            onError={(msg) => msg && setError(msg)} />
+          {/* WebAuthn : masqué tant que la fonction n'est pas livrée (voir lib/features.ts) */}
+          {BIOMETRICS_ENABLED && (
+            <BiometricButton email={email} onSuccess={handleBiometricSuccess}
+              onError={(msg) => msg && setError(msg)} />
+          )}
 
           {/* Boutons OAuth : n'apparaissent que si un fournisseur est activé (NEXT_PUBLIC_OAUTH_*) */}
           <OAuthButtons onError={(msg) => setError(msg)} />

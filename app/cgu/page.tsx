@@ -51,7 +51,8 @@ export default function CguPage() {
             Stripe, avec reconduction mensuelle.
           </li>
           <li>
-            Résiliation : vous pouvez résilier à tout moment en écrivant à <Mail /> depuis l&apos;adresse de votre compte.{" "}
+            Résiliation : vous pouvez résilier à tout moment, en un clic, depuis <strong className="text-ink-white">Paramètres → Abonnement</strong> (portail de facturation sécurisé de Stripe).
+            À défaut, écrivez à <Mail /> depuis l&apos;adresse de votre compte.{" "}
             La résiliation prend effet à la fin de la période déjà payée ; aucun remboursement au prorata n&apos;est dû pour la période en cours. L&apos;accès reste ouvert jusqu&apos;à cette date.
           </li>
           <li>
