@@ -1,7 +1,7 @@
 /**
  * Logo MyChainScore — Pure CSS, identique au front-end principal
  */
-export default function Logo({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
+export default function Logo({ size = "md", lang = "fr" }: { size?: "sm" | "md" | "lg"; lang?: "fr" | "en" }) {
   const sizes = {
     sm: { diamond: "w-6 h-6", text: "text-base", badge: "text-[9px] px-1.5 py-0.5" },
     md: { diamond: "w-8 h-8", text: "text-xl", badge: "text-[10px] px-2 py-0.5" },
@@ -33,7 +33,7 @@ export default function Logo({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
           My<span className="text-gold">Chain</span>Score
         </span>
         <span className={`${s.badge} bg-gold/10 text-gold border border-gold/20 rounded-full font-medium mt-1 w-fit`}>
-          Crypto simplifié
+          {lang === "en" ? "Crypto made simple" : "Crypto simplifié"}
         </span>
       </div>
     </div>

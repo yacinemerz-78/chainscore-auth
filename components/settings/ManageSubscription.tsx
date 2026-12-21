@@ -6,7 +6,8 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 
-export default function ManageSubscription() {
+export default function ManageSubscription({ lang = "fr" }: { lang?: "fr" | "en" }) {
+  const en = lang === "en";
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -20,9 +21,12 @@ export default function ManageSubscription() {
         window.location.assign(json.url);
         return;                       // la page quitte : on laisse le bouton en attente
       }
-      setError(json?.error || "Impossible d'ouvrir la gestion de l'abonnement. Réessaie dans un instant.");
+      const enMsg = res.status === 404 ? "No subscription found for this account."
+        : res.status === 502 ? "Subscription management is temporarily unavailable. Try again later or write to yacinemerz@gmail.com."
+        : null;
+      setError((en ? enMsg : json?.error) || (en ? "Unable to open subscription management. Please try again in a moment." : "Impossible d'ouvrir la gestion de l'abonnement. Réessaie dans un instant."));
     } catch {
-      setError("Connexion impossible. Vérifie ta connexion internet et réessaie.");
+      setError(en ? "Connection failed. Check your internet connection and try again." : "Connexion impossible. Vérifie ta connexion internet et réessaie.");
     }
     setPending(false);
   };
@@ -36,7 +40,7 @@ export default function ManageSubscription() {
         className="inline-flex items-center gap-2 rounded-xl border border-gold/50 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold transition hover:bg-gold/20 disabled:opacity-60"
       >
         {pending && <Loader2 className="w-4 h-4 animate-spin" />}
-        Gérer ou résilier mon abonnement
+        {en ? "Manage or cancel my subscription" : "Gérer ou résilier mon abonnement"}
       </button>
       {error && <p role="alert" className="text-xs text-red-400 leading-relaxed">{error}</p>}
     </div>

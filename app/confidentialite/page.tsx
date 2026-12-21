@@ -26,45 +26,45 @@ export default function ConfidentialitePage() {
       </Section>
 
       <Section title="2. Quelles données, pour quoi ?">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[34rem] text-left text-xs border border-line">
-            <thead className="bg-panel text-ink-white">
+        <div>
+          <table className="block sm:table w-full text-left text-xs border border-line" data-testid="traitements">
+            <thead className="hidden sm:table-header-group bg-panel text-ink-white">
               <tr>
                 <th className="p-2 border-b border-line">Données</th>
                 <th className="p-2 border-b border-line">Finalité</th>
                 <th className="p-2 border-b border-line">Base légale</th>
               </tr>
             </thead>
-            <tbody className="align-top">
-              <tr className="border-b border-line">
-                <td className="p-2">Adresse e-mail, prénom (facultatif), mot de passe (stocké sous forme chiffrée par le service d&apos;authentification, jamais en clair)</td>
-                <td className="p-2">Créer et sécuriser votre compte, vous connecter, vous écrire au sujet de votre compte</td>
-                <td className="p-2">Exécution du contrat</td>
+            <tbody className="block sm:table-row-group align-top">
+              <tr className="block sm:table-row border-b border-line py-1 sm:py-0">
+                <td data-label="Données" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Adresse e-mail, prénom (facultatif), mot de passe (stocké sous forme chiffrée par le service d&apos;authentification, jamais en clair)</td>
+                <td data-label="Finalité" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Créer et sécuriser votre compte, vous connecter, vous écrire au sujet de votre compte</td>
+                <td data-label="Base légale" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Exécution du contrat</td>
               </tr>
-              <tr className="border-b border-line">
-                <td className="p-2">Statut d&apos;abonnement, dates d&apos;essai, identifiants Stripe (client, abonnement). Vos numéros de carte ne passent jamais par nos serveurs.</td>
-                <td className="p-2">Gérer l&apos;essai gratuit de 30 jours et l&apos;abonnement</td>
-                <td className="p-2">Exécution du contrat ; obligations légales (comptabilité)</td>
+              <tr className="block sm:table-row border-b border-line py-1 sm:py-0">
+                <td data-label="Données" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Statut d&apos;abonnement, dates d&apos;essai, identifiants Stripe (client, abonnement). Vos numéros de carte ne passent jamais par nos serveurs.</td>
+                <td data-label="Finalité" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Gérer l&apos;essai gratuit de 30 jours et l&apos;abonnement</td>
+                <td data-label="Base légale" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Exécution du contrat ; obligations légales (comptabilité)</td>
               </tr>
-              <tr className="border-b border-line">
-                <td className="p-2">Positions de portefeuille que vous saisissez (actif, quantité, prix d&apos;achat), copiées sur nos serveurs lorsque vous êtes connecté</td>
-                <td className="p-2">Calculer vos scores, votre bilan et vos alertes e-mail</td>
-                <td className="p-2">Exécution du contrat</td>
+              <tr className="block sm:table-row border-b border-line py-1 sm:py-0">
+                <td data-label="Données" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Positions de portefeuille que vous saisissez (actif, quantité, prix d&apos;achat), copiées sur nos serveurs lorsque vous êtes connecté</td>
+                <td data-label="Finalité" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Calculer vos scores, votre bilan et vos alertes e-mail</td>
+                <td data-label="Base légale" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Exécution du contrat</td>
               </tr>
-              <tr className="border-b border-line">
-                <td className="p-2">Réglages d&apos;alertes (types d&apos;alertes, seuils de prix, adresse e-mail alternative éventuelle)</td>
-                <td className="p-2">Vous envoyer les alertes et le bilan quotidien que vous avez choisis</td>
-                <td className="p-2">Exécution du contrat</td>
+              <tr className="block sm:table-row border-b border-line py-1 sm:py-0">
+                <td data-label="Données" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Réglages d&apos;alertes (types d&apos;alertes, seuils de prix, adresse e-mail alternative éventuelle)</td>
+                <td data-label="Finalité" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Vous envoyer les alertes et le bilan quotidien que vous avez choisis</td>
+                <td data-label="Base légale" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Exécution du contrat</td>
               </tr>
-              <tr className="border-b border-line">
-                <td className="p-2">Journal d&apos;activité : type d&apos;événement (inscription, connexion, changement d&apos;abonnement, erreur), date, adresse e-mail. Notre application n&apos;y enregistre pas votre adresse IP.</td>
-                <td className="p-2">Sécurité, assistance, détection d&apos;anomalies, statistiques d&apos;administration</td>
-                <td className="p-2">Intérêt légitime</td>
+              <tr className="block sm:table-row border-b border-line py-1 sm:py-0">
+                <td data-label="Données" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Journal d&apos;activité : type d&apos;événement (inscription, connexion, changement d&apos;abonnement, erreur), date, adresse e-mail. Notre application n&apos;y enregistre pas votre adresse IP.</td>
+                <td data-label="Finalité" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Sécurité, assistance, détection d&apos;anomalies, statistiques d&apos;administration</td>
+                <td data-label="Base légale" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Intérêt légitime</td>
               </tr>
-              <tr>
-                <td className="p-2">Messages que vous nous envoyez par e-mail</td>
-                <td className="p-2">Répondre à votre demande</td>
-                <td className="p-2">Intérêt légitime / exécution du contrat</td>
+              <tr className="block sm:table-row py-1 sm:py-0">
+                <td data-label="Données" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Messages que vous nous envoyez par e-mail</td>
+                <td data-label="Finalité" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Répondre à votre demande</td>
+                <td data-label="Base légale" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Intérêt légitime / exécution du contrat</td>
               </tr>
             </tbody>
           </table>
