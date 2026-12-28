@@ -46,7 +46,6 @@ export async function POST(_req: NextRequest) {
     }
 
     const appUrl     = process.env.NEXT_PUBLIC_APP_URL     ?? "http://localhost:3000";
-    const mainAppUrl = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://chainscore-app.vercel.app/";
 
     // ── 2. Récupérer ou créer un Stripe Customer ──────────────────────────────
     const { data: subscription } = await supabase
@@ -77,7 +76,7 @@ export async function POST(_req: NextRequest) {
         metadata: { supabase_user_id: user.id },
       },
       payment_method_collection: "if_required",
-      success_url: `${mainAppUrl}?checkout=success`,
+      success_url: `${appUrl}/api/auth/app-session?checkout=success`,
       cancel_url:  `${appUrl}/register/checkout?canceled=1`,
       metadata: { supabase_user_id: user.id },
       locale: "fr",

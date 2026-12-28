@@ -14,7 +14,6 @@ import { getAdminEmails, isAdminEmail } from "@/lib/admin";
 import { LEGAL_VERSION, TERMS_COOKIE } from "@/lib/legal";
 import type { Provider } from "@supabase/supabase-js";
 
-const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://chainscore-app.vercel.app";
 const APP_URL      = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
 // Alerte au démarrage si aucune adresse admin n'est configurée sur Vercel (ADMIN_EMAILS).
@@ -80,9 +79,9 @@ async function getPostLoginRedirect(userId: string, email: string): Promise<stri
     return "/admin"; // ← ABSOLU : jamais de checkout pour l'admin
   }
 
-  // 2. Utilisateur avec abonnement actif/essai → app principale
+  // 2. Utilisateur avec abonnement actif/essai → app principale, avec sa session
   const active = await hasActiveSubscription(userId);
-  if (active) return MAIN_APP_URL;
+  if (active) return "/api/auth/app-session";
 
   // 3. Pas d'abonnement actif → tunnel checkout
   return "/register/checkout";

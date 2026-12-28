@@ -15,8 +15,6 @@ import Logo from "@/components/ui/Logo";
 import { CheckCircle2, Zap, Bell, Shield, ArrowRight } from "lucide-react";
 import Showreel from "@/components/landing/Showreel";
 
-const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://chainscore-app.vercel.app";
-
 export default async function LandingPage() {
   // ── Vérification session ────────────────────────────────────────────────
   const supabase = await createClient();
@@ -49,7 +47,7 @@ export default async function LandingPage() {
         subscription.trial_end &&
         new Date(subscription.trial_end).getTime() > now);
 
-    if (isActive) redirect(MAIN_APP_URL);
+    if (isActive) redirect("/api/auth/app-session");
     redirect("/register/checkout");
   }
 

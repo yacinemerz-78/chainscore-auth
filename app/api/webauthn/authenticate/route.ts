@@ -14,7 +14,6 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 
 const RP_ID  = process.env.WEBAUTHN_RP_ID  ?? "localhost";
 const ORIGIN = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://chainscore-app.vercel.app";
 
 export async function POST(request: NextRequest) {
   const { pathname } = new URL(request.url);
@@ -169,7 +168,7 @@ async function handleVerify(request: NextRequest) {
     // Retourner le token pour que le client échange le code
     return NextResponse.json({
       verified: true,
-      redirectUrl: MAIN_APP_URL,
+      redirectUrl: "/api/auth/app-session", // ouvre l'app avec la session
       // Le client utilisera ce token pour s'authentifier via /auth/callback
       token: linkData.properties.hashed_token,
       email: profile.email,

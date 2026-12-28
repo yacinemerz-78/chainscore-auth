@@ -18,8 +18,6 @@ import { BIOMETRICS_ENABLED } from "@/lib/features";
 import OAuthButtons from "@/components/ui/OAuthButtons";
 import LegalLinks from "@/components/legal/LegalLinks";
 
-const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://chainscore-app.vercel.app";
-
 export default function LoginPage() {
   return (
     <Suspense>
@@ -96,7 +94,7 @@ function LoginPageClient() {
 
   const handleBiometricSuccess = (redirectUrl: string) => {
     setSuccessMsg("Authentification réussie ! Redirection...");
-    setTimeout(() => { window.location.href = redirectUrl || MAIN_APP_URL; }, 800);
+    setTimeout(() => { window.location.href = redirectUrl || "/api/auth/app-session"; }, 800);
   };
 
   return (

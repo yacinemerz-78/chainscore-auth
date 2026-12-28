@@ -9,11 +9,10 @@ import { createClient, createServiceClient } from "@/lib/supabase/server";
 import LegalLinks from "@/components/legal/LegalLinks";
 import Logo from "@/components/ui/Logo";
 import ManageSubscription from "@/components/settings/ManageSubscription";
-import Link from "next/link";
 import { getLang } from "@/lib/lang";
 import { setLang } from "./actions";
 
-const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://chainscore-app.vercel.app";
+const APP_ENTRY = "/api/auth/app-session?from=settings"; // ouvre l'app avec la session du compte (lien <a> : pas de préchargement)
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ lang?: string | string[] }> }) {
   const lang = await getLang((await searchParams).lang);
@@ -56,16 +55,16 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       {/* Header */}
       <header className="border-b border-line">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
-          <Link href={MAIN_APP_URL} className="flex items-center gap-2">
+          <a href={APP_ENTRY} className="flex items-center gap-2">
             <Logo size="sm" lang={lang} />
             <span className="font-semibold text-sm text-ink-white">MyChainScore</span>
-          </Link>
-          <Link
-            href={MAIN_APP_URL}
+          </a>
+          <a
+            href={APP_ENTRY}
             className="text-xs text-ink hover:text-ink-white transition-colors"
           >
             {en ? "← Back to the app" : "← Retour à l'app"}
-          </Link>
+          </a>
         </div>
       </header>
 
@@ -98,12 +97,12 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               ? "Your daily crypto summary and your alerts (price thresholds, score, market weather) are sent by e-mail to your account address, or to another address of your choice. The settings are in the app, Portfolio tab, “My alerts” button."
               : "Votre bilan crypto quotidien et vos alertes (seuils de prix, score, météo du marché) arrivent par e-mail à l'adresse de votre compte, ou à une autre adresse de votre choix. Les réglages se trouvent dans l'application, onglet Portfolio, bouton « Mes alertes »."}
           </p>
-          <Link
-            href={MAIN_APP_URL}
+          <a
+            href={APP_ENTRY}
             className="inline-flex items-center rounded-xl bg-gold px-4 py-2 text-sm font-semibold text-bg transition hover:opacity-90"
           >
             {en ? "Set up my alerts" : "Régler mes alertes"}
-          </Link>
+          </a>
         </div>
 
         {/* Abonnement : résiliation en un clic via le portail Stripe */}
