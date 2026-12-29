@@ -11,6 +11,7 @@ import {
   CheckCircle2, AlertTriangle, Gift, Shield, LogIn
 } from "lucide-react";
 import Logo from "@/components/ui/Logo";
+import AdminsTab from "@/components/admin/AdminsTab";
 import { signOut } from "@/app/api/auth/actions";
 import type { AdminStats, ActivityLog } from "@/types/supabase";
 
@@ -19,14 +20,17 @@ interface AdminDashboardProps {
   adminName:  string | null;
 }
 
-type Tab = "overview" | "users" | "activity";
+type Tab = "overview" | "users" | "admins" | "activity";
 
 // ── Types locaux ──────────────────────────────────────────────────────────────
 interface UserRow {
   id:         string;
   email:      string;
   full_name:  string | null;
-  created_at: string;
+  created_at: string | null;
+  login_email:     string | null;   // adresse de connexion, affichée si elle diffère du profil
+  confirmed:       boolean | null;
+  last_sign_in_at: string | null;
   subscriptions: {
     status:             string;
     trial_end:          string | null;
@@ -286,6 +290,7 @@ export default function AdminDashboard({ adminEmail, adminName }: AdminDashboard
         {([
           { id: "overview",  label: "Vue d'ensemble", icon: <LayoutDashboard size={14} /> },
           { id: "users",     label: "Utilisateurs",   icon: <Users size={14} /> },
+          { id: "admins",    label: "Administrateurs", icon: <Shield size={14} /> },
           { id: "activity",  label: "Journal",        icon: <FileText size={14} /> },
         ] as { id: Tab; label: string; icon: React.ReactNode }[]).map((t) => (
           <button key={t.id} onClick={() => setTab(t.id)} style={{
@@ -443,7 +448,7 @@ export default function AdminDashboard({ adminEmail, adminName }: AdminDashboard
                     <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                       <thead>
                         <tr style={{ borderBottom: "1px solid #2a3347" }}>
-                          {["Email", "Nom", "Statut", "Inscrit le", "Actions"].map((h) => (
+                          {["Email", "Nom", "Statut", "Inscrit le", "Dernière connexion", "Actions"].map((h) => (
                             <th key={h} style={{
                               padding: "12px 16px", textAlign: "left",
                               fontSize: 11, fontWeight: 600, letterSpacing: ".06em",
@@ -464,6 +469,7 @@ export default function AdminDashboard({ adminEmail, adminName }: AdminDashboard
                                 <span style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                   {u.email}
                                 </span>
+                                <AccountNotes u={u} />
                               </td>
                               <td style={{ padding: "12px 16px", color: "#a8b2c0" }}>
                                 {u.full_name ?? <span style={{ color: "#6b7280" }}>—</span>}
@@ -474,9 +480,13 @@ export default function AdminDashboard({ adminEmail, adminName }: AdminDashboard
                                   color: badge.color, background: badge.bg,
                                   borderRadius: 999, padding: "3px 10px", whiteSpace: "nowrap",
                                 }}>{badge.label}</span>
+                                <TrialEnd u={u} />
                               </td>
                               <td style={{ padding: "12px 16px", color: "#8b95a8", whiteSpace: "nowrap" }}>
                                 {fmtDate(u.created_at)}
+                              </td>
+                              <td style={{ padding: "12px 16px", color: "#8b95a8", whiteSpace: "nowrap" }}>
+                                {u.last_sign_in_at ? fmtDate(u.last_sign_in_at) : "Jamais"}
                               </td>
                               <td style={{ padding: "12px 16px" }}>
                                 <div className="user-action-btns">
@@ -537,6 +547,11 @@ export default function AdminDashboard({ adminEmail, adminName }: AdminDashboard
                           <span>{u.full_name ?? "—"}</span>
                           <span style={{ marginLeft: "auto" }}>{fmtDate(u.created_at)}</span>
                         </div>
+                        <div style={{ fontSize: 12, color: "#8b95a8", margin: "-6px 0 12px" }}>
+                          Dernière connexion : {u.last_sign_in_at ? fmtDate(u.last_sign_in_at) : "jamais"}
+                          <TrialEnd u={u} />
+                          <AccountNotes u={u} />
+                        </div>
                         {/* Boutons */}
                         <div className="user-action-btns">
                           <ActionBtn icon={<CheckCircle2 size={11} />} label="Offrir"   color="#22c55e" disabled={busy} onClick={() => doAction("give_access", u.id, undefined, `Offrir à ${u.email} un accès gratuit, sans date de fin ?`)} title="Donner l'accès sans paiement" />
@@ -567,6 +582,9 @@ export default function AdminDashboard({ adminEmail, adminName }: AdminDashboard
             )}
           </div>
         )}
+
+        {/* ════ TAB : ADMINISTRATEURS ══════════════════════════════════════ */}
+        {tab === "admins" && <AdminsTab notify={showToast} />}
 
         {/* ════ TAB : JOURNAL ═══════════════════════════════════════════════ */}
         {tab === "activity" && (
@@ -636,6 +654,23 @@ export default function AdminDashboard({ adminEmail, adminName }: AdminDashboard
       </main>
     </div>
   );
+}
+
+// ── Précisions sur un compte ──────────────────────────────────────────────────
+function AccountNotes({ u }: { u: UserRow }) {
+  const other = u.login_email && u.login_email.toLowerCase() !== u.email.toLowerCase();
+  if (u.confirmed !== false && !other) return null;
+  return (
+    <span style={{ display: "block", fontSize: 11, color: "#f59e0b", marginTop: 2 }}>
+      {u.confirmed === false && "Adresse non confirmée"}{u.confirmed === false && other && " · "}{other && `Se connecte avec ${u.login_email}`}
+    </span>
+  );
+}
+
+function TrialEnd({ u }: { u: UserRow }) {
+  const s = u.subscriptions?.[0];
+  if (s?.status !== "trialing" || !s.trial_end) return null;
+  return <span style={{ display: "block", fontSize: 11, color: "#8b95a8", marginTop: 4, whiteSpace: "nowrap" }}>Fin de l&apos;essai : {fmtDate(s.trial_end)}</span>;
 }
 
 // ── Micro-composants ──────────────────────────────────────────────────────────

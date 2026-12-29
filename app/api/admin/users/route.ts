@@ -62,20 +62,14 @@ export async function GET(request: NextRequest) {
     .in("user_id", userIds);
   if (subsError) logAdminError("admin/users", "lecture subscriptions", subsError);
 
-  // ── 3. Récupérer les dates d'inscription depuis auth.users ────────────────
-  // profiles n'a pas de colonne created_at en base → on lit auth.users via
-  // l'API admin Supabase qui expose toujours created_at sur chaque user.
-  const { createClient: createSupabaseAdminClient } = await import("@supabase/supabase-js");
-  const authAdmin = createSupabaseAdminClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { autoRefreshToken: false, persistSession: false } }
-  );
-  const { data: authUsersData, error: authListError } = await authAdmin.auth.admin.listUsers({ perPage: 1000 });
-  if (authListError) logAdminError("admin/users", "listUsers (auth)", authListError);
-  const createdAtById: Record<string, string> = Object.fromEntries(
-    (authUsersData?.users ?? []).map((u) => [u.id, u.created_at])
-  );
+  // ── 3. Compte de connexion (auth.users) : inscription, adresse confirmée ou non, dernière connexion ──
+  // Un appel par ligne affichée (20 au plus) : reste juste au-delà de 1 000 comptes, plafond de la liste complète.
+  const accounts = await Promise.all(profiles.map(async (p) => {
+    const { data, error: accountError } = await service.auth.admin.getUserById(p.id);
+    if (accountError) logAdminError("admin/users", "lecture du compte de connexion", accountError);
+    return [p.id, data?.user ?? null] as const;
+  }));
+  const accountById = Object.fromEntries(accounts);
 
   // Index abonnements par user_id pour lookup O(1)
   const subByUserId = Object.fromEntries(
@@ -85,7 +79,10 @@ export async function GET(request: NextRequest) {
   // ── 4. Assembler la réponse ───────────────────────────────────────────────
   const users = profiles.map((p) => ({
     ...p,
-    created_at: createdAtById[p.id] ?? null,
+    created_at: accountById[p.id]?.created_at ?? null,
+    login_email: accountById[p.id]?.email ?? null,
+    confirmed: accountById[p.id] ? !!accountById[p.id]!.email_confirmed_at : null,
+    last_sign_in_at: accountById[p.id]?.last_sign_in_at ?? null,
     subscriptions: subByUserId[p.id] ? [subByUserId[p.id]] : [],
   }));
 
