@@ -325,7 +325,7 @@ export default async function LandingPage() {
               },
               {
                 q: t("Comment fonctionne le score de santé ?", "How does the health score work?"),
-                a: t("Le score (de 0 à 100) synthétise l'état de votre portefeuille : diversification, performances globales et exposition au risque. Pas de jargon technique — juste un indicateur clair pour savoir si votre portefeuille est en bonne forme.", "The score (from 0 to 100) sums up the state of your portfolio: diversification, overall performance and risk exposure. No technical jargon — just a clear indicator of whether your portfolio is in good shape."),
+                a: t("Le score (de 0 à 100) est la moyenne des notes de vos cryptos, selon leur poids dans votre portefeuille. Chaque note tient compte de l'économie du jeton, de sa place sur le marché et de la tendance récente. Pas de jargon technique — juste un indicateur clair pour savoir si votre portefeuille est en bonne forme.", "The score (from 0 to 100) is the average of your cryptos' ratings, weighted by their share of your portfolio. Each rating takes into account the token's economics, its place in the market and its recent trend. No technical jargon — just a clear indicator of whether your portfolio is in good shape."),
               },
               {
                 q: t("Le bilan par e-mail est-il vraiment automatique ?", "Is the email summary really automatic?"),
