@@ -137,7 +137,8 @@ export async function middleware(request: NextRequest) {
   if (!user) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    if (pathname === "/settings") url.searchParams.set("to", "compte"); // retour à la page Mon compte après la connexion
+    if (pathname === "/settings") url.searchParams.set("to", "compte"); // retour à la page demandée après la connexion
+    if (pathname === "/resilier") url.searchParams.set("to", "resilier");
     return NextResponse.redirect(url);
   }
 

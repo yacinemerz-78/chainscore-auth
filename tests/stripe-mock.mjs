@@ -1,4 +1,4 @@
-// Redirige les appels Stripe du serveur testé vers un faux Stripe local (NODE_OPTIONS=--import). Aucun appel réel possible.
+// Redirige les appels Stripe et Resend du serveur testé vers un faux service local (NODE_OPTIONS=--import). Aucun appel réel possible.
 import https from "node:https"; import http from "node:http"; import { syncBuiltinESMExports } from "node:module";
 const real = https.request;
 https.request = (o, cb) => {
@@ -8,3 +8,5 @@ https.request = (o, cb) => {
   return req;
 };
 syncBuiltinESMExports();
+const realFetch = globalThis.fetch; // e-mails (Resend) : même faux service, jamais d'envoi réel
+globalThis.fetch = (u, o) => String(u?.url ?? u).startsWith("https://api.resend.com/") ? realFetch(`http://127.0.0.1:${process.env.STRIPE_MOCK_PORT}/resend`, { method: "POST", body: o.body }) : realFetch(u, o);

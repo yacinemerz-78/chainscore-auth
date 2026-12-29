@@ -28,6 +28,8 @@ export function journalText({ event_type, metadata }: Pick<JournalEntry, "event_
     case "give_access":         return `Accès offert, sans date de fin${by}`;
     case "extend_trial":        return `Essai prolongé${typeof m.days === "number" ? ` de ${m.days} jours` : ""}${until(m.new_trial_end)}${by}`;
     case "cancel_subscription": return (stripe ? `Abonnement résilié : plus aucun prélèvement${day(m.access_until) ? `, accès ouvert jusqu'au ${day(m.access_until)}` : ""}` : "Accès fermé") + by;
+    case "resiliation":         return `Résiliation demandée par le client${until(m.access_until)}`;
+    case "retractation":        return "Rétractation demandée par le client" + (m.refund_pending ? " : ⚠️ REMBOURSEMENT À FAIRE dans Stripe" : typeof m.refunded === "number" && m.refunded > 0 ? ` : ${(m.refunded / 100).toLocaleString("fr-FR", { style: "currency", currency: "EUR" })} remboursés` : " : rien n'avait été débité");
     case "force_signout":       return (m.sessions === 0 ? "Déconnexion demandée : aucune session ouverte" : "Déconnecté de tous ses appareils") + by;
     case "reset_passkeys":      return `Connexions biométriques effacées${by}`;
     case "delete_user":         return `Compte supprimé${stripe ? ", prélèvements arrêtés" : ""}${by}`;

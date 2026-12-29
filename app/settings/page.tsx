@@ -91,11 +91,16 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           )}
           {sub?.stripe_subscription_id ? (
             <>
+              {subscribed && (
+                <a href="/resilier" className="inline-flex items-center rounded-xl border border-gold/50 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold transition hover:bg-gold/20">
+                  {canceled ? t("Ma résiliation", "My cancellation") : t("Résilier mon contrat", "Cancel my contract")}
+                </a>
+              )}
               <ManageSubscription lang={lang} />
               <p className="text-xs text-ink leading-relaxed">
                 {en
-                  ? "You will be redirected to Stripe's secure billing portal, where you can cancel, update your card and download your invoices."
-                  : "Tu seras redirigé vers le portail de facturation sécurisé de Stripe, où tu peux résilier, mettre à jour ta carte et télécharger tes factures."}
+                  ? "Your card and invoices are managed on Stripe's secure page."
+                  : "Ta carte et tes factures se gèrent sur la page sécurisée de Stripe."}
               </p>
             </>
           ) : (

@@ -1,7 +1,7 @@
 "use client";
 /**
- * Bouton « Gérer / résilier mon abonnement » : ouvre le portail de facturation Stripe (POST /api/stripe/portal).
- * C'est là que se fait la résiliation, en un clic, sans passer par l'e-mail.
+ * Bouton « Gérer ma carte et mes factures » : ouvre le portail de facturation Stripe (POST /api/stripe/portal).
+ * La résiliation et la rétractation se font sur /resilier.
  */
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
@@ -40,7 +40,7 @@ export default function ManageSubscription({ lang = "fr", label }: { lang?: "fr"
         className="inline-flex items-center gap-2 rounded-xl border border-gold/50 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold transition hover:bg-gold/20 disabled:opacity-60"
       >
         {pending && <Loader2 className="w-4 h-4 animate-spin" />}
-        {label ?? (en ? "Manage or cancel my subscription" : "Gérer ou résilier mon abonnement")}
+        {label ?? (en ? "Manage my card and invoices" : "Gérer ma carte et mes factures")}
       </button>
       {error && <p role="alert" className="text-xs text-red-400 leading-relaxed">{error}</p>}
     </div>

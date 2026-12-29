@@ -127,7 +127,7 @@ export default function RegisterClient({ lang }: { lang: Lang }) {
                   name="full_name"
                   type="text"
                   autoComplete="given-name"
-                  placeholder="Yayou"
+                  placeholder={t("Ton prénom", "Your first name")}
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   className="input-base pl-10"

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-/** Liens vers les trois pages légales — réutilisé en pied de page, à l'inscription, dans les paramètres. */
+/** Liens vers les trois pages légales et vers la fin de contrat (accès permanent exigé par la loi) — réutilisé en pied de page, à l'inscription, dans les paramètres. */
 export default function LegalLinks({ className = "", lang = "fr" }: { className?: string; lang?: "fr" | "en" }) {
   const en = lang === "en";
   return (
@@ -8,6 +8,7 @@ export default function LegalLinks({ className = "", lang = "fr" }: { className?
       <Link href="/mentions-legales" className="hover:text-gold transition-colors">{en ? "Legal notice" : "Mentions légales"}</Link>
       <Link href="/confidentialite" className="hover:text-gold transition-colors">{en ? "Privacy" : "Confidentialité"}</Link>
       <Link href="/cgu" className="hover:text-gold transition-colors">{en ? "Terms" : "CGU"}</Link>
+      <Link href="/resilier" prefetch={false} className="hover:text-gold transition-colors">{en ? "Cancel my contract" : "Résilier mon contrat"}</Link>
     </nav>
   );
 }
