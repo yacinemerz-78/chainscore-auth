@@ -24,9 +24,9 @@ export default function ManageSubscription({ lang = "fr", label }: { lang?: "fr"
       const enMsg = res.status === 404 ? "No subscription found for this account."
         : res.status === 502 ? "Subscription management is temporarily unavailable. Try again later or write to yacinemerz@gmail.com."
         : null;
-      setError((en ? enMsg : json?.error) || (en ? "Unable to open subscription management. Please try again in a moment." : "Impossible d'ouvrir la gestion de l'abonnement. Réessayez dans un instant."));
+      setError((en ? enMsg : json?.error) || (en ? "Unable to open subscription management. Please try again in a moment." : "Impossible d'ouvrir la gestion de l'abonnement. Réessaie dans un instant."));
     } catch {
-      setError(en ? "Connection failed. Check your internet connection and try again." : "Connexion impossible. Vérifiez votre connexion internet et réessayez.");
+      setError(en ? "Connection failed. Check your internet connection and try again." : "Connexion impossible. Vérifie ta connexion internet et réessaie.");
     }
     setPending(false);
   };

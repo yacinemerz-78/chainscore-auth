@@ -106,8 +106,8 @@ export async function POST(request: NextRequest) {
   const service = createAdminClient();
   const { data: target, error: targetError } = await service.from("profiles").select("email, role").eq("id", userId).maybeSingle();
   if (targetError) { logAdminError("admin/users", "lecture du compte", targetError); return refuse("Compte illisible pour le moment. Rien n'a été modifié.", 500); }
-  if (!target) return refuse("Ce compte n'existe plus. Actualisez la liste.", 404);
-  if (target.role === "admin" || isAdminEmail(target.email)) return refuse("Ce compte est administrateur : retirez-lui d'abord ce rôle.", 403);
+  if (!target) return refuse("Ce compte n'existe plus. Actualise la liste.", 404);
+  if (target.role === "admin" || isAdminEmail(target.email)) return refuse("Ce compte est administrateur : retire-lui d'abord ce rôle.", 403);
 
   const log = (event_type: "subscription_change" | "admin_action" | "passkey_reset" | "account_deleted", metadata: Record<string, unknown>) =>
     logActivity({ event_type, user_id: event_type === "account_deleted" ? null : userId, user_email: target.email, metadata: { action, ...metadata, by_admin: admin.email } });
@@ -136,7 +136,7 @@ export async function POST(request: NextRequest) {
   if (rowError) return failed("lecture abonnement", rowError, "Abonnement illisible pour le moment. Rien n'a été modifié.");
   let live;
   try { live = await liveSubscriptions(userId, row); }
-  catch (err) { return failed("lecture Stripe", err, "Stripe ne répond pas. Rien n'a été modifié, réessayez dans un instant."); }
+  catch (err) { return failed("lecture Stripe", err, "Stripe ne répond pas. Rien n'a été modifié, réessaie dans un instant."); }
 
   const save = (values: Record<string, unknown>) => service.from("subscriptions").upsert({ user_id: userId, ...values, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
 
@@ -170,7 +170,7 @@ export async function POST(request: NextRequest) {
     if (live.length > 0) {
       let end: string | null;
       try { end = await stopRenewal(live); }
-      catch (err) { return failed("résiliation Stripe", err, "Stripe n'a pas confirmé la résiliation. Vérifiez cet abonnement dans Stripe avant de réessayer."); }
+      catch (err) { return failed("résiliation Stripe", err, "Stripe n'a pas confirmé la résiliation. Vérifie cet abonnement dans Stripe avant de réessayer."); }
       await log("subscription_change", { stripe: live.map((s) => s.id), access_until: end });
       return done(`Abonnement résilié : plus aucun prélèvement.${end ? ` Accès ouvert jusqu'au ${fmtDay(end)}.` : ""}`); // le statut en base suivra, par Stripe, à cette date
     }
@@ -182,7 +182,7 @@ export async function POST(request: NextRequest) {
 
   // ── Suppression du compte : arrêt des prélèvements d'abord ──────────────
   try { await cancelNow(live); }
-  catch (err) { return failed("arrêt Stripe avant suppression", err, "Stripe n'a pas confirmé l'arrêt des prélèvements : le compte n'est pas supprimé. Vérifiez dans Stripe."); }
+  catch (err) { return failed("arrêt Stripe avant suppression", err, "Stripe n'a pas confirmé l'arrêt des prélèvements : le compte n'est pas supprimé. Vérifie dans Stripe."); }
 
   const { error } = await service.auth.admin.deleteUser(userId);
   if (error) return failed(action, error, (live.length ? "Prélèvements arrêtés, mais le compte n'a pas pu être supprimé : " : "Suppression impossible : ") + error.message);

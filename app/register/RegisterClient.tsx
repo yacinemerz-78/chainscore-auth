@@ -52,7 +52,7 @@ export default function RegisterClient({ lang }: { lang: Lang }) {
         return;
       }
       // Email de confirmation envoyé → afficher le message, pas de redirection
-      if (result.success) setSuccess(result.message ?? t("Vérifiez votre boîte mail !", "Check your inbox!"));
+      if (result.success) setSuccess(result.message ?? t("Vérifie ta boîte mail !", "Check your inbox!"));
     });
   };
 
@@ -81,7 +81,7 @@ export default function RegisterClient({ lang }: { lang: Lang }) {
           </h2>
           <ul className="space-y-2">
             {[
-              t("Scores automatiques pour vos cryptos", "Automatic scores for your cryptos"),
+              t("Scores automatiques pour tes cryptos", "Automatic scores for your cryptos"),
               t("Bilan crypto quotidien par e-mail", "Daily crypto summary by email"),
               t("Météo du marché simplifiée", "Simplified market weather"),
               t("Aucun débit pendant 30 jours", "No charge for 30 days"),
@@ -148,7 +148,7 @@ export default function RegisterClient({ lang }: { lang: Lang }) {
                   type="email"
                   autoComplete="email"
                   required
-                  placeholder={t("vous@exemple.com", "you@example.com")}
+                  placeholder={t("toi@exemple.com", "you@example.com")}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="input-base pl-10"
@@ -225,7 +225,7 @@ export default function RegisterClient({ lang }: { lang: Lang }) {
                 <Link href="/cgu" target="_blank" rel="noopener noreferrer" className="text-gold hover:underline">{t("conditions générales d'utilisation", "terms of use")}</Link>{" "}
                 {t("et la", "and the")}{" "}
                 <Link href="/confidentialite" target="_blank" rel="noopener noreferrer" className="text-gold hover:underline">{t("politique de confidentialité", "privacy policy")}</Link>{t(".", " (both in French).")}{" "}
-                {t("Vos données servent uniquement à vous fournir le service ; aucune revente.", "Your data is used only to provide the service; it is never resold.")}
+                {t("Tes données servent uniquement à te fournir le service ; aucune revente.", "Your data is used only to provide the service; it is never resold.")}
               </label>
             </div>
 

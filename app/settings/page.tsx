@@ -45,11 +45,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const subLine =
     admin && !subscribed ? t("Compte administrateur : aucun abonnement nécessaire.", "Administrator account: no subscription needed.")
     : canceled ? t(`Résiliation enregistrée : plus aucun prélèvement. Ton accès reste ouvert jusqu'au ${fmtDay(canceled)}.`, `Cancellation confirmed: no further payment. Your access stays open until ${fmtDay(canceled)}.`)
-    : sub?.status === "active" ? (subscribed ? t(`Abonnement actif (${price}).`, `Subscription active (${price}).`) : t("Accès offert : vous n'avez rien à payer.", "Free access: you have nothing to pay."))
+    : sub?.status === "active" ? (subscribed ? t(`Abonnement actif (${price}).`, `Subscription active (${price}).`) : t("Accès offert : tu n'as rien à payer.", "Free access: you have nothing to pay."))
     : access && subscribed ? t(`Abonnement enregistré (${price}). Premier prélèvement le ${end}.`, `Subscription confirmed (${price}). First payment on ${end}.`)
     : access ? t(`Essai gratuit en cours${end ? ` — jusqu'au ${end}` : ""}. Aucune carte enregistrée, aucun prélèvement prévu.`, `Free trial in progress${end ? ` — until ${end}` : ""}. No card on file, no payment scheduled.`)
-    : subscribed ? t("Votre dernier paiement n'a pas abouti. Mettez votre carte à jour pour retrouver votre accès complet.", "Your last payment did not go through. Update your card to restore full access.")
-    : sub?.status === "trialing" ? t("Votre essai gratuit est terminé. Vos positions sont conservées.", "Your free trial has ended. Your positions are kept.")
+    : subscribed ? t("Ton dernier paiement n'a pas abouti. Mets ta carte à jour pour retrouver ton accès complet.", "Your last payment did not go through. Update your card to restore full access.")
+    : sub?.status === "trialing" ? t("Ton essai gratuit est terminé. Tes positions sont conservées.", "Your free trial has ended. Your positions are kept.")
     : t("Aucun abonnement en cours.", "No current subscription.");
 
   return (
@@ -95,12 +95,12 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               <p className="text-xs text-ink leading-relaxed">
                 {en
                   ? "You will be redirected to Stripe's secure billing portal, where you can cancel, update your card and download your invoices."
-                  : "Vous serez redirigé vers le portail de facturation sécurisé de Stripe, où vous pouvez résilier, mettre à jour votre carte et télécharger vos factures."}
+                  : "Tu seras redirigé vers le portail de facturation sécurisé de Stripe, où tu peux résilier, mettre à jour ta carte et télécharger tes factures."}
               </p>
             </>
           ) : (
             <p className="text-xs text-ink leading-relaxed">
-              {en ? "A question about your subscription? Write to us at" : "Une question sur votre abonnement ? Écrivez-nous à"}{" "}
+              {en ? "A question about your subscription? Write to us at" : "Une question sur ton abonnement ? Écris-nous à"}{" "}
               <a href="mailto:yacinemerz@gmail.com" className="text-gold hover:underline">yacinemerz@gmail.com</a>.
             </p>
           )}
@@ -111,8 +111,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <h3 className="font-semibold text-sm text-ink-white">{en ? "E-mail alerts" : "Alertes par e-mail"}</h3>
           <p className="text-sm text-ink leading-relaxed">
             {en
-              ? "Your daily crypto summary and your alerts (price thresholds, score, market weather) are sent by e-mail to your account address, or to another address of your choice. The settings are in the app, Portfolio tab, “My alerts” button."
-              : "Votre bilan crypto quotidien et vos alertes (seuils de prix, score, météo du marché) arrivent par e-mail à l'adresse de votre compte, ou à une autre adresse de votre choix. Les réglages se trouvent dans l'application, onglet Portfolio, bouton « Mes alertes »."}
+              ? "Your daily crypto summary and your alerts (price thresholds, crypto score, portfolio health) are sent by e-mail to your account address, or to another address of your choice. The settings are in the app, Portfolio tab, “My alerts” button."
+              : "Ton bilan crypto quotidien et tes alertes (seuils de prix, score d'une crypto, santé du portefeuille) arrivent par e-mail à l'adresse de ton compte, ou à une autre adresse de ton choix. Les réglages se trouvent dans l'application, onglet Portfolio, bouton « Mes alertes »."}
           </p>
           <a
             href={APP_ENTRY}

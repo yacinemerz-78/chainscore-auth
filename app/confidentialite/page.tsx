@@ -5,7 +5,7 @@ import { PUBLISHER, SITE, DB_REGION } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Politique de confidentialité — MyChainScore",
-  description: "Quelles données MyChainScore collecte, pourquoi, chez qui, et comment exercer vos droits.",
+  description: "Quelles données MyChainScore collecte, pourquoi, chez qui, et comment exercer tes droits.",
   robots: { index: true, follow: true },
 };
 
@@ -15,13 +15,13 @@ export default function ConfidentialitePage() {
   return (
     <LegalShell
       title="Politique de confidentialité"
-      intro="Cette page explique, simplement, quelles données personnelles MyChainScore traite, pourquoi, avec quels prestataires, et comment exercer vos droits. Nous ne revendons aucune donnée."
+      intro="Cette page explique, simplement, quelles données personnelles MyChainScore traite, pourquoi, avec quels prestataires, et comment exercer tes droits. Nous ne revendons aucune donnée."
     >
       <Section title="1. Qui est responsable ?">
         <p>
           Le responsable du traitement est <strong className="text-ink-white">{PUBLISHER.name}</strong> (marque {PUBLISHER.brand}), {PUBLISHER.status} (voir les{" "}
           <Link href="/mentions-legales" className="text-gold hover:underline">mentions légales</Link>). Contact pour toute question
-          relative à vos données : <Mail />.
+          relative à tes données : <Mail />.
         </p>
       </Section>
 
@@ -38,32 +38,32 @@ export default function ConfidentialitePage() {
             <tbody className="block sm:table-row-group align-top">
               <tr className="block sm:table-row border-b border-line py-1 sm:py-0">
                 <td data-label="Données" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Adresse e-mail, prénom (facultatif), langue (français ou anglais), mot de passe (stocké sous forme chiffrée par le service d&apos;authentification, jamais en clair)</td>
-                <td data-label="Finalité" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Créer et sécuriser votre compte, vous connecter, vous écrire dans votre langue au sujet de votre compte</td>
+                <td data-label="Finalité" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Créer et sécuriser ton compte, te connecter, t'écrire dans ta langue au sujet de ton compte</td>
                 <td data-label="Base légale" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Exécution du contrat</td>
               </tr>
               <tr className="block sm:table-row border-b border-line py-1 sm:py-0">
-                <td data-label="Données" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Statut d&apos;abonnement, dates d&apos;essai, identifiants Stripe (client, abonnement). Vos numéros de carte ne passent jamais par nos serveurs.</td>
+                <td data-label="Données" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Statut d&apos;abonnement, dates d&apos;essai, identifiants Stripe (client, abonnement). Tes numéros de carte ne passent jamais par nos serveurs.</td>
                 <td data-label="Finalité" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Gérer l&apos;essai gratuit de 30 jours et l&apos;abonnement</td>
                 <td data-label="Base légale" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Exécution du contrat ; obligations légales (comptabilité)</td>
               </tr>
               <tr className="block sm:table-row border-b border-line py-1 sm:py-0">
-                <td data-label="Données" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Positions de portefeuille que vous saisissez (actif, quantité, prix d&apos;achat), copiées sur nos serveurs lorsque vous êtes connecté</td>
-                <td data-label="Finalité" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Calculer vos scores, votre bilan et vos alertes e-mail</td>
+                <td data-label="Données" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Positions de portefeuille que tu saisis (actif, quantité, prix d&apos;achat), copiées sur nos serveurs lorsque tu es connecté</td>
+                <td data-label="Finalité" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Calculer tes scores, ton bilan et tes alertes e-mail</td>
                 <td data-label="Base légale" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Exécution du contrat</td>
               </tr>
               <tr className="block sm:table-row border-b border-line py-1 sm:py-0">
                 <td data-label="Données" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Réglages d&apos;alertes (types d&apos;alertes, seuils de prix, adresse e-mail alternative éventuelle)</td>
-                <td data-label="Finalité" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Vous envoyer les alertes et le bilan quotidien que vous avez choisis</td>
+                <td data-label="Finalité" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">T'envoyer les alertes et le bilan quotidien que tu as choisis</td>
                 <td data-label="Base légale" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Exécution du contrat</td>
               </tr>
               <tr className="block sm:table-row border-b border-line py-1 sm:py-0">
-                <td data-label="Données" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Journal d&apos;activité : type d&apos;événement (inscription, connexion, changement d&apos;abonnement, erreur), date, adresse e-mail. Notre application n&apos;y enregistre pas votre adresse IP.</td>
+                <td data-label="Données" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Journal d&apos;activité : type d&apos;événement (inscription, connexion, changement d&apos;abonnement, erreur), date, adresse e-mail. Notre application n&apos;y enregistre pas ton adresse IP.</td>
                 <td data-label="Finalité" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Sécurité, assistance, détection d&apos;anomalies, statistiques d&apos;administration</td>
                 <td data-label="Base légale" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Intérêt légitime</td>
               </tr>
               <tr className="block sm:table-row py-1 sm:py-0">
-                <td data-label="Données" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Messages que vous nous envoyez par e-mail</td>
-                <td data-label="Finalité" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Répondre à votre demande</td>
+                <td data-label="Données" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Messages que tu nous envoies par e-mail</td>
+                <td data-label="Finalité" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Répondre à ta demande</td>
                 <td data-label="Base légale" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Intérêt légitime / exécution du contrat</td>
               </tr>
             </tbody>
@@ -71,7 +71,7 @@ export default function ConfidentialitePage() {
         </div>
         <p>
           Aucune donnée n&apos;est utilisée pour de la publicité, du profilage commercial ou de la revente. Aucune décision automatisée
-          produisant des effets juridiques à votre égard n&apos;est prise : les scores et alertes sont des informations, pas des décisions.
+          produisant des effets juridiques à ton égard n&apos;est prise : les scores et alertes sont des informations, pas des décisions.
         </p>
       </Section>
 
@@ -90,42 +90,42 @@ export default function ConfidentialitePage() {
         </p>
       </Section>
 
-      <Section title="4. Cookies et stockage dans votre navigateur">
+      <Section title="4. Cookies et stockage dans ton navigateur">
         <ul className="list-disc pl-5 space-y-1.5">
           <li>
             <strong className="text-ink-white">Cookies strictement nécessaires</strong> : le service d&apos;authentification dépose des cookies de session pour
-            vous garder connecté ; un autre retient la langue choisie. Ils ne servent à aucun suivi publicitaire.
+            te garder connecté ; un autre retient la langue choisie. Ils ne servent à aucun suivi publicitaire.
           </li>
           <li>
-            <strong className="text-ink-white">Stockage local (localStorage)</strong> : l&apos;application y conserve sur votre appareil vos préférences (langue, devise,
-            taux d&apos;imposition), votre portefeuille local et des caches (cours, actualités, indice de sentiment). Vous pouvez l&apos;effacer depuis les réglages de votre navigateur.
+            <strong className="text-ink-white">Stockage local (localStorage)</strong> : l&apos;application y conserve sur ton appareil tes préférences (langue, devise,
+            taux d&apos;imposition), ton portefeuille local et des caches (cours, actualités, indice de sentiment). Tu peux l&apos;effacer depuis les réglages de ton navigateur.
           </li>
           <li>
             <strong className="text-ink-white">Pas de cookie de mesure d&apos;audience ni de publicité.</strong> Nous n&apos;utilisons aucun outil d&apos;analyse tiers à ce jour.
           </li>
         </ul>
         <p>
-          Pour s&apos;afficher, l&apos;application charge directement depuis votre navigateur certaines ressources externes (polices Google Fonts, bibliothèques
-          cdnjs, indice Fear &amp; Greed d&apos;alternative.me, actualités de CryptoCompare, graphique TradingView). Ces fournisseurs voient alors votre adresse IP,
+          Pour s&apos;afficher, l&apos;application charge directement depuis ton navigateur certaines ressources externes (polices Google Fonts, bibliothèques
+          cdnjs, indice Fear &amp; Greed d&apos;alternative.me, actualités de CryptoCompare, graphique TradingView). Ces fournisseurs voient alors ton adresse IP,
           comme pour tout site web. Les liens vers des sites d&apos;actualités s&apos;ouvrent dans un nouvel onglet et relèvent de leurs propres politiques.
         </p>
       </Section>
 
       <Section title="5. Combien de temps ?">
         <p>
-          Votre compte, votre portefeuille synchronisé et vos réglages sont conservés jusqu&apos;à la suppression du compte. Le journal d&apos;activité est conservé 12 mois.
+          Ton compte, ton portefeuille synchronisé et tes réglages sont conservés jusqu&apos;à la suppression du compte. Le journal d&apos;activité est conservé 12 mois.
           Les justificatifs de paiement et documents comptables sont conservés 10 ans, conformément aux obligations légales.
         </p>
       </Section>
 
-      <Section title="6. Vos droits">
+      <Section title="6. Tes droits">
         <p>
-          Vous pouvez demander l&apos;accès à vos données, leur rectification, leur effacement, la limitation ou l&apos;opposition à leur traitement, ainsi que leur
-          portabilité. Écrivez-nous à <Mail /> en indiquant l&apos;adresse e-mail de votre compte ; nous répondons dans un délai d&apos;un mois. La suppression du
+          Tu peux demander l&apos;accès à tes données, leur rectification, leur effacement, la limitation ou l&apos;opposition à leur traitement, ainsi que leur
+          portabilité. Écris-nous à <Mail /> en indiquant l&apos;adresse e-mail de ton compte ; nous répondons dans un délai d&apos;un mois. La suppression du
           compte se demande par ce même e-mail.
         </p>
         <p>
-          Si vous estimez que vos droits ne sont pas respectés, vous pouvez introduire une réclamation auprès de la CNIL —{" "}
+          Si tu estimes que tes droits ne sont pas respectés, tu peux introduire une réclamation auprès de la CNIL —{" "}
           <a href="https://www.cnil.fr" className="text-gold hover:underline" target="_blank" rel="noopener noreferrer">www.cnil.fr</a>.
         </p>
       </Section>
@@ -133,7 +133,7 @@ export default function ConfidentialitePage() {
       <Section title="7. Sécurité">
         <p>
           Les échanges sont chiffrés (HTTPS). L&apos;accès aux données est limité par compte (règles de sécurité au niveau de la base) ; les clés d&apos;administration
-          ne sont jamais présentes dans le navigateur. Aucun système n&apos;étant infaillible, nous vous invitons à choisir un mot de passe unique et robuste.
+          ne sont jamais présentes dans le navigateur. Aucun système n&apos;étant infaillible, nous t'invitons à choisir un mot de passe unique et robuste.
         </p>
       </Section>
 
@@ -145,7 +145,7 @@ export default function ConfidentialitePage() {
 
       <Section title="9. Modifications">
         <p>
-          Cette politique peut évoluer. La date de version figure en haut de page ; en cas de changement important, nous vous en informerons dans l&apos;application ou par e-mail.
+          Cette politique peut évoluer. La date de version figure en haut de page ; en cas de changement important, nous t'en informerons dans l&apos;application ou par e-mail.
           Version actuelle applicable à {SITE.name}.
         </p>
       </Section>

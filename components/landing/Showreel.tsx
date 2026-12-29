@@ -17,12 +17,12 @@ const STEP_COUNT = 3;
 const steps = (t: T) => [
   {
     id: 1,
-    label: t("Ajoutez vos actifs", "Add your assets"),
+    label: t("Ajoute tes actifs", "Add your assets"),
     sublabel: t("2 clics, zéro clé API", "2 clicks, no API key"),
   },
   {
     id: 2,
-    label: t("Votre score en direct", "Your live score"),
+    label: t("Ton score en direct", "Your live score"),
     sublabel: t("Zéro graphique agressif", "No aggressive charts"),
   },
   {
@@ -60,7 +60,7 @@ function Step1({ lang }: { lang: Lang }) {
 
         {/* Sélecteur crypto */}
         <div>
-          <p className="text-xs text-ink mb-2 uppercase tracking-wider font-medium">{t("Choisissez votre crypto", "Choose your crypto")}</p>
+          <p className="text-xs text-ink mb-2 uppercase tracking-wider font-medium">{t("Choisis ta crypto", "Choose your crypto")}</p>
           <div className="flex gap-2">
             {coins.map((c) => (
               <button
@@ -131,7 +131,7 @@ function Step1({ lang }: { lang: Lang }) {
               : "bg-gold hover:bg-amber-400 text-bg"
           }`}
         >
-          {added ? t("✓ Ajouté à votre portefeuille !", "✓ Added to your portfolio!") : `${t("Ajouter", "Add")} ${coin.id}`}
+          {added ? t("✓ Ajouté à ton portefeuille !", "✓ Added to your portfolio!") : `${t("Ajouter", "Add")} ${coin.id}`}
         </button>
 
         <p className="text-center text-xs text-ink">
@@ -234,7 +234,7 @@ function Step2({ lang }: { lang: Lang }) {
 function Step3({ lang }: { lang: Lang }) {
   const t = translator(lang);
   const lines = [
-    { delay: 0,    text: t("🌅 Bonjour ! Voici votre briefing crypto du matin.", "🌅 Good morning! Here is your morning crypto briefing.") },
+    { delay: 0,    text: t("🌅 Bonjour ! Voici ton briefing crypto du matin.", "🌅 Good morning! Here is your morning crypto briefing.") },
     { delay: 850, text: t("📊 Score de santé : 77/100 — Portefeuille en bonne forme.", "📊 Health score: 77/100 — Portfolio in good shape.") },
     { delay: 1700, text: t("💰 Valeur totale : 39 464 € (+4 724 € depuis l'achat)", "💰 Total value: €39,464 (+€4,724 since purchase)") },
     { delay: 2550, text: t("₿ Bitcoin : +18.2%  ·  Ξ Ethereum : -4.7%  ·  ◎ Solana : +16.7%", "₿ Bitcoin: +18.2%  ·  Ξ Ethereum: -4.7%  ·  ◎ Solana: +16.7%") },
@@ -263,7 +263,7 @@ function Step3({ lang }: { lang: Lang }) {
           </div>
           <div>
             <p className="text-sm font-semibold text-ink-white">MyChainScore</p>
-            <p className="text-xs text-gold">{t("Votre bilan crypto du jour", "Your daily crypto summary")}</p>
+            <p className="text-xs text-gold">{t("Ton bilan crypto du jour", "Your daily crypto summary")}</p>
           </div>
           <div className="ml-auto text-xs text-ink">08:00</div>
         </div>
@@ -301,13 +301,13 @@ function Step3({ lang }: { lang: Lang }) {
 
         <div className="px-4 py-3 border-t border-line flex items-center gap-2 bg-[#161b26]">
           <div className="flex-1 bg-panel rounded-full px-4 py-2 text-xs text-ink">
-            {t("Reçu chaque matin dans votre boîte e-mail", "In your inbox every morning")}
+            {t("Reçu chaque matin dans ta boîte e-mail", "In your inbox every morning")}
           </div>
         </div>
       </div>
 
       <p className="text-center text-xs text-ink mt-3">
-        {t("Reçu chaque matin à 8h00 · Aucune action requise de votre part", "Every morning at 8:00 (Paris time) · Nothing for you to do")}
+        {t("Reçu chaque matin à 8h00 · Aucune action requise de ta part", "Every morning at 8:00 (Paris time) · Nothing for you to do")}
       </p>
     </div>
   );
@@ -359,7 +359,7 @@ export default function Showreel({ lang }: { lang: Lang }) {
           <span className="text-gold">{t("sans jamais connecter ses comptes.", "without ever connecting your accounts.")}</span>
         </h2>
         <p className="mt-3 text-ink max-w-lg mx-auto">
-          {t("Voyez exactement ce que vous ferez — de l'ajout de vos actifs à votre bilan du matin par e-mail.", "See exactly what you will do — from adding your assets to receiving your morning summary by email.")}
+          {t("Vois exactement ce que tu feras — de l'ajout de tes actifs à ton bilan du matin par e-mail.", "See exactly what you will do — from adding your assets to receiving your morning summary by email.")}
         </p>
       </div>
 

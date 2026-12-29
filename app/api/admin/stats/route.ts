@@ -61,7 +61,7 @@ export async function GET() {
   // Dans ce cas la RLS s'applique aux lectures de tables et les compteurs seraient à 0 sans la moindre erreur.
   if (authTotal.error) {
     return NextResponse.json(
-      { error: `La clé SUPABASE_SERVICE_ROLE_KEY est refusée par Supabase (${authTotal.error.message}) : compteurs non fiables. Vérifiez la variable dans Vercel (nature détectée : ${keyKind}).`, diagnostic: { clé_service: keyKind } },
+      { error: `La clé SUPABASE_SERVICE_ROLE_KEY est refusée par Supabase (${authTotal.error.message}) : compteurs non fiables. Vérifie la variable dans Vercel (nature détectée : ${keyKind}).`, diagnostic: { clé_service: keyKind } },
       { status: 500 }
     );
   }

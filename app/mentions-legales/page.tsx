@@ -59,7 +59,7 @@ export default function MentionsLegalesPage() {
         <p>
           Le traitement des données personnelles est décrit dans la{" "}
           <Link href="/confidentialite" className="text-gold hover:underline">politique de confidentialité</Link>.
-          Pour exercer vos droits : <a href={`mailto:${PUBLISHER.email}`} className="text-gold hover:underline">{PUBLISHER.email}</a>.
+          Pour exercer tes droits : <a href={`mailto:${PUBLISHER.email}`} className="text-gold hover:underline">{PUBLISHER.email}</a>.
         </p>
       </Section>
 

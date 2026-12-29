@@ -38,13 +38,13 @@ async function texts() {
 function translateAuthError(message: string, lang: Lang): string {
   const map: Record<string, [string, string]> = {
     "Invalid login credentials": ["E-mail ou mot de passe incorrect.", "Incorrect email or password."],
-    "Email not confirmed":       ["Votre adresse e-mail n'est pas encore confirmée. Vérifiez votre boîte mail.", "Your email address is not confirmed yet. Check your inbox."],
-    "Too many requests":         ["Trop de tentatives. Attendez quelques minutes avant de réessayer.", "Too many attempts. Wait a few minutes before trying again."],
-    "User already registered":   ["Cette adresse e-mail est déjà utilisée. Essayez de vous connecter.", "This email address is already in use. Try signing in."],
+    "Email not confirmed":       ["Ton adresse e-mail n'est pas encore confirmée. Vérifie ta boîte mail.", "Your email address is not confirmed yet. Check your inbox."],
+    "Too many requests":         ["Trop de tentatives. Attends quelques minutes avant de réessayer.", "Too many attempts. Wait a few minutes before trying again."],
+    "User already registered":   ["Cette adresse e-mail est déjà utilisée. Essaie de te connecter.", "This email address is already in use. Try signing in."],
     "Password should be at least 6 characters": ["Le mot de passe doit faire au moins 8 caractères.", "The password must be at least 8 characters long."],
-    "Email rate limit exceeded": ["Trop d'e-mails envoyés. Réessayez dans une heure.", "Too many emails sent. Try again in an hour."],
+    "Email rate limit exceeded": ["Trop d'e-mails envoyés. Réessaie dans une heure.", "Too many emails sent. Try again in an hour."],
   };
-  const known = map[message] ?? ["Erreur de connexion. Réessayez.", "Connection error. Please try again."];
+  const known = map[message] ?? ["Erreur de connexion. Réessaie.", "Connection error. Please try again."];
   return known[lang === "en" ? 1 : 0];
 }
 
@@ -138,7 +138,7 @@ export async function signUp(formData: FormData) {
   // Consentement obligatoire, vérifié côté serveur (le bouton désactivé côté client ne suffit pas)
   const accepted = formData.get("accept_terms");
   if (accepted !== "on" && accepted !== "true") {
-    return { error: t("Merci d'accepter les conditions générales d'utilisation et la politique de confidentialité pour créer votre compte.", "Please accept the terms of use and the privacy policy to create your account.") };
+    return { error: t("Merci d'accepter les conditions générales d'utilisation et la politique de confidentialité pour créer ton compte.", "Please accept the terms of use and the privacy policy to create your account.") };
   }
 
   const { data, error } = await supabase.auth.signUp({
@@ -213,7 +213,7 @@ export async function signUp(formData: FormData) {
     return { success: true, redirect: "/api/auth/app-session" }; // l'essai a déjà commencé, sans carte
   }
 
-  return { success: true, message: t("Un e-mail de confirmation vous a été envoyé. Vérifiez votre boîte mail.", "A confirmation email has been sent to you. Check your inbox.") };
+  return { success: true, message: t("Un e-mail de confirmation t'a été envoyé. Vérifie ta boîte mail.", "A confirmation email has been sent to you. Check your inbox.") };
 }
 
 // ── OAuth (Google / GitHub / Apple) ───────────────────────────────────────────
@@ -245,7 +245,7 @@ export async function signInWithOAuth(provider: Provider, acceptedTerms?: boolea
     },
   });
 
-  if (error) return { error: t("Impossible de démarrer la connexion. Réessayez.", "Unable to start the sign-in. Please try again.") };
+  if (error) return { error: t("Impossible de démarrer la connexion. Réessaie.", "Unable to start the sign-in. Please try again.") };
 
   // Redirige vers l'URL OAuth du provider (gérée côté client)
   if (data.url) redirect(data.url);
@@ -260,7 +260,7 @@ export async function requestPasswordReset(emailRaw: string): Promise<{ ok: true
   const { t } = await texts();
   const email = (typeof emailRaw === "string" ? emailRaw : "").trim().toLowerCase();
   if (!email || email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-    return { error: t("Saisissez une adresse e-mail valide.", "Enter a valid email address.") };
+    return { error: t("Saisis une adresse e-mail valide.", "Enter a valid email address.") };
   }
 
   const supabase = await createClient();
@@ -270,9 +270,9 @@ export async function requestPasswordReset(emailRaw: string): Promise<{ ok: true
     // L'adresse n'est volontairement pas journalisée.
     console.error("[auth/actions] reset password :", error.status ?? "", error.code ?? error.message);
     if (error.status === 429 || /rate limit|too many/i.test(error.message)) {
-      return { error: t("Trop de demandes. Réessayez dans quelques minutes.", "Too many requests. Try again in a few minutes.") };
+      return { error: t("Trop de demandes. Réessaie dans quelques minutes.", "Too many requests. Try again in a few minutes.") };
     }
-    return { error: t("Impossible d'envoyer l'e-mail pour le moment. Réessayez plus tard.", "Unable to send the email right now. Try again later.") };
+    return { error: t("Impossible d'envoyer l'e-mail pour le moment. Réessaie plus tard.", "Unable to send the email right now. Try again later.") };
   }
   return { ok: true };
 }
@@ -310,7 +310,7 @@ export async function updatePassword(password: string, confirm: string): Promise
   const { t } = await texts();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: t("Ce lien a expiré. Demandez un nouveau lien de réinitialisation depuis la page de connexion.", "This link has expired. Request a new reset link from the sign-in page.") };
+  if (!user) return { error: t("Ce lien a expiré. Demande un nouveau lien de réinitialisation depuis la page de connexion.", "This link has expired. Request a new reset link from the sign-in page.") };
 
   if (typeof password !== "string" || password.length < 8) return { error: t("Le mot de passe doit faire au moins 8 caractères.", "The password must be at least 8 characters long.") };
   if (password.length > 72) return { error: t("Le mot de passe est trop long (72 caractères maximum).", "The password is too long (72 characters maximum).") };
@@ -320,8 +320,8 @@ export async function updatePassword(password: string, confirm: string): Promise
   if (error) {
     console.error("[auth/actions] update password :", error.status ?? "", error.code ?? error.message);
     if (error.code === "same_password") return { error: t("Le nouveau mot de passe doit être différent de l'ancien.", "The new password must be different from the old one.") };
-    if (error.code === "weak_password") return { error: t("Ce mot de passe est trop faible. Choisissez-en un plus long ou plus varié.", "This password is too weak. Choose a longer or more varied one.") };
-    return { error: t("Impossible de modifier le mot de passe. Demandez un nouveau lien et réessayez.", "Unable to change the password. Request a new link and try again.") };
+    if (error.code === "weak_password") return { error: t("Ce mot de passe est trop faible. Choisis-en un plus long ou plus varié.", "This password is too weak. Choose a longer or more varied one.") };
+    return { error: t("Impossible de modifier le mot de passe. Demande un nouveau lien et réessaie.", "Unable to change the password. Request a new link and try again.") };
   }
 
   // Toutes les sessions sont fermées : la personne se reconnecte avec le nouveau mot de passe.

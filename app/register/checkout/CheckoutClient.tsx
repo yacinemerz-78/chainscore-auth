@@ -11,8 +11,8 @@ import type { Lang } from "@/lib/lang-rules";
 
 // Uniquement ce que l'abonnement ajoute : les scores et la météo restent gratuits dans l'app
 const FEATURES: Record<Lang, string[]> = {
-  fr: ["Ton portefeuille synchronisé sur tous tes appareils", "Ton bilan crypto chaque jour par e-mail", "Tes alertes par e-mail : prix, score et météo du marché"],
-  en: ["Your portfolio synced across all your devices", "Your crypto summary by email every day", "Your email alerts: price, score and market weather"],
+  fr: ["Ton portefeuille synchronisé sur tous tes appareils", "Ton bilan crypto chaque jour par e-mail", "Tes alertes par e-mail : prix, score et santé du portefeuille"],
+  en: ["Your portfolio synced across all your devices", "Your crypto summary by email every day", "Your email alerts: price, score and portfolio health"],
 };
 
 /** trial : essai en cours, sans carte · trialEnded : essai terminé · ended : abonnement terminé · unpaid : paiement refusé · subscribed : abonné · offered : accès offert */
@@ -26,14 +26,14 @@ export default function CheckoutClient({ lang, situation, chargeDate, canceled }
 
   const price = lang === "en" ? PRICING.monthlyEn : PRICING.monthly;
   const canPay = situation === "trial" || situation === "trialEnded" || situation === "ended";
-  const kept = t("Vos positions sont conservées.", "Your positions are kept.");
+  const kept = t("Tes positions sont conservées.", "Your positions are kept.");
   const texts: Record<Situation, [string, string, string]> = {
-    trial:      ["🚀", t("Abonnez-vous sans attendre", "Subscribe now"), t(`Votre essai gratuit continue : rien n'est débité avant le ${chargeDate}.`, `Your free trial continues: nothing is charged before ${chargeDate}.`)],
-    trialEnded: ["⏳", t("Votre essai gratuit est terminé", "Your free trial has ended"), t("Abonnez-vous pour retrouver votre portefeuille synchronisé, vos alertes et votre bilan.", "Subscribe to get back your synced portfolio, your alerts and your summary.") + " " + kept],
-    ended:      ["⏳", t("Votre abonnement est terminé", "Your subscription has ended"), t("Vous pouvez le reprendre à tout moment.", "You can resume it at any time.") + " " + kept],
-    unpaid:     ["💳", t("Votre dernier paiement n'a pas abouti", "Your last payment did not go through"), t("Mettez votre carte à jour pour retrouver votre accès complet.", "Update your card to restore full access.") + " " + kept],
-    subscribed: ["✅", t("Vous êtes abonné", "You are subscribed"), chargeDate ? t(`Premier prélèvement le ${chargeDate}.`, `First payment on ${chargeDate}.`) : t("Votre abonnement est actif.", "Your subscription is active.")],
-    offered:    ["🎁", t("Votre accès est offert", "Your access is free"), t("Vous n'avez rien à payer.", "You have nothing to pay.")],
+    trial:      ["🚀", t("Abonne-toi sans attendre", "Subscribe now"), t(`Ton essai gratuit continue : rien n'est débité avant le ${chargeDate}.`, `Your free trial continues: nothing is charged before ${chargeDate}.`)],
+    trialEnded: ["⏳", t("Ton essai gratuit est terminé", "Your free trial has ended"), t("Abonne-toi pour retrouver ton portefeuille synchronisé, tes alertes et ton bilan.", "Subscribe to get back your synced portfolio, your alerts and your summary.") + " " + kept],
+    ended:      ["⏳", t("Ton abonnement est terminé", "Your subscription has ended"), t("Tu peux le reprendre à tout moment.", "You can resume it at any time.") + " " + kept],
+    unpaid:     ["💳", t("Ton dernier paiement n'a pas abouti", "Your last payment did not go through"), t("Mets ta carte à jour pour retrouver ton accès complet.", "Update your card to restore full access.") + " " + kept],
+    subscribed: ["✅", t("Tu es abonné", "You are subscribed"), chargeDate ? t(`Premier prélèvement le ${chargeDate}.`, `First payment on ${chargeDate}.`) : t("Ton abonnement est actif.", "Your subscription is active.")],
+    offered:    ["🎁", t("Ton accès est offert", "Your access is free"), t("Tu n'as rien à payer.", "You have nothing to pay.")],
   };
   const [icon, title, intro] = texts[situation];
 
@@ -50,7 +50,7 @@ export default function CheckoutClient({ lang, situation, chargeDate, canceled }
       try {
         data = text ? JSON.parse(text) : {};
       } catch {
-        throw new Error(t("Réponse invalide du serveur. Réessayez dans quelques secondes.", "Invalid server response. Please try again in a few seconds."));
+        throw new Error(t("Réponse invalide du serveur. Réessaie dans quelques secondes.", "Invalid server response. Please try again in a few seconds."));
       }
 
       if (data.code === "already") { window.location.assign("/settings"); return; } // abonnement déjà en cours : il se gère là
@@ -99,7 +99,7 @@ export default function CheckoutClient({ lang, situation, chargeDate, canceled }
             gap: 8,
           }}>
             <span>⚠️</span>
-            {t("Paiement annulé. Vous pouvez réessayer à tout moment.", "Payment cancelled. You can try again at any time.")}
+            {t("Paiement annulé. Tu peux réessayer à tout moment.", "Payment cancelled. You can try again at any time.")}
           </div>
         )}
 

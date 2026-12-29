@@ -180,7 +180,7 @@ export default function AdminDashboard({ adminEmail, adminName }: AdminDashboard
       fetchUsers();
       fetchStats();
     } else {
-      showToast(d?.error ?? "Pas de réponse du serveur. Actualisez la liste avant de réessayer.", "err");
+      showToast(d?.error ?? "Pas de réponse du serveur. Actualise la liste avant de réessayer.", "err");
     }
   };
 

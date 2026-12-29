@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
 
   if (action === "add") {
     const wanted = typeof email === "string" ? email.trim().toLowerCase() : "";
-    if (wanted.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(wanted)) return refuse("Saisissez une adresse e-mail valide.", 400);
+    if (wanted.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(wanted)) return refuse("Saisis une adresse e-mail valide.", 400);
     if (isAdminEmail(wanted)) return refuse("Cette adresse est déjà propriétaire.", 409);
 
     const { data: profile, error } = await service.from("profiles").select("id, email, role").eq("email", wanted).maybeSingle();
@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
     if (typeof userId !== "string" || !/^[0-9a-f-]{36}$/i.test(userId)) return refuse("Compte invalide.", 400);
     const { data: profile, error } = await service.from("profiles").select("id, email, role").eq("id", userId).maybeSingle();
     if (error) { logAdminError("admin/admins", "recherche", error); return refuse("Recherche impossible pour le moment.", 500); }
-    if (profile?.role !== "admin") return refuse("Cette personne n'est pas administrateur. Actualisez la liste.", 409);
+    if (profile?.role !== "admin") return refuse("Cette personne n'est pas administrateur. Actualise la liste.", 409);
     if (isAdminEmail(profile.email)) return refuse("Un propriétaire ne peut pas être retiré depuis cet écran.", 403);
     return setRole(profile.id, profile.email, "user", `${profile.email} n'est plus administrateur. Son compte est conservé.`);
   }

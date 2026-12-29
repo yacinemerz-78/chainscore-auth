@@ -7,12 +7,12 @@
  */
 
 export const BIOMETRIC_GENERIC =
-  "La connexion biométrique n'est pas disponible pour le moment. Connectez-vous avec votre mot de passe.";
+  "La connexion biométrique n'est pas disponible pour le moment. Connecte-toi avec ton mot de passe.";
 export const BIOMETRIC_CANCELLED = "Authentification annulée.";
 export const BIOMETRIC_NETWORK =
-  "Connexion impossible. Vérifiez votre connexion internet et réessayez.";
+  "Connexion impossible. Vérifie ta connexion internet et réessaie.";
 export const BIOMETRIC_NO_KEY =
-  "Aucune clé biométrique n'est enregistrée sur cet appareil. Connectez-vous avec votre mot de passe.";
+  "Aucune clé biométrique n'est enregistrée sur cet appareil. Connecte-toi avec ton mot de passe.";
 
 /** Erreur dont le message est déjà destiné à l'utilisateur. */
 export class BiometricUserError extends Error {

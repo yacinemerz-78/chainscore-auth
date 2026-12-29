@@ -26,7 +26,7 @@ export default async function ResetPasswordPage() {
         <div className="flex justify-center mb-8"><Logo size="lg" lang={lang} /></div>
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold text-ink-white">{en ? "New password" : "Nouveau mot de passe"}</h1>
-          <p className="text-ink text-sm mt-2">{en ? "Choose a password of at least 8 characters." : "Choisissez un mot de passe d'au moins 8 caractères."}</p>
+          <p className="text-ink text-sm mt-2">{en ? "Choose a password of at least 8 characters." : "Choisis un mot de passe d'au moins 8 caractères."}</p>
         </div>
         <div className="card">
           <ResetPasswordForm lang={lang} />

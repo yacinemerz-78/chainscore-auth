@@ -43,7 +43,7 @@ export default function AdminsTab({ notify }: { notify: (msg: string, type?: "ok
           <p style={{ fontSize: 12, color: "#8b95a8", margin: "4px 0 0" }}>Accès complet, réglé dans Vercel (ADMIN_EMAILS). Ne peuvent pas être retirés ici.</p>
         </div>
         {data.owners.map((o) => (
-          <div key={o} style={line}><ShieldCheck size={15} color="#f5a623" /><span style={mail}>{o}{o === data.me.toLowerCase() ? " (vous)" : ""}</span></div>
+          <div key={o} style={line}><ShieldCheck size={15} color="#f5a623" /><span style={mail}>{o}{o === data.me.toLowerCase() ? " (toi)" : ""}</span></div>
         ))}
       </div>
 

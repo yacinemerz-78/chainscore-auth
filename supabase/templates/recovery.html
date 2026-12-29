@@ -1,15 +1,15 @@
 {{ $en := false }}{{ if .Data.lang }}{{ if eq .Data.lang "en" }}{{ $en = true }}{{ end }}{{ end }}<!DOCTYPE html>
-<html lang="{{ if $en }}en{{ else }}fr{{ end }}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ if $en }}Reset your MyChainScore password{{ else }}Réinitialisez votre mot de passe MyChainScore{{ end }}</title></head>
+<html lang="{{ if $en }}en{{ else }}fr{{ end }}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ if $en }}Reset your MyChainScore password{{ else }}Réinitialise ton mot de passe MyChainScore{{ end }}</title></head>
 <body style="margin:0;padding:0;background:#0a0f1e;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#0a0f1e;padding:32px 0 48px;"><tr><td align="center">
 <table width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;">
 <tr><td style="padding:0 24px 20px;font-size:22px;font-weight:800;color:#f1f5f9;">MyChainScore</td></tr>
 <tr><td style="padding:0 24px;"><table width="100%" cellpadding="0" cellspacing="0" style="background:#1e293b;border:1px solid #334155;border-radius:12px;"><tr><td style="padding:24px;font-size:15px;line-height:1.6;color:#f1f5f9;">
 <p style="margin:0 0 16px;">{{ if $en }}Hello,{{ else }}Bonjour,{{ end }}</p>
-<p style="margin:0 0 24px;">{{ if $en }}You asked to change the password for your MyChainScore account. Click the button below to choose a new one.{{ else }}Vous avez demandé à changer le mot de passe de votre compte MyChainScore. Cliquez sur le bouton ci-dessous pour en choisir un nouveau.{{ end }}</p>
+<p style="margin:0 0 24px;">{{ if $en }}You asked to change the password for your MyChainScore account. Click the button below to choose a new one.{{ else }}Tu as demandé à changer le mot de passe de ton compte MyChainScore. Clique sur le bouton ci-dessous pour en choisir un nouveau.{{ end }}</p>
 <p style="margin:0 0 24px;text-align:center;"><a href="https://chainscore-auth.vercel.app/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery" style="display:inline-block;background:#f59e0b;color:#0f172a;font-weight:700;font-size:15px;padding:13px 28px;border-radius:12px;text-decoration:none;">{{ if $en }}Choose a new password{{ else }}Choisir un nouveau mot de passe{{ end }}</a></p>
 <p style="margin:0 0 16px;">{{ if $en }}This link is valid for a limited time and can only be used once.{{ else }}Ce lien est valable pour une durée limitée et ne sert qu'une fois.{{ end }}</p>
-<p style="margin:0 0 16px;">{{ if $en }}Didn't request this? Ignore this email: your current password still works.{{ else }}Vous n'avez rien demandé ? Ignorez cet e-mail : votre mot de passe actuel reste valable.{{ end }}</p>
+<p style="margin:0 0 16px;">{{ if $en }}Didn't request this? Ignore this email: your current password still works.{{ else }}Tu n'as rien demandé ? Ignore cet e-mail : ton mot de passe actuel reste valable.{{ end }}</p>
 <p style="margin:0;">{{ if $en }}The MyChainScore team{{ else }}L'équipe MyChainScore{{ end }}</p>
 </td></tr></table></td></tr>
 </table></td></tr></table>

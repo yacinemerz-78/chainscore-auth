@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "MyChainScore — Accès",
-  description: "Connectez-vous pour accéder à votre tableau de bord crypto MyChainScore.",
+  description: "Connecte-toi pour accéder à ton tableau de bord crypto MyChainScore.",
   robots: { index: false, follow: false }, // Page privée — pas d'indexation
   openGraph: {
     title: "MyChainScore",

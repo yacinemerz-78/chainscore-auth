@@ -18,5 +18,5 @@ export async function getLang(searchParamLang?: string | string[]): Promise<Lang
 export async function accountMetadata(): Promise<Metadata> {
   return (await getLang()) === "en"
     ? { title: "MyChainScore — Account", description: "Sign in to access your MyChainScore crypto dashboard." }
-    : { title: "MyChainScore — Accès", description: "Connectez-vous pour accéder à votre tableau de bord crypto MyChainScore." };
+    : { title: "MyChainScore — Accès", description: "Connecte-toi pour accéder à ton tableau de bord crypto MyChainScore." };
 }

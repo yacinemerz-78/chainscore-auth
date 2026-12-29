@@ -120,13 +120,13 @@ export default async function LandingPage() {
           </div>
 
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-ink-white leading-tight tracking-tight max-w-4xl mx-auto">
-            {t("Pilotez votre portefeuille crypto", "Manage your crypto portfolio")}{" "}
+            {t("Pilote ton portefeuille crypto", "Manage your crypto portfolio")}{" "}
             <span className="text-gold">{t("sans bruit,", "without the noise")}</span>{" "}
             {t("ni complexité.", "or the complexity.")}
           </h1>
 
           <p className="mt-6 text-lg text-ink leading-relaxed max-w-2xl mx-auto">
-            {t("Suivez vos positions, analysez vos performances en un coup d'œil et recevez chaque matin votre rapport personnalisé", "Track your positions, see your performance at a glance and receive your personalised report every morning")}{" "}
+            {t("Suis tes positions, analyse tes performances en un coup d'œil et reçois chaque matin ton rapport personnalisé", "Track your positions, see your performance at a glance and receive your personalised report every morning")}{" "}
             <span className="text-ink-light font-medium">{t("par e-mail", "by email")}</span>.
           </p>
 
@@ -203,7 +203,7 @@ export default async function LandingPage() {
                 {t("Vue d'ensemble claire", "A clear overview")}
               </h3>
               <p className="text-ink text-sm leading-relaxed">
-                {t("Centralisez vos jetons, prix d'achat et quantités sur une interface épurée, sans graphiques illisibles.", "Bring together your tokens, purchase prices and quantities in a clean interface, with no unreadable charts.")}
+                {t("Centralise tes jetons, prix d'achat et quantités sur une interface épurée, sans graphiques illisibles.", "Bring together your tokens, purchase prices and quantities in a clean interface, with no unreadable charts.")}
               </p>
             </div>
 
@@ -216,7 +216,7 @@ export default async function LandingPage() {
                 {t("Bilan quotidien par e-mail", "Daily summary by email")}
               </h3>
               <p className="text-ink text-sm leading-relaxed">
-                {t("Recevez chaque matin à heure fixe un résumé précis de vos positions directement dans votre boîte e-mail.", "Every morning at a set time, receive a precise summary of your positions straight to your inbox.")}
+                {t("Reçois chaque matin à heure fixe un résumé précis de tes positions directement dans ta boîte e-mail.", "Every morning at a set time, receive a precise summary of your positions straight to your inbox.")}
               </p>
             </div>
 
@@ -242,7 +242,7 @@ export default async function LandingPage() {
               {t("Prêt en 3 étapes", "Ready in 3 steps")}
             </h2>
             <p className="mt-3 text-ink">
-              {t("De zéro à votre premier rapport par e-mail en moins de 5 minutes.", "From zero to your first email report in under 5 minutes.")}
+              {t("De zéro à ton premier rapport par e-mail en moins de 5 minutes.", "From zero to your first email report in under 5 minutes.")}
             </p>
           </div>
 
@@ -253,18 +253,18 @@ export default async function LandingPage() {
             {[
               {
                 step: "01",
-                title: t("Créez votre compte", "Create your account"),
+                title: t("Crée ton compte", "Create your account"),
                 desc: t("Inscription en quelques secondes, sans carte bancaire. 30 jours d'essai offerts.", "Sign up in seconds, no credit card needed. 30-day free trial."),
               },
               {
                 step: "02",
-                title: t("Ajoutez vos positions", "Add your positions"),
-                desc: t("Renseignez vos cryptos, quantités et prix d'achat. Interface simple et rapide.", "Enter your cryptos, quantities and purchase prices. Quick and simple."),
+                title: t("Ajoute tes positions", "Add your positions"),
+                desc: t("Renseigne tes cryptos, quantités et prix d'achat. Interface simple et rapide.", "Enter your cryptos, quantities and purchase prices. Quick and simple."),
               },
               {
                 step: "03",
-                title: t("Activez vos alertes e-mail", "Turn on your email alerts"),
-                desc: t("Choisissez vos alertes et laissez MyChainScore travailler pour vous chaque matin.", "Choose your alerts and let MyChainScore work for you every morning."),
+                title: t("Active tes alertes e-mail", "Turn on your email alerts"),
+                desc: t("Choisis tes alertes et laisse MyChainScore travailler pour toi chaque matin.", "Choose your alerts and let MyChainScore work for you every morning."),
               },
             ].map(({ step, title, desc }) => (
               <div key={step} className="flex flex-col items-center text-center">
@@ -309,7 +309,7 @@ export default async function LandingPage() {
               {t("Questions fréquentes", "Frequently asked questions")}
             </h2>
             <p className="mt-3 text-ink">
-              {t("Tout ce que vous voulez savoir avant de commencer.", "Everything you want to know before you start.")}
+              {t("Tout ce que tu veux savoir avant de commencer.", "Everything you want to know before you start.")}
             </p>
           </div>
 
@@ -317,7 +317,7 @@ export default async function LandingPage() {
             {[
               {
                 q: t("Dois-je connecter mon exchange ou mon wallet ?", "Do I need to connect my exchange or wallet?"),
-                a: t("Non, jamais. Vous saisissez uniquement vos cryptos, quantités et prix d'achat manuellement. MyChainScore ne touche pas à vos fonds et n'a aucun accès à vos comptes.", "No, never. You only enter your cryptos, quantities and purchase prices by hand. MyChainScore never touches your funds and has no access to your accounts."),
+                a: t("Non, jamais. Tu saisis uniquement tes cryptos, quantités et prix d'achat manuellement. MyChainScore ne touche pas à tes fonds et n'a aucun accès à tes comptes.", "No, never. You only enter your cryptos, quantities and purchase prices by hand. MyChainScore never touches your funds and has no access to your accounts."),
               },
               {
                 q: t("Quelles cryptomonnaies sont supportées ?", "Which cryptocurrencies are supported?"),
@@ -325,23 +325,23 @@ export default async function LandingPage() {
               },
               {
                 q: t("Comment fonctionne le score de santé ?", "How does the health score work?"),
-                a: t("Le score (de 0 à 100) est la moyenne des notes de vos cryptos, selon leur poids dans votre portefeuille. Chaque note tient compte de l'économie du jeton, de sa place sur le marché et de la tendance récente. Pas de jargon technique — juste un indicateur clair pour savoir si votre portefeuille est en bonne forme.", "The score (from 0 to 100) is the average of your cryptos' ratings, weighted by their share of your portfolio. Each rating takes into account the token's economics, its place in the market and its recent trend. No technical jargon — just a clear indicator of whether your portfolio is in good shape."),
+                a: t("Le score (de 0 à 100) est la moyenne des notes de tes cryptos, selon leur poids dans ton portefeuille. Chaque note tient compte de l'économie du jeton, de sa place sur le marché et de la tendance récente. Pas de jargon technique — juste un indicateur clair pour savoir si ton portefeuille est en bonne forme.", "The score (from 0 to 100) is the average of your cryptos' ratings, weighted by their share of your portfolio. Each rating takes into account the token's economics, its place in the market and its recent trend. No technical jargon — just a clear indicator of whether your portfolio is in good shape."),
               },
               {
                 q: t("Le bilan par e-mail est-il vraiment automatique ?", "Is the email summary really automatic?"),
-                a: t("Oui. Chaque matin à 8h00, nous vous envoyons par e-mail un résumé personnalisé de vos positions sans aucune action de votre part. Vous avez votre rapport avant même d'ouvrir votre ordinateur.", "Yes. Every morning at 8:00 (Paris time), we email you a personalised summary of your positions, with nothing for you to do. You have your report before you even open your computer."),
+                a: t("Oui. Chaque matin à 8h00, nous t'envoyons par e-mail un résumé personnalisé de tes positions sans aucune action de ta part. Tu as ton rapport avant même d'ouvrir ton ordinateur.", "Yes. Every morning at 8:00 (Paris time), we email you a personalised summary of your positions, with nothing for you to do. You have your report before you even open your computer."),
               },
               {
                 q: t("Est-ce que mes données sont en sécurité ?", "Is my data safe?"),
-                a: t("Vos données sont hébergées en Europe et chiffrées. Comme nous n'avons accès à aucun exchange ni wallet, votre argent reste inaccessible depuis notre plateforme, quoi qu'il arrive.", "Your data is hosted in Europe and encrypted. Because we have no access to any exchange or wallet, your money cannot be reached from our platform, whatever happens."),
+                a: t("Tes données sont hébergées en Europe et chiffrées. Comme nous n'avons accès à aucun exchange ni wallet, ton argent reste inaccessible depuis notre plateforme, quoi qu'il arrive.", "Your data is hosted in Europe and encrypted. Because we have no access to any exchange or wallet, your money cannot be reached from our platform, whatever happens."),
               },
               {
                 q: t("Combien ça coûte après l'essai gratuit ?", "How much does it cost after the free trial?"),
-                a: `${price}${t(" par mois seulement, sans engagement. L'essai dure 30 jours et ne nécessite aucune carte bancaire. Vous décidez en connaissance de cause.", " per month, with no commitment. The trial lasts 30 days and requires no credit card. You decide once you have tried it.")}`,
+                a: `${price}${t(" par mois seulement, sans engagement. L'essai dure 30 jours et ne nécessite aucune carte bancaire. Tu décides en connaissance de cause.", " per month, with no commitment. The trial lasts 30 days and requires no credit card. You decide once you have tried it.")}`,
               },
               {
                 q: t("Je suis débutant en crypto — c'est fait pour moi ?", "I'm new to crypto — is it for me?"),
-                a: t("C'est exactement pour vous. MyChainScore est conçu pour les investisseurs qui veulent suivre leur portefeuille sans passer des heures sur des graphiques complexes. Pas de trading, pas de levier, pas de jargon.", "It's made exactly for you. MyChainScore is designed for investors who want to follow their portfolio without spending hours on complex charts. No trading, no leverage, no jargon."),
+                a: t("C'est exactement pour toi. MyChainScore est conçu pour les investisseurs qui veulent suivre leur portefeuille sans passer des heures sur des graphiques complexes. Pas de trading, pas de levier, pas de jargon.", "It's made exactly for you. MyChainScore is designed for investors who want to follow their portfolio without spending hours on complex charts. No trading, no leverage, no jargon."),
               },
             ].map(({ q, a }, i) => (
               <details
@@ -365,7 +365,7 @@ export default async function LandingPage() {
             <p className="text-sm text-ink">
               {t("Une autre question ?", "Any other question?")}{" "}
               <a href="mailto:yacinemerz@gmail.com" className="text-gold hover:underline">
-                {t("Contactez-nous", "Contact us")}
+                {t("Contacte-nous", "Contact us")}
               </a>
             </p>
             <p className="text-xs text-ink mt-1 select-all">yacinemerz@gmail.com</p>

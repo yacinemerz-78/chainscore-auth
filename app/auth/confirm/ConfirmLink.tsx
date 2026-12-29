@@ -8,19 +8,19 @@ import type { Lang } from "@/lib/lang-rules";
 const TEXTS = {
   fr: {
     email: {
-      title:   "Confirmez votre adresse",
-      intro:   "Un dernier clic pour activer votre compte MyChainScore.",
+      title:   "Confirme ton adresse",
+      intro:   "Un dernier clic pour activer ton compte MyChainScore.",
       button:  "Confirmer mon adresse",
-      expired: "Ce lien a expiré ou a déjà servi. Si vous avez déjà confirmé votre adresse, connectez-vous. Sinon, recommencez l'inscription avec la même adresse pour recevoir un nouveau lien.",
+      expired: "Ce lien a expiré ou a déjà servi. Si tu as déjà confirmé ton adresse, connecte-toi. Sinon, recommence l'inscription avec la même adresse pour recevoir un nouveau lien.",
     },
     recovery: {
       title:   "Nouveau mot de passe",
-      intro:   "Cliquez sur le bouton pour choisir un nouveau mot de passe.",
+      intro:   "Clique sur le bouton pour choisir un nouveau mot de passe.",
       button:  "Choisir un nouveau mot de passe",
-      expired: "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau depuis la page de connexion, avec « Mot de passe oublié ? ».",
+      expired: "Ce lien a expiré ou a déjà servi. Demandes-en un nouveau depuis la page de connexion, avec « Mot de passe oublié ? ».",
     },
     invalid: "Ce lien n'est plus valable", signIn: "Se connecter", again: "Recommencer l'inscription", wait: "Un instant…",
-    retry: "La confirmation n'a pas abouti. Vérifiez votre connexion et réessayez.",
+    retry: "La confirmation n'a pas abouti. Vérifie ta connexion et réessaie.",
   },
   en: {
     email: {

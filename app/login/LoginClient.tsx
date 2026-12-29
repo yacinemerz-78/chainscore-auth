@@ -35,10 +35,10 @@ export default function LoginClient({ lang }: { lang: Lang }) {
   useEffect(() => {
     const err = searchParams.get("error");
     if (err === "callback_failed") setError(t("Lien de confirmation invalide ou expiré.", "This confirmation link is invalid or has expired."));
-    if (err === "exchange_failed")  setError(t("Erreur d'authentification. Réessayez.", "Authentication error. Please try again."));
-    if (err === "terms_required")   setError(t("Pour créer votre compte, acceptez d'abord les CGU et la politique de confidentialité, puis réessayez.", "To create your account, first accept the terms of use and the privacy policy, then try again."));
-    if (err === "reset_failed")     setError(t("Ce lien de réinitialisation est invalide ou a expiré. Demandez-en un nouveau avec « Mot de passe oublié ? ».", "This reset link is invalid or has expired. Request a new one with “Forgot password?”."));
-    if (searchParams.get("reset") === "ok") setInfoMsg(t("Mot de passe mis à jour. Connectez-vous avec votre nouveau mot de passe.", "Password updated. Sign in with your new password."));
+    if (err === "exchange_failed")  setError(t("Erreur d'authentification. Réessaie.", "Authentication error. Please try again."));
+    if (err === "terms_required")   setError(t("Pour créer ton compte, accepte d'abord les CGU et la politique de confidentialité, puis réessaie.", "To create your account, first accept the terms of use and the privacy policy, then try again."));
+    if (err === "reset_failed")     setError(t("Ce lien de réinitialisation est invalide ou a expiré. Demandes-en un nouveau avec « Mot de passe oublié ? ».", "This reset link is invalid or has expired. Request a new one with “Forgot password?”."));
+    if (searchParams.get("reset") === "ok") setInfoMsg(t("Mot de passe mis à jour. Connecte-toi avec ton nouveau mot de passe.", "Password updated. Sign in with your new password."));
   }, [searchParams, lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // « Mot de passe oublié ? » : envoie le lien à l'adresse saisie ci-dessus.
@@ -46,11 +46,11 @@ export default function LoginClient({ lang }: { lang: Lang }) {
     setError(null);
     setInfoMsg(null);
     if (!email.trim()) {
-      setError(t("Saisissez d'abord votre adresse e-mail ci-dessus, puis cliquez sur « Mot de passe oublié ? ».", "First enter your email address above, then click “Forgot password?”."));
+      setError(t("Saisis d'abord ton adresse e-mail ci-dessus, puis clique sur « Mot de passe oublié ? ».", "First enter your email address above, then click “Forgot password?”."));
       return;
     }
     if (Date.now() < resetCooldownUntil) {
-      setError(t("Un e-mail vient d'être demandé. Patientez une minute avant d'en redemander un.", "An email has just been requested. Wait a minute before requesting another."));
+      setError(t("Un e-mail vient d'être demandé. Patiente une minute avant d'en redemander un.", "An email has just been requested. Wait a minute before requesting another."));
       return;
     }
     startResetTransition(async () => {
@@ -58,7 +58,7 @@ export default function LoginClient({ lang }: { lang: Lang }) {
       if ("error" in result) { setError(result.error); return; }
       setResetCooldownUntil(Date.now() + 60_000);
       // Même message que le compte existe ou non (aucune fuite d'information).
-      setInfoMsg(t("Si un compte existe pour cette adresse, un e-mail avec un lien de réinitialisation vient d'être envoyé. Pensez à vérifier vos courriers indésirables.", "If an account exists for this address, an email with a reset link has just been sent. Remember to check your spam folder."));
+      setInfoMsg(t("Si un compte existe pour cette adresse, un e-mail avec un lien de réinitialisation vient d'être envoyé. Pense à vérifier tes courriers indésirables.", "If an account exists for this address, an email with a reset link has just been sent. Remember to check your spam folder."));
     });
   };
 
@@ -102,7 +102,7 @@ export default function LoginClient({ lang }: { lang: Lang }) {
 
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold text-ink-white">{t("Bon retour ! 👋", "Welcome back! 👋")}</h1>
-          <p className="text-ink text-sm mt-2">{t("Connectez-vous pour accéder à votre tableau de bord crypto.", "Sign in to access your crypto dashboard.")}</p>
+          <p className="text-ink text-sm mt-2">{t("Connecte-toi pour accéder à ton tableau de bord crypto.", "Sign in to access your crypto dashboard.")}</p>
         </div>
 
         <div className="card">
@@ -123,7 +123,7 @@ export default function LoginClient({ lang }: { lang: Lang }) {
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink" />
                 <input id="email" name="email" type="email" autoComplete="email" required
-                  placeholder={t("vous@exemple.com", "you@example.com")} value={email}
+                  placeholder={t("toi@exemple.com", "you@example.com")} value={email}
                   onChange={(e) => setEmail(e.target.value)} className="input-base pl-10" />
               </div>
             </div>
