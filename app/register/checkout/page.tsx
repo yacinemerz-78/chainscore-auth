@@ -13,7 +13,7 @@ export const generateMetadata = accountMetadata;
 export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ canceled?: string }> }) {
   const lang = await getLang();
   const { data: { user } } = await (await createClient()).auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) redirect("/login?to=abonnement"); // retour ici après la connexion (lien reçu par e-mail)
   if (await isAdminAccount(user)) redirect("/admin");
 
   const { sub } = await readSubscription(user.id);

@@ -40,6 +40,7 @@ export const HOST = {
 
 /**
  * Prix de l'abonnement — SEUL endroit à modifier : présentation, inscription, essai, paramètres, CGU et estimation admin le lisent ici.
+ * Seule autre copie : l'e-mail de rappel de fin d'essai (constante PRICE de api/alerts.js, dépôt chainscore-).
  * ⚠️ Le montant réellement prélevé est celui du tarif Stripe désigné par STRIPE_PRICE_ID : les deux doivent toujours être identiques.
  */
 export const PRICING = {

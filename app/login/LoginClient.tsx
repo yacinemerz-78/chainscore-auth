@@ -79,7 +79,8 @@ export default function LoginClient({ lang }: { lang: Lang }) {
       // setSuccessMsg() déclenche un re-render React qui peut interrompre
       // l'exécution du callback avant que la navigation ne parte.
       // On navigue d'abord (synchrone), puis on met à jour l'UI.
-      const dest = result.redirect;
+      // Venu s'abonner (?to=abonnement) : retour à cette page plutôt qu'à l'app. Valeur fixe, jamais une adresse lue dans l'URL.
+      const dest = searchParams.get("to") === "abonnement" && result.redirect === "/api/auth/app-session" ? "/register/checkout" : result.redirect;
       window.location.replace(dest);
     });
   };
