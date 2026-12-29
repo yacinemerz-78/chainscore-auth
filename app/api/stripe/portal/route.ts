@@ -14,7 +14,7 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: "2025-02-24.acacia",
 });
 
-export async function POST(_req: NextRequest) {
+export async function POST(req: NextRequest) {
   // ── 1. Vérifier l'authentification ────────────────────────────────────────
   const supabase = await createClient();
   const {
@@ -39,8 +39,7 @@ export async function POST(_req: NextRequest) {
     );
   }
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL!;
-  const mainAppUrl = process.env.MAIN_APP_URL ?? "https://chainscore-app.vercel.app/";
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? new URL(req.url).origin;
 
   // ── 3. Créer la Billing Portal Session ───────────────────────────────────
   // Une erreur Stripe (portail non configuré, client inconnu…) ne doit jamais remonter en page d'erreur brute.
@@ -48,7 +47,7 @@ export async function POST(_req: NextRequest) {
     const portalSession = await stripe.billingPortal.sessions.create({
       customer:   subscription.stripe_customer_id,
       locale:     await getLang(),
-      return_url: mainAppUrl,       // retour vers l'app principale après action
+      return_url: `${appUrl}/settings`, // retour à la page Mon compte, qui montre la résiliation ou la nouvelle carte
     });
     return NextResponse.json({ url: portalSession.url });
   } catch (err) {

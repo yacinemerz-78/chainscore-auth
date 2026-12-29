@@ -46,6 +46,18 @@ export async function stopRenewal(subs: Stripe.Subscription[]): Promise<string |
   return end ? new Date(end * 1000).toISOString() : null;
 }
 
+/** Résiliation déjà demandée : date de fin de l'accès. null = l'abonnement continue ; undefined = Stripe ne répond pas. */
+export async function cancellationDate(subscriptionId: string): Promise<string | null | undefined> {
+  if (!process.env.STRIPE_SECRET_KEY) return undefined;
+  try {
+    const s = await stripe().subscriptions.retrieve(subscriptionId, {}, { timeout: 4_000, maxNetworkRetries: 0 });
+    return day(s.cancel_at ?? (s.cancel_at_period_end ? s.current_period_end : null));
+  } catch (err) {
+    console.error("[stripe] résiliation illisible :", err instanceof Error ? err.message : err);
+    return undefined;
+  }
+}
+
 /** Arrêt immédiat (suppression du compte). */
 export async function cancelNow(subs: Stripe.Subscription[]) {
   for (const s of subs) await stripe().subscriptions.cancel(s.id);

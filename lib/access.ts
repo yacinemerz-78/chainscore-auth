@@ -7,11 +7,13 @@ import { isAdminEmail } from "@/lib/admin";
 
 export interface SubState { status: string | null; trial_end: string | null; stripe_customer_id: string | null; stripe_subscription_id: string | null }
 
+const CHARGE_GRACE_MS = 24 * 3600_000; // jour du premier prélèvement : un abonné garde son accès le temps que Stripe confirme
+
 /** Abonné, ou essai dont la date n'est pas passée. Un essai terminé garde le statut « trialing » en base : c'est la date qui compte. */
-export function hasAccess(sub: Pick<SubState, "status" | "trial_end"> | null | undefined, now = Date.now()): boolean {
+export function hasAccess(sub: Pick<SubState, "status" | "trial_end" | "stripe_subscription_id"> | null | undefined, now = Date.now()): boolean {
   if (!sub) return false;
   if (sub.status === "active") return true;
-  return sub.status === "trialing" && (!sub.trial_end || Date.parse(sub.trial_end) > now);
+  return sub.status === "trialing" && (!sub.trial_end || Date.parse(sub.trial_end) + (sub.stripe_subscription_id ? CHARGE_GRACE_MS : 0) > now);
 }
 
 /** Abonnement du compte. À n'appeler qu'avec l'identifiant d'un utilisateur déjà vérifié (getUser). */

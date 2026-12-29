@@ -9,9 +9,10 @@ import ManageSubscription from "@/components/settings/ManageSubscription";
 import { PRICING } from "@/lib/legal";
 import type { Lang } from "@/lib/lang-rules";
 
+// Uniquement ce que l'abonnement ajoute : les scores et la météo restent gratuits dans l'app
 const FEATURES: Record<Lang, string[]> = {
-  fr: ["Alertes et bilan quotidien par e-mail", "Scores automatiques pour vos cryptos", "Météo du marché simplifiée", "Portefeuille synchronisé sur tous vos appareils"],
-  en: ["Alerts and daily summary by email", "Automatic scores for your cryptos", "Simplified market weather", "Portfolio synced across all your devices"],
+  fr: ["Ton portefeuille synchronisé sur tous tes appareils", "Ton bilan crypto chaque jour par e-mail", "Tes alertes par e-mail : prix, score et météo du marché"],
+  en: ["Your portfolio synced across all your devices", "Your crypto summary by email every day", "Your email alerts: price, score and market weather"],
 };
 
 /** trial : essai en cours, sans carte · trialEnded : essai terminé · ended : abonnement terminé · unpaid : paiement refusé · subscribed : abonné · offered : accès offert */
