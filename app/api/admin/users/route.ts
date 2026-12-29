@@ -118,7 +118,7 @@ export async function POST(request: NextRequest) {
     const { error } = await service.from("webauthn_credentials").delete().eq("user_id", userId);
     if (error) return failed(action, error, "Réinitialisation impossible : " + error.message);
     await log("passkey_reset", {});
-    return done("Passkeys réinitialisées.");
+    return done("Connexions biométriques effacées.");
   }
 
   if (action === "force_signout") {

@@ -17,7 +17,7 @@ func main() {
 		if !ok { mark = "✘"; fail++; name += "  → " + extra }
 		fmt.Println("  " + mark + " " + name)
 	}
-	fr := []string{"Bonjour", "Ce lien est valable", "L&#39;équipe", "L'équipe", "Vous "}
+	fr := []string{"Bonjour", "Ce lien est valable", "L&#39;équipe", "L'équipe", "Tu "}
 	en := []string{"Hello,", "This link is valid", "The MyChainScore team"}
 	has := func(s string, l []string) bool { for _, x := range l { if strings.Contains(s, x) { return true } }; return false }
 	cases := []struct { name string; data map[string]interface{}; en bool }{
@@ -29,8 +29,8 @@ func main() {
 		{"valeur vide", map[string]interface{}{"lang": nil}, false},
 	}
 	for _, f := range []struct{ file, kind, subFr, subEn string }{
-		{"confirmation", "email", "Confirmez votre inscription à MyChainScore", "Confirm your MyChainScore account"},
-		{"recovery", "recovery", "Réinitialisez votre mot de passe MyChainScore", "Reset your MyChainScore password"},
+		{"confirmation", "email", "Confirme ton inscription à MyChainScore", "Confirm your MyChainScore account"},
+		{"recovery", "recovery", "Réinitialise ton mot de passe MyChainScore", "Reset your MyChainScore password"},
 	} {
 		body, _ := os.ReadFile("../../supabase/templates/" + f.file + ".html")
 		subj, _ := os.ReadFile("../../supabase/templates/" + f.file + ".subject.txt")

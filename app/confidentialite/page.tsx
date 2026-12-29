@@ -98,15 +98,15 @@ export default function ConfidentialitePage() {
           </li>
           <li>
             <strong className="text-ink-white">Stockage local (localStorage)</strong> : l&apos;application y conserve sur ton appareil tes préférences (langue, devise,
-            taux d&apos;imposition), ton portefeuille local et des caches (cours, actualités, indice de sentiment). Tu peux l&apos;effacer depuis les réglages de ton navigateur.
+            taux d&apos;imposition), ton portefeuille local et des caches (cours, indice de sentiment). La déconnexion efface la copie de ton portefeuille. Tu peux aussi effacer tout ce stockage depuis les réglages de ton navigateur.
           </li>
           <li>
             <strong className="text-ink-white">Pas de cookie de mesure d&apos;audience ni de publicité.</strong> Nous n&apos;utilisons aucun outil d&apos;analyse tiers à ce jour.
           </li>
         </ul>
         <p>
-          Pour s&apos;afficher, l&apos;application charge directement depuis ton navigateur certaines ressources externes (polices Google Fonts, bibliothèques
-          cdnjs, indice Fear &amp; Greed d&apos;alternative.me, actualités de CryptoCompare, graphique TradingView). Ces fournisseurs voient alors ton adresse IP,
+          Pour s&apos;afficher, l&apos;application charge directement depuis ton navigateur certaines ressources externes (polices Google Fonts, indice Fear &amp;
+          Greed d&apos;alternative.me, taux de change de Frankfurter, données de marché à terme de Binance, graphique TradingView). Ces fournisseurs voient alors ton adresse IP,
           comme pour tout site web. Les liens vers des sites d&apos;actualités s&apos;ouvrent dans un nouvel onglet et relèvent de leurs propres politiques.
         </p>
       </Section>

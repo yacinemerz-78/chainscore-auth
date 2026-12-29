@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import Logo from "@/components/ui/Logo";
 import AdminsTab from "@/components/admin/AdminsTab";
+import { journalText, journalTime } from "@/components/admin/journal";
+import { BIOMETRICS_ENABLED } from "@/lib/features";
 import { signOut } from "@/app/api/auth/actions";
 import type { AdminStats, ActivityLog } from "@/types/supabase";
 
@@ -70,14 +72,14 @@ function eventLabel(type: string) {
   const map: Record<string, { icon: React.ReactNode; label: string; color: string }> = {
     signup:              { icon: <Users size={12} />,      label: "Inscription",    color: "#22c55e" },
     login:               { icon: <LogIn size={12} />,       label: "Connexion",      color: "#8b95a8" },
-    oauth_login:         { icon: <Shield size={12} />,      label: "Connexion OAuth", color: "#60a5fa" },
+    oauth_login:         { icon: <Shield size={12} />,      label: "Connexion", color: "#60a5fa" },
     subscription_change: { icon: <TrendingUp size={12} />,  label: "Abonnement",     color: "#f5a623" },
     admin_action:        { icon: <Shield size={12} />,       label: "Action admin",   color: "#a78bfa" },
-    passkey_reset:       { icon: <Fingerprint size={12} />, label: "Reset passkey",  color: "#f59e0b" },
+    passkey_reset:       { icon: <Fingerprint size={12} />, label: "Biométrie",  color: "#f59e0b" },
     account_deleted:     { icon: <Trash2 size={12} />,      label: "Suppression",    color: "#ef4444" },
     error:               { icon: <AlertTriangle size={12} />, label: "Erreur",        color: "#ef4444" },
   };
-  return map[type] ?? { icon: <FileText size={12} />, label: type, color: "#8b95a8" };
+  return map[type] ?? { icon: <FileText size={12} />, label: "Autre", color: "#8b95a8" };
 }
 
 // ── Composant principal ───────────────────────────────────────────────────────
@@ -491,14 +493,7 @@ export default function AdminDashboard({ adminEmail, adminName }: AdminDashboard
                                 {u.last_sign_in_at ? fmtDate(u.last_sign_in_at) : "Jamais"}
                               </td>
                               <td style={{ padding: "12px 16px" }}>
-                                <div className="user-action-btns">
-                                  <ActionBtn icon={<CheckCircle2 size={11} />} label="Offrir"   color="#22c55e" disabled={busy} onClick={() => doAction("give_access", u.id, undefined, `Offrir à ${u.email} un accès gratuit, sans date de fin ?`)} title="Donner l'accès sans paiement" />
-                                  <ActionBtn icon={<Gift size={11} />}         label="+7j"      color="#f5a623" disabled={busy} onClick={() => doAction("extend_trial", u.id, { days: 7 })} title="Ajouter 7 jours à la fin de l'essai" />
-                                  <ActionBtn icon={<XCircle size={11} />}      label="Résilier" color="#ef4444" disabled={busy} onClick={() => doAction("cancel_subscription", u.id, undefined, `Résilier ${u.email} ?\n\nAbonnement payé : plus aucun prélèvement, accès jusqu'à la fin de la période payée.\nEssai ou accès offert : accès fermé tout de suite.`)} title="Arrêter l'abonnement et les prélèvements" />
-                                  <ActionBtn icon={<Fingerprint size={11} />}  label="Passkeys" color="#a78bfa" disabled={busy} onClick={() => doAction("reset_passkeys",   u.id, undefined, `Réinitialiser les passkeys de ${u.email} ?`)}                        title="Supprimer les passkeys" />
-                                  <ActionBtn icon={<LogOut size={11} />}       label="Déco."    color="#f59e0b" disabled={busy} onClick={() => doAction("force_signout", u.id, undefined, `Déconnecter ${u.email} de tous ses appareils ?`)} title="Déconnecter de tous les appareils" />
-                                  <ActionBtn icon={<Trash2 size={11} />}       label="Suppr."   color="#ef4444" disabled={busy} onClick={() => doAction("delete_user", u.id, undefined, `⚠️ Supprimer définitivement le compte de ${u.email} ?\n\nLes prélèvements sont arrêtés, le portefeuille et les réglages sont effacés.\nCette action est irréversible.`)} title="Supprimer le compte" />
-                                </div>
+                                <UserActions u={u} busy={busy} run={doAction} />
                               </td>
                             </tr>
                           );
@@ -555,14 +550,7 @@ export default function AdminDashboard({ adminEmail, adminName }: AdminDashboard
                           <AccountNotes u={u} />
                         </div>
                         {/* Boutons */}
-                        <div className="user-action-btns">
-                          <ActionBtn icon={<CheckCircle2 size={11} />} label="Offrir"   color="#22c55e" disabled={busy} onClick={() => doAction("give_access", u.id, undefined, `Offrir à ${u.email} un accès gratuit, sans date de fin ?`)} title="Donner l'accès sans paiement" />
-                          <ActionBtn icon={<Gift size={11} />}         label="+7j"      color="#f5a623" disabled={busy} onClick={() => doAction("extend_trial", u.id, { days: 7 })} title="Ajouter 7 jours à la fin de l'essai" />
-                          <ActionBtn icon={<XCircle size={11} />}      label="Résilier" color="#ef4444" disabled={busy} onClick={() => doAction("cancel_subscription", u.id, undefined, `Résilier ${u.email} ?\n\nAbonnement payé : plus aucun prélèvement, accès jusqu'à la fin de la période payée.\nEssai ou accès offert : accès fermé tout de suite.`)} title="Arrêter l'abonnement et les prélèvements" />
-                          <ActionBtn icon={<Fingerprint size={11} />}  label="Passkeys" color="#a78bfa" disabled={busy} onClick={() => doAction("reset_passkeys",   u.id, undefined, `Réinitialiser les passkeys de ${u.email} ?`)}                        title="Passkeys" />
-                          <ActionBtn icon={<LogOut size={11} />}       label="Déco."    color="#f59e0b" disabled={busy} onClick={() => doAction("force_signout", u.id, undefined, `Déconnecter ${u.email} de tous ses appareils ?`)} title="Déconnecter de tous les appareils" />
-                          <ActionBtn icon={<Trash2 size={11} />}       label="Suppr."   color="#ef4444" disabled={busy} onClick={() => doAction("delete_user", u.id, undefined, `⚠️ Supprimer définitivement le compte de ${u.email} ?\n\nLes prélèvements sont arrêtés, le portefeuille et les réglages sont effacés.\nCette action est irréversible.`)} title="Supprimer le compte" />
-                        </div>
+                        <UserActions u={u} busy={busy} run={doAction} />
                       </div>
                     );
                   })}
@@ -592,7 +580,7 @@ export default function AdminDashboard({ adminEmail, adminName }: AdminDashboard
         {tab === "activity" && (
           <div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
-              <h1 style={{ fontSize: 20, fontWeight: 700, margin: 0 }}>Journal d'activité</h1>
+              <h1 style={{ fontSize: 20, fontWeight: 700, margin: 0 }}>Journal d'activité <span style={{ fontSize: 12, fontWeight: 400, color: "#8b95a8" }}>heure de Paris</span></h1>
               <button onClick={fetchActivity} style={{
                 background: "#1e2535", border: "1px solid #2a3347", borderRadius: 8,
                 color: "#8b95a8", padding: "6px 12px", cursor: "pointer", fontSize: 12,
@@ -635,17 +623,12 @@ export default function AdminDashboard({ adminEmail, adminName }: AdminDashboard
                           {log.user_email ?? "—"}
                         </span>
                       </div>
-                      {log.metadata && Object.keys(log.metadata as object).length > 0 && (
-                        <div style={{ fontSize: 11, color: "#8b95a8", marginTop: 3, fontFamily: "'JetBrains Mono', monospace" }}>
-                          {JSON.stringify(log.metadata)}
-                        </div>
-                      )}
+                      <div data-testid="journal-texte" style={{ fontSize: 12.5, color: "#cbd5e1", marginTop: 4, lineHeight: 1.5, overflowWrap: "anywhere" }}>
+                        {journalText(log)}
+                      </div>
+                      <div style={{ fontSize: 11, color: "#8b95a8", marginTop: 3 }}>{journalTime(log.created_at)}</div>
                     </div>
 
-                    {/* Date */}
-                    <div style={{ fontSize: 11, color: "#6b7280", whiteSpace: "nowrap", flexShrink: 0 }}>
-                      {fmtDate(log.created_at)}
-                    </div>
                   </div>
                 );
               })}
@@ -673,6 +656,34 @@ function TrialEnd({ u }: { u: UserRow }) {
   const s = u.subscriptions?.[0];
   if (s?.status !== "trialing" || !s.trial_end) return null;
   return <span style={{ display: "block", fontSize: 11, color: "#8b95a8", marginTop: 4, whiteSpace: "nowrap" }}>Fin de l&apos;essai : {fmtDate(s.trial_end)}</span>;
+}
+
+/** Seules les actions utiles à la situation du compte. Le serveur refait toujours ses propres vérifications. */
+function UserActions({ u, busy, run }: { u: UserRow; busy: boolean; run: (action: string, userId: string, payload?: Record<string, unknown>, confirm?: string) => void }) {
+  const s = u.subscriptions?.[0];
+  const over = !s || s.status === "canceled" || s.status === "incomplete_expired";
+  const paying = !over && !!s.stripe_subscription_id;            // abonnement Stripe en cours, essai compris
+  const offered = s?.status === "active" && !paying;
+  const trial = s?.status === "trialing";
+  const running = trial && (!s.trial_end || new Date(s.trial_end) > new Date());
+  return (
+    <div className="user-action-btns">
+      {!paying && !offered && <ActionBtn icon={<CheckCircle2 size={11} />} label="Offrir" color="#22c55e" disabled={busy} title="Donner l'accès sans paiement"
+        onClick={() => run("give_access", u.id, undefined, `Offrir à ${u.email} un accès gratuit, sans date de fin ?`)} />}
+      {(trial || over) && <ActionBtn icon={<Gift size={11} />} label={over ? "Essai 7 j" : "+7 j"} color="#f5a623" disabled={busy} title={running ? "Ajouter 7 jours à la fin de l'essai" : "Rouvrir l'accès pour 7 jours à partir d'aujourd'hui"}
+        onClick={() => run("extend_trial", u.id, { days: 7 })} />}
+      {paying && <ActionBtn icon={<XCircle size={11} />} label="Résilier" color="#ef4444" disabled={busy} title="Arrêter l'abonnement et les prélèvements"
+        onClick={() => run("cancel_subscription", u.id, undefined, `Résilier l'abonnement de ${u.email} ?\n\nPlus aucun prélèvement. L'accès reste ouvert jusqu'à la fin de la période payée ou de l'essai.`)} />}
+      {!paying && (offered || running) && <ActionBtn icon={<XCircle size={11} />} label="Fermer l'accès" color="#ef4444" disabled={busy} title="Fermer l'accès tout de suite"
+        onClick={() => run("cancel_subscription", u.id, undefined, `Fermer tout de suite l'accès de ${u.email} ?\n\nSes positions sont conservées.`)} />}
+      {BIOMETRICS_ENABLED && <ActionBtn icon={<Fingerprint size={11} />} label="Biométrie" color="#a78bfa" disabled={busy} title="Effacer ses connexions biométriques"
+        onClick={() => run("reset_passkeys", u.id, undefined, `Effacer les connexions biométriques de ${u.email} ?`)} />}
+      {u.last_sign_in_at && <ActionBtn icon={<LogOut size={11} />} label="Déconnecter" color="#f59e0b" disabled={busy} title="Déconnecter de tous ses appareils"
+        onClick={() => run("force_signout", u.id, undefined, `Déconnecter ${u.email} de tous ses appareils ?`)} />}
+      <ActionBtn icon={<Trash2 size={11} />} label="Supprimer" color="#ef4444" disabled={busy} title="Supprimer le compte"
+        onClick={() => run("delete_user", u.id, undefined, `⚠️ Supprimer définitivement le compte de ${u.email} ?\n\nLes prélèvements sont arrêtés, le portefeuille et les réglages sont effacés.\nCette action est irréversible.`)} />
+    </div>
+  );
 }
 
 // ── Micro-composants ──────────────────────────────────────────────────────────
