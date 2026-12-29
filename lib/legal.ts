@@ -15,8 +15,8 @@ export const SITE = {
 };
 
 // Éditeur : la société (et non une personne physique).
-// NB (à confirmer sur le Kbis avant publication définitive) : le n° de TVA a été calculé depuis le SIREN
-// (clé 47 vérifiée) et non lu sur un document officiel.
+// Vérifié sur l'extrait Kbis du 9 juin 2026 : forme (SAS à associé unique), SIREN, SIRET, siège, président.
+// TVA : aucun numéro attribué à ce jour, régime non confirmé. Laisser null : la ligne ne s'affiche pas. Ne jamais y mettre un numéro calculé.
 export const PUBLISHER = {
   name: "HoldMasto",
   brand: "Pulse Locale PME",
@@ -24,7 +24,7 @@ export const PUBLISHER = {
   status: "SASU au capital de 10 €",
   address: "2 Impasse Bacouna, 97231 Le Robert, France",
   registration: "RCS Fort-de-France 106 121 536 — SIRET (siège) 106 121 536 00010",
-  vat: "FR47 106121536",
+  vat: null as string | null,
   director: "Ludovic Rigah",
   directorRole: "Président",
 };

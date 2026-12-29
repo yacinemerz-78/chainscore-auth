@@ -18,7 +18,7 @@ export default function MentionsLegalesPage() {
           <li>Statut : {PUBLISHER.status}</li>
           <li>Adresse : {PUBLISHER.address}</li>
           <li>Immatriculation : {PUBLISHER.registration}</li>
-          <li>TVA : {PUBLISHER.vat}</li>
+          {PUBLISHER.vat && <li>TVA : {PUBLISHER.vat}</li>}
           <li>Directeur de la publication : {PUBLISHER.director}, {PUBLISHER.directorRole}</li>
           <li>Contact : <a href={`mailto:${PUBLISHER.email}`} className="text-gold hover:underline">{PUBLISHER.email}</a></li>
         </ul>
