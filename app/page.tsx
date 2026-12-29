@@ -14,6 +14,7 @@ import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { isAdminEmail } from "@/lib/admin";
 import LegalLinks from "@/components/legal/LegalLinks";
 import Logo from "@/components/ui/Logo";
+import { PRICING } from "@/lib/legal";
 import { CheckCircle2, Zap, Bell, Shield, ArrowRight } from "lucide-react";
 import Showreel from "@/components/landing/Showreel";
 
@@ -49,22 +50,24 @@ export default async function LandingPage() {
 
       {/* ── Navbar ───────────────────────────────────────────────────────── */}
       <header className="fixed top-0 left-0 right-0 z-50 border-b border-line bg-bg/80 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <Logo size="md" />
-          <nav className="flex items-center gap-3">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between">
+          {/* Petit écran : logo et boutons compacts, pour que rien ne dépasse */}
+          <div className="sm:hidden"><Logo size="sm" /></div>
+          <div className="hidden sm:block"><Logo size="md" /></div>
+          <nav className="flex items-center gap-1 sm:gap-3 whitespace-nowrap">
             {connected ? (
               <>
                 {admin && (
                   <Link
                     href="/admin"
-                    className="text-sm text-ink-light hover:text-ink-white transition-colors px-3 py-2"
+                    className="text-xs sm:text-sm text-ink-light hover:text-ink-white transition-colors px-1.5 sm:px-3 py-2"
                   >
                     Admin
                   </Link>
                 )}
                 <a
                   href={SPACE_URL}
-                  className="text-sm font-semibold bg-gold hover:bg-amber-400 text-bg rounded-xl px-4 py-2 transition-all duration-200 active:scale-[0.98]"
+                  className="text-xs sm:text-sm font-semibold bg-gold hover:bg-amber-400 text-bg rounded-xl px-2.5 sm:px-4 py-2 transition-all duration-200 active:scale-[0.98]"
                 >
                   Mon espace
                 </a>
@@ -73,13 +76,13 @@ export default async function LandingPage() {
               <>
                 <Link
                   href="/login"
-                  className="text-sm text-ink-light hover:text-ink-white transition-colors px-3 py-2"
+                  className="max-[339px]:hidden text-xs sm:text-sm text-ink-light hover:text-ink-white transition-colors px-1.5 sm:px-3 py-2"
                 >
                   Se connecter
                 </Link>
                 <Link
                   href="/register"
-                  className="text-sm font-semibold bg-gold hover:bg-amber-400 text-bg rounded-xl px-4 py-2 transition-all duration-200 active:scale-[0.98]"
+                  className="text-xs sm:text-sm font-semibold bg-gold hover:bg-amber-400 text-bg rounded-xl px-2.5 sm:px-4 py-2 transition-all duration-200 active:scale-[0.98]"
                 >
                   Essai gratuit
                 </Link>
@@ -155,7 +158,7 @@ export default async function LandingPage() {
             <span className="text-line">•</span>
             <span className="flex items-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5 text-up" />
-              2 € / mois après l&apos;essai
+              {PRICING.monthly} / mois après l&apos;essai
             </span>
           </p>
         </section>
@@ -283,7 +286,7 @@ export default async function LandingPage() {
               </Link>
             )}
             <p className="mt-3 text-xs text-ink">
-              Après 30 jours : 2 € / mois — résiliable à tout moment.
+              Après 30 jours : {PRICING.monthly} / mois — résiliable à tout moment.
             </p>
           </div>
         </section>
@@ -323,7 +326,7 @@ export default async function LandingPage() {
               },
               {
                 q: "Combien ça coûte après l'essai gratuit ?",
-                a: "2 € par mois seulement, sans engagement. L'essai dure 30 jours et ne nécessite aucune carte bancaire. Vous décidez en connaissance de cause.",
+                a: `${PRICING.monthly} par mois seulement, sans engagement. L'essai dure 30 jours et ne nécessite aucune carte bancaire. Vous décidez en connaissance de cause.`,
               },
               {
                 q: "Je suis débutant en crypto — c'est fait pour moi ?",

@@ -9,6 +9,7 @@ import { Eye, EyeOff, Loader2, Mail, Lock, User, CheckCircle2 } from "lucide-rea
 import { signUp } from "@/app/api/auth/actions";
 import Logo from "@/components/ui/Logo";
 import LegalLinks from "@/components/legal/LegalLinks";
+import { PRICING } from "@/lib/legal";
 
 export default function RegisterPage() {
   const [isPending, startTransition] = useTransition();
@@ -88,7 +89,7 @@ export default function RegisterPage() {
             ))}
           </ul>
           <p className="text-xs text-ink mt-3 border-t border-line pt-3">
-            Après l'essai : <span className="text-ink-white font-medium">2 € / mois</span> — résiliable à tout moment.
+            Après l'essai : <span className="text-ink-white font-medium">{PRICING.monthly} / mois</span> — résiliable à tout moment.
           </p>
         </div>
 

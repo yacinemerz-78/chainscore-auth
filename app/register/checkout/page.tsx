@@ -1,11 +1,12 @@
 "use client";
 /**
  * Page Checkout — Tunnel d'abonnement Stripe
- * Redirige vers Stripe Checkout (30 jours d'essai gratuit + 2 €/mois)
+ * Redirige vers Stripe Checkout (30 jours d'essai gratuit, puis prix de lib/legal.ts)
  */
 import { useState } from "react";
 import Logo from "@/components/ui/Logo";
 import Link from "next/link";
+import { PRICING } from "@/lib/legal";
 
 const FEATURES = [
   "Scores automatiques pour tes cryptos",
@@ -136,7 +137,7 @@ export default function CheckoutPage() {
             }}>
               <span style={{ fontSize: 12.5, color: "#8b95a8" }}>Après l'essai</span>
               <span style={{ fontSize: 15, fontWeight: 700, color: "#e8ecf2" }}>
-                2 € <span style={{ fontSize: 12, fontWeight: 400, color: "#8b95a8" }}>/ mois</span>
+                {PRICING.monthly} <span style={{ fontSize: 12, fontWeight: 400, color: "#8b95a8" }}>/ mois</span>
               </span>
             </div>
           </div>

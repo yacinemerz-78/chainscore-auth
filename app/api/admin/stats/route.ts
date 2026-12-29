@@ -8,6 +8,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { isAdminEmail, getAdminEmails } from "@/lib/admin";
 import { logAdminError, logAdminInfo, describeServiceKey } from "@/lib/admin-log";
+import { PRICING } from "@/lib/legal";
 
 export async function GET() {
   // Vérifier que c'est bien l'admin connecté
@@ -86,7 +87,7 @@ export async function GET() {
     trialing:     trialingNow,
     active:       byStatus["active"] ?? 0,
     canceled:     byStatus["canceled"] ?? 0,
-    mrr_estimate: (byStatus["active"] ?? 0) * 2,
+    mrr_estimate: Math.round((byStatus["active"] ?? 0) * PRICING.monthlyAmount * 100) / 100,
   };
 
   const diagnostic = {

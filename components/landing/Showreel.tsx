@@ -6,6 +6,9 @@
  */
 import { useState, useEffect, useRef } from "react";
 
+// Durée d'affichage de chaque étape (18 s auparavant)
+const STEP_MS = 10000;
+
 const STEPS = [
   {
     id: 1,
@@ -143,11 +146,11 @@ function Step2() {
     const step = () => {
       setScore((s) => {
         if (s >= target) return target;
-        frame = setTimeout(step, 50);
+        frame = setTimeout(step, 25);
         return s + 1;
       });
     };
-    const timer = setTimeout(step, 800);
+    const timer = setTimeout(step, 400);
     return () => { clearTimeout(timer); clearTimeout(frame); };
   }, []);
 
@@ -224,10 +227,10 @@ function Step2() {
 function Step3() {
   const lines = [
     { delay: 0,    text: "🌅 Bonjour ! Voici votre briefing crypto du matin." },
-    { delay: 1600, text: "📊 Score de santé : 73/100 — Portefeuille en bonne forme." },
-    { delay: 3200, text: "💰 Valeur totale : 39 464 € (+4 724 € depuis l'achat)" },
-    { delay: 4800, text: "₿ Bitcoin : +18.2%  ·  Ξ Ethereum : -4.7%  ·  ◎ Solana : +16.7%" },
-    { delay: 6400, text: "✅ Rien d'urgent aujourd'hui. Bonne journée !" },
+    { delay: 850, text: "📊 Score de santé : 73/100 — Portefeuille en bonne forme." },
+    { delay: 1700, text: "💰 Valeur totale : 39 464 € (+4 724 € depuis l'achat)" },
+    { delay: 2550, text: "₿ Bitcoin : +18.2%  ·  Ξ Ethereum : -4.7%  ·  ◎ Solana : +16.7%" },
+    { delay: 3400, text: "✅ Rien d'urgent aujourd'hui. Bonne journée !" },
   ];
 
   const [visible, setVisible] = useState<number[]>([]);
@@ -319,7 +322,7 @@ export default function Showreel() {
         setAnimKey((k) => k + 1);
         return next;
       });
-    }, 18000);
+    }, STEP_MS);
   }
 
   // Auto-play au montage
@@ -330,7 +333,7 @@ export default function Showreel() {
         setAnimKey((k) => k + 1);
         return next;
       });
-    }, 18000);
+    }, STEP_MS);
     return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
   }, []);
 
@@ -394,7 +397,7 @@ export default function Showreel() {
                         key={animKey}
                         className="h-full bg-gold rounded-full"
                         style={{
-                          animation: "showreel-progress 18s linear forwards",
+                          animation: `showreel-progress ${STEP_MS}ms linear forwards`,
                         }}
                       />
                     </div>

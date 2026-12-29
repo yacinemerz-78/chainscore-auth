@@ -1,6 +1,6 @@
 /**
  * POST /api/stripe/checkout
- * Crée une Stripe Checkout Session pour l'abonnement à 2 €/mois
+ * Crée une Stripe Checkout Session pour l'abonnement mensuel (montant = tarif Stripe STRIPE_PRICE_ID, à garder égal à PRICING dans lib/legal.ts)
  * avec 30 jours d'essai gratuit.
  *
  * Body JSON (optionnel) : {}
