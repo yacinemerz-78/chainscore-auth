@@ -273,6 +273,34 @@ export async function requestPasswordReset(emailRaw: string): Promise<{ ok: true
   return { ok: true };
 }
 
+// ── Lien reçu par e-mail : validation au clic sur le bouton de /auth/confirm ──
+// Le jeton (token_hash) se suffit à lui-même : le lien fonctionne depuis n'importe quel appareil ou navigateur.
+// expired : lien expiré ou déjà utilisé ; retry : service momentanément indisponible, le lien reste valable.
+export async function confirmEmailLink(tokenHash: string, kind: string): Promise<{ redirect: string } | { failed: "expired" | "retry" }> {
+  if (typeof tokenHash !== "string" || !/^[\w-]{10,200}$/.test(tokenHash) || (kind !== "email" && kind !== "recovery")) return { failed: "expired" };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: kind });
+
+  if (error || !data.user || !data.session) {
+    // Ni le jeton ni l'adresse ne sont journalisés
+    console.error(`[auth/actions] lien ${kind} refusé :`, error?.status ?? "", error?.code ?? error?.message ?? "pas de session");
+    const temporary = !!error && (!error.status || error.status === 429 || error.status >= 500);
+    return { failed: temporary ? "retry" : "expired" };
+  }
+
+  if (kind === "recovery") return { redirect: "/reset-password" };
+
+  await logActivity({
+    event_type: "login",
+    user_id:    data.user.id,
+    user_email: data.user.email,
+    metadata:   { method: "email_confirmation" },
+  });
+  revalidatePath("/", "layout");
+  return { redirect: await getPostLoginRedirect(data.user.id, data.user.email ?? "") };
+}
+
 // ── Nouveau mot de passe (après clic sur le lien reçu par e-mail) ─────────────
 export async function updatePassword(password: string, confirm: string): Promise<{ ok: true } | { error: string }> {
   const supabase = await createClient();

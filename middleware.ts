@@ -29,6 +29,7 @@ const PUBLIC_PATHS = [
   "/confidentialite",
   "/cgu",
   "/auth/callback",
+  "/auth/confirm",         // page à bouton ouverte par les liens reçus par e-mail (rien n'est validé avant le clic)
   "/auth/reset",           // retour du lien « mot de passe oublié » (échange du code, pas encore de session)
   "/api/webauthn",
   "/api/auth",
