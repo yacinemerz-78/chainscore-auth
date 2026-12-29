@@ -66,7 +66,7 @@ export default function RegisterPage() {
 
         {/* Logo */}
         <div className="flex justify-center mb-8">
-          <Logo size="lg" />
+          <Link href="/" aria-label="MyChainScore — page de présentation"><Logo size="lg" /></Link>
         </div>
 
         {/* Avantages de l'essai */}

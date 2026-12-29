@@ -45,6 +45,6 @@ try {
   r = await go(R + "?from=settings", "none"); t("Paramètres sans abonnement : app ouverte sans session (comme avant)", r.l.replace(/\/$/, "") === APP, r.l);
   r = await go(R + "?checkout=success", "none"); t("retour de paiement avant enregistrement de l'abonnement : session transmise", r.l.startsWith(APP + "/?checkout=success#") && sub(r.l) === "none", r.l);
   r = await go(R + "?next=https://evil.test&redirect=https://evil.test", "sub"); t("destination imposée par l'URL ignorée", r.l.startsWith(APP + "/#"), r.l);
-  r = await go("/", "sub"); t("page d'accueil, abonné connecté : passe par la transmission de session", r.l.endsWith(R), r);
+  r = await go("/", "sub"); t("page d'accueil, abonné connecté : présentation affichée, sans redirection", r.s === 200 && !r.l, r);
 } finally { process.kill(-srv.pid); sb.close(); }
 console.log(`\n${pass} réussis, ${fail} échoués`); process.exit(fail ? 1 : 0);

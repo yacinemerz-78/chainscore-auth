@@ -103,7 +103,7 @@ function LoginPageClient() {
         style={{ background: "radial-gradient(ellipse, #f5a623 0%, transparent 70%)" }} />
 
       <div className="w-full max-w-md animate-slide-up">
-        <div className="flex justify-center mb-8"><Logo size="lg" /></div>
+        <div className="flex justify-center mb-8"><Link href="/" aria-label="MyChainScore — page de présentation"><Logo size="lg" /></Link></div>
 
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold text-ink-white">Bon retour ! 👋</h1>
@@ -188,6 +188,11 @@ function LoginPageClient() {
           Pas encore de compte ?{" "}
           <Link href="/register" className="text-gold hover:text-amber-400 font-medium transition-colors">
             Essayer gratuitement 30 jours →
+          </Link>
+        </p>
+        <p className="text-center text-sm mt-3">
+          <Link href="/" className="text-ink hover:text-ink-white transition-colors">
+            Découvrir MyChainScore
           </Link>
         </p>
         <LegalLinks className="mt-6" />

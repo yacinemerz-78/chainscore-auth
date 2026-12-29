@@ -1,12 +1,14 @@
 /**
  * Landing page publique — MyChainScore
  *
- * - Utilisateur non connecté → affiche la landing page marketing
- * - Utilisateur connecté (admin) → redirect /admin
- * - Utilisateur connecté (abonnement actif / essai) → redirect vers l'app principale
- * - Utilisateur connecté (pas d'abonnement) → redirect /register/checkout
+ * Toujours visible, connecté ou non. Seuls les boutons changent :
+ * - Visiteur        → « Se connecter » / « Essai gratuit »
+ * - Utilisateur     → « Mon espace »
+ * - Administrateur  → « Admin » + « Mon espace »
+ *
+ * « Mon espace » passe par /api/auth/app-session, qui ouvre l'app avec la session du compte,
+ * ou mène à /register/checkout si le compte n'a pas d'abonnement actif.
  */
-import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { isAdminEmail } from "@/lib/admin";
@@ -15,40 +17,23 @@ import Logo from "@/components/ui/Logo";
 import { CheckCircle2, Zap, Bell, Shield, ArrowRight } from "lucide-react";
 import Showreel from "@/components/landing/Showreel";
 
+const SPACE_URL = "/api/auth/app-session"; // liens <a> et non <Link> : pas de préchargement
+
 export default async function LandingPage() {
   // ── Vérification session ────────────────────────────────────────────────
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
-  if (user) {
-    // Admin → /admin
-    if (isAdminEmail(user.email)) {
-      redirect("/admin");
-    }
-
+  // Simple choix d'affichage : l'accès à /admin reste contrôlé par le middleware et par la page elle-même
+  const connected = !!user;
+  let admin = isAdminEmail(user?.email);
+  if (user && !admin) {
     try {
       const serviceSupabase = await createServiceClient();
       const { data: profile } = await serviceSupabase
-        .from("profiles").select("role").eq("id", user.id).single();
-      if (profile?.role === "admin") redirect("/admin");
-    } catch { /* continue */ }
-
-    // Vérification abonnement
-    const { data: subscription } = await supabase
-      .from("subscriptions")
-      .select("status, trial_end")
-      .eq("user_id", user.id)
-      .maybeSingle();
-
-    const now = Date.now();
-    const isActive =
-      subscription?.status === "active" ||
-      (subscription?.status === "trialing" &&
-        subscription.trial_end &&
-        new Date(subscription.trial_end).getTime() > now);
-
-    if (isActive) redirect("/api/auth/app-session");
-    redirect("/register/checkout");
+        .from("profiles").select("role").eq("id", user.id).maybeSingle();
+      admin = profile?.role === "admin";
+    } catch { /* rôle illisible : affichage utilisateur */ }
   }
 
   // ── Rendu public ────────────────────────────────────────────────────────
@@ -67,18 +52,39 @@ export default async function LandingPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <Logo size="md" />
           <nav className="flex items-center gap-3">
-            <Link
-              href="/login"
-              className="text-sm text-ink-light hover:text-ink-white transition-colors px-3 py-2"
-            >
-              Se connecter
-            </Link>
-            <Link
-              href="/register"
-              className="text-sm font-semibold bg-gold hover:bg-amber-400 text-bg rounded-xl px-4 py-2 transition-all duration-200 active:scale-[0.98]"
-            >
-              Essai gratuit
-            </Link>
+            {connected ? (
+              <>
+                {admin && (
+                  <Link
+                    href="/admin"
+                    className="text-sm text-ink-light hover:text-ink-white transition-colors px-3 py-2"
+                  >
+                    Admin
+                  </Link>
+                )}
+                <a
+                  href={SPACE_URL}
+                  className="text-sm font-semibold bg-gold hover:bg-amber-400 text-bg rounded-xl px-4 py-2 transition-all duration-200 active:scale-[0.98]"
+                >
+                  Mon espace
+                </a>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="text-sm text-ink-light hover:text-ink-white transition-colors px-3 py-2"
+                >
+                  Se connecter
+                </Link>
+                <Link
+                  href="/register"
+                  className="text-sm font-semibold bg-gold hover:bg-amber-400 text-bg rounded-xl px-4 py-2 transition-all duration-200 active:scale-[0.98]"
+                >
+                  Essai gratuit
+                </Link>
+              </>
+            )}
           </nav>
         </div>
       </header>
@@ -108,19 +114,31 @@ export default async function LandingPage() {
 
           {/* CTA */}
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link
-              href="/register"
-              className="inline-flex items-center gap-2 bg-gold hover:bg-amber-400 text-bg font-semibold rounded-xl px-8 py-4 text-base transition-all duration-200 active:scale-[0.98] shadow-lg shadow-gold/20"
-            >
-              Démarrer mon essai gratuit
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-2 bg-panel-2 hover:bg-line border border-line text-ink-white font-medium rounded-xl px-8 py-4 text-base transition-all duration-200"
-            >
-              J&apos;ai déjà un compte
-            </Link>
+            {connected ? (
+              <a
+                href={SPACE_URL}
+                className="inline-flex items-center gap-2 bg-gold hover:bg-amber-400 text-bg font-semibold rounded-xl px-8 py-4 text-base transition-all duration-200 active:scale-[0.98] shadow-lg shadow-gold/20"
+              >
+                Mon espace
+                <ArrowRight className="w-4 h-4" />
+              </a>
+            ) : (
+              <Link
+                href="/register"
+                className="inline-flex items-center gap-2 bg-gold hover:bg-amber-400 text-bg font-semibold rounded-xl px-8 py-4 text-base transition-all duration-200 active:scale-[0.98] shadow-lg shadow-gold/20"
+              >
+                Démarrer mon essai gratuit
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            )}
+            {!connected && (
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-2 bg-panel-2 hover:bg-line border border-line text-ink-white font-medium rounded-xl px-8 py-4 text-base transition-all duration-200"
+              >
+                J&apos;ai déjà un compte
+              </Link>
+            )}
           </div>
 
           {/* Badge réassurance */}
@@ -247,13 +265,23 @@ export default async function LandingPage() {
 
           {/* CTA final */}
           <div className="text-center mt-14">
-            <Link
-              href="/register"
-              className="inline-flex items-center gap-2 bg-gold hover:bg-amber-400 text-bg font-semibold rounded-xl px-8 py-4 text-base transition-all duration-200 active:scale-[0.98] shadow-lg shadow-gold/20"
-            >
-              Commencer gratuitement
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+            {connected ? (
+              <a
+                href={SPACE_URL}
+                className="inline-flex items-center gap-2 bg-gold hover:bg-amber-400 text-bg font-semibold rounded-xl px-8 py-4 text-base transition-all duration-200 active:scale-[0.98] shadow-lg shadow-gold/20"
+              >
+                Mon espace
+                <ArrowRight className="w-4 h-4" />
+              </a>
+            ) : (
+              <Link
+                href="/register"
+                className="inline-flex items-center gap-2 bg-gold hover:bg-amber-400 text-bg font-semibold rounded-xl px-8 py-4 text-base transition-all duration-200 active:scale-[0.98] shadow-lg shadow-gold/20"
+              >
+                Commencer gratuitement
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            )}
             <p className="mt-3 text-xs text-ink">
               Après 30 jours : 2 € / mois — résiliable à tout moment.
             </p>
@@ -339,9 +367,15 @@ export default async function LandingPage() {
           <p className="text-xs text-ink">
             © 2026 MyChainScore — Tous droits réservés
           </p>
-          <Link href="/login" className="text-xs text-ink hover:text-gold transition-colors">
-            Se connecter
-          </Link>
+          {connected ? (
+            <a href={SPACE_URL} className="text-xs text-ink hover:text-gold transition-colors">
+              Mon espace
+            </a>
+          ) : (
+            <Link href="/login" className="text-xs text-ink hover:text-gold transition-colors">
+              Se connecter
+            </Link>
+          )}
         </div>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-8">
           <LegalLinks />
