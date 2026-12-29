@@ -1,30 +1,40 @@
 "use client";
 /**
- * Page Checkout — Tunnel d'abonnement Stripe
- * Redirige vers Stripe Checkout (30 jours d'essai gratuit, puis prix de lib/legal.ts)
+ * Page d'abonnement : textes selon la situation (calculée côté serveur), puis page de paiement Stripe.
  */
 import { useState } from "react";
 import Logo from "@/components/ui/Logo";
 import LangFlags from "@/components/ui/LangFlags";
-import Link from "next/link";
+import ManageSubscription from "@/components/settings/ManageSubscription";
 import { PRICING } from "@/lib/legal";
 import type { Lang } from "@/lib/lang-rules";
 
 const FEATURES: Record<Lang, string[]> = {
-  fr: ["Scores automatiques pour vos cryptos", "Bilan crypto quotidien par e-mail", "Météo du marché simplifiée", "Accès complet à l'application", "Aucun débit pendant 30 jours"],
-  en: ["Automatic scores for your cryptos", "Daily crypto summary by email", "Simplified market weather", "Full access to the app", "No charge for 30 days"],
+  fr: ["Alertes et bilan quotidien par e-mail", "Scores automatiques pour vos cryptos", "Météo du marché simplifiée", "Portefeuille synchronisé sur tous vos appareils"],
+  en: ["Alerts and daily summary by email", "Automatic scores for your cryptos", "Simplified market weather", "Portfolio synced across all your devices"],
 };
 
-export default function CheckoutClient({ lang }: { lang: Lang }) {
+/** trial : essai en cours, sans carte · trialEnded : essai terminé · ended : abonnement terminé · unpaid : paiement refusé · subscribed : abonné · offered : accès offert */
+export type Situation = "trial" | "trialEnded" | "ended" | "unpaid" | "subscribed" | "offered";
+
+export default function CheckoutClient({ lang, situation, chargeDate, canceled }: { lang: Lang; situation: Situation; chargeDate: string | null; canceled: boolean }) {
   const t = (fr: string, en_: string) => (lang === "en" ? en_ : fr);
   const features = FEATURES[lang];
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState<string | null>(null);
 
-  // Paramètre optionnel : ?canceled=1 quand l'utilisateur revient depuis Stripe
-  const canceled =
-    typeof window !== "undefined" &&
-    new URLSearchParams(window.location.search).get("canceled") === "1";
+  const price = lang === "en" ? PRICING.monthlyEn : PRICING.monthly;
+  const canPay = situation === "trial" || situation === "trialEnded" || situation === "ended";
+  const kept = t("Vos positions sont conservées.", "Your positions are kept.");
+  const texts: Record<Situation, [string, string, string]> = {
+    trial:      ["🚀", t("Abonnez-vous sans attendre", "Subscribe now"), t(`Votre essai gratuit continue : rien n'est débité avant le ${chargeDate}.`, `Your free trial continues: nothing is charged before ${chargeDate}.`)],
+    trialEnded: ["⏳", t("Votre essai gratuit est terminé", "Your free trial has ended"), t("Abonnez-vous pour retrouver votre portefeuille synchronisé, vos alertes et votre bilan.", "Subscribe to get back your synced portfolio, your alerts and your summary.") + " " + kept],
+    ended:      ["⏳", t("Votre abonnement est terminé", "Your subscription has ended"), t("Vous pouvez le reprendre à tout moment.", "You can resume it at any time.") + " " + kept],
+    unpaid:     ["💳", t("Votre dernier paiement n'a pas abouti", "Your last payment did not go through"), t("Mettez votre carte à jour pour retrouver votre accès complet.", "Update your card to restore full access.") + " " + kept],
+    subscribed: ["✅", t("Vous êtes abonné", "You are subscribed"), chargeDate ? t(`Premier prélèvement le ${chargeDate}.`, `First payment on ${chargeDate}.`) : t("Votre abonnement est actif.", "Your subscription is active.")],
+    offered:    ["🎁", t("Votre accès est offert", "Your access is free"), t("Vous n'avez rien à payer.", "You have nothing to pay.")],
+  };
+  const [icon, title, intro] = texts[situation];
 
   async function startCheckout() {
     setLoading(true);
@@ -35,13 +45,14 @@ export default function CheckoutClient({ lang }: { lang: Lang }) {
 
       // Lire le texte brut d'abord pour éviter "Unexpected end of JSON input"
       const text = await res.text();
-      let data: { url?: string; error?: string } = {};
+      let data: { url?: string; error?: string; code?: string } = {};
       try {
         data = text ? JSON.parse(text) : {};
       } catch {
         throw new Error(t("Réponse invalide du serveur. Réessayez dans quelques secondes.", "Invalid server response. Please try again in a few seconds."));
       }
 
+      if (data.code === "already") { window.location.assign("/settings"); return; } // abonnement déjà en cours : il se gère là
       if (!res.ok || !data.url) {
         throw new Error(data.error ?? t("Impossible de démarrer le paiement", "Unable to start the payment"));
       }
@@ -100,17 +111,17 @@ export default function CheckoutClient({ lang }: { lang: Lang }) {
         }}>
           {/* En-tête */}
           <div style={{ textAlign: "center", marginBottom: 24 }}>
-            <div style={{ fontSize: 36, marginBottom: 8 }}>🚀</div>
+            <div style={{ fontSize: 36, marginBottom: 8 }}>{icon}</div>
             <h1 style={{ fontSize: 20, fontWeight: 700, color: "#e8ecf2", margin: "0 0 6px" }}>
-              {t("Lancez votre essai gratuit", "Start your free trial")}
+              {title}
             </h1>
             <p style={{ fontSize: 13.5, color: "#8b95a8", margin: 0 }}>
-              {t("30 jours offerts, sans engagement, sans paiement immédiat.", "30 days free, no commitment, no immediate payment.")}
+              {intro}
             </p>
           </div>
 
-          {/* Features */}
-          <div style={{
+          {/* Ce que comprend l'abonnement, et son prix */}
+          {canPay && <div style={{
             background: "rgba(245,166,35,.04)",
             border: "1px solid rgba(245,166,35,.15)",
             borderRadius: 14,
@@ -137,12 +148,12 @@ export default function CheckoutClient({ lang }: { lang: Lang }) {
               justifyContent: "space-between",
               alignItems: "center",
             }}>
-              <span style={{ fontSize: 12.5, color: "#8b95a8" }}>{t("Après l'essai", "After the trial")}</span>
+              <span style={{ fontSize: 12.5, color: "#8b95a8" }}>{situation === "trial" ? t(`À partir du ${chargeDate}`, `From ${chargeDate}`) : t("À partir d'aujourd'hui", "From today")}</span>
               <span style={{ fontSize: 15, fontWeight: 700, color: "#e8ecf2" }}>
                 {lang === "en" ? PRICING.monthlyEn : PRICING.monthly} <span style={{ fontSize: 12, fontWeight: 400, color: "#8b95a8" }}>{t("/ mois", "/ month")}</span>
               </span>
             </div>
-          </div>
+          </div>}
 
           {/* Erreur */}
           {error && (
@@ -159,8 +170,10 @@ export default function CheckoutClient({ lang }: { lang: Lang }) {
             </div>
           )}
 
+          {situation === "unpaid" && <div style={{ display: "flex", justifyContent: "center" }}><ManageSubscription lang={lang} label={t("Mettre ma carte à jour", "Update my card")} /></div>}
+
           {/* CTA */}
-          <button
+          {canPay && <button
             onClick={startCheckout}
             disabled={loading}
             style={{
@@ -192,22 +205,23 @@ export default function CheckoutClient({ lang }: { lang: Lang }) {
                   <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
                   <line x1="1" y1="10" x2="23" y2="10"/>
                 </svg>
-                {t("Commencer — 30 jours gratuits", "Start — 30 days free")}
+                {t("S'abonner", "Subscribe")} — {price} {t("/ mois", "/ month")}
               </>
             )}
-          </button>
+          </button>}
 
           {/* Réassurance */}
-          <p style={{ fontSize: 11.5, color: "#6b7280", textAlign: "center", margin: "12px 0 0" }}>
+          {canPay && <p style={{ fontSize: 11.5, color: "#8b95a8", textAlign: "center", margin: "12px 0 0" }}>
             {t("Paiement sécurisé par Stripe · Résiliable à tout moment", "Secure payment by Stripe · Cancel anytime")}
-          </p>
+          </p>}
         </div>
 
         {/* Lien retour */}
         <p style={{ textAlign: "center", marginTop: 18, fontSize: 13, color: "#8b95a8" }}>
-          <Link href="/login" style={{ color: "#f5a623", textDecoration: "none" }}>
-            {t("← Revenir à la connexion", "← Back to sign in")}
-          </Link>
+          {/* Lien simple : pas de préchargement, l'adresse ouvre l'application avec la session */}
+          <a href="/api/auth/app-session?free=1" style={{ color: "#f5a623", textDecoration: "none" }}>
+            {situation === "trialEnded" || situation === "ended" || situation === "unpaid" ? t("Continuer sans abonnement →", "Continue without a subscription →") : t("Aller à l'application →", "Go to the app →")}
+          </a>
         </p>
       </div>
 

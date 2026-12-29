@@ -1,7 +1,7 @@
 /**
  * /settings — Page paramètres utilisateur
  *
- * Accessible à tout utilisateur connecté avec un abonnement actif.
+ * Accessible à tout utilisateur connecté.
  * Affiche les infos du compte et renvoie vers les alertes e-mail de l'application.
  */
 import { redirect } from "next/navigation";
@@ -12,6 +12,7 @@ import LangFlags from "@/components/ui/LangFlags";
 import ManageSubscription from "@/components/settings/ManageSubscription";
 import { getLang } from "@/lib/lang";
 import { PRICING } from "@/lib/legal";
+import { hasAccess, isAdminAccount, readSubscription } from "@/lib/access";
 
 const APP_ENTRY = "/api/auth/app-session?from=settings"; // ouvre l'app avec la session du compte (lien <a> : pas de préchargement)
 
@@ -33,23 +34,21 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
   if (!profile) redirect("/login");
 
-  // Abonnement (lecture avec la session de l'utilisateur : la policy RLS ne laisse voir que le sien)
-  const { data: sub } = await supabase
-    .from("subscriptions")
-    .select("status, trial_end")   // colonnes réellement présentes en production (pas de current_period_end)
-    .eq("user_id", user.id)
-    .maybeSingle();
-  const fmtDate = (iso?: string | null) =>
-    iso ? new Date(iso).toLocaleDateString(en ? "en-GB" : "fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", year: "numeric" }) : null;
-  const subLine = en
-    ? (sub?.status === "trialing" ? `Free trial in progress${fmtDate(sub.trial_end) ? ` — until ${fmtDate(sub.trial_end)}` : ""}.` :
-       sub?.status === "active"   ? `Subscription active (${PRICING.monthlyEn} per month).` :
-       sub?.status                ? `Subscription status: ${sub.status}.` :
-       "No subscription found for this account.")
-    : (sub?.status === "trialing" ? `Essai gratuit en cours${fmtDate(sub.trial_end) ? ` — jusqu'au ${fmtDate(sub.trial_end)}` : ""}.` :
-       sub?.status === "active"   ? `Abonnement actif (${PRICING.monthly} par mois).` :
-       sub?.status                ? `Statut de l'abonnement : ${sub.status}.` :
-       "Aucun abonnement trouvé pour ce compte.");
+  const { sub } = await readSubscription(user.id);
+  const admin = await isAdminAccount(user);
+  const access = hasAccess(sub);
+  const subscribed = !!sub?.stripe_subscription_id && sub.status !== "canceled" && sub.status !== "incomplete_expired"; // géré par Stripe
+  const price = en ? `${PRICING.monthlyEn} per month` : `${PRICING.monthly} par mois`;
+  const end = sub?.trial_end ? new Date(sub.trial_end).toLocaleDateString(en ? "en-GB" : "fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", year: "numeric" }) : null;
+  const t = (fr: string, english: string) => (en ? english : fr);
+  const subLine =
+    admin && !subscribed ? t("Compte administrateur : aucun abonnement nécessaire.", "Administrator account: no subscription needed.")
+    : sub?.status === "active" ? (subscribed ? t(`Abonnement actif (${price}).`, `Subscription active (${price}).`) : t("Accès offert : vous n'avez rien à payer.", "Free access: you have nothing to pay."))
+    : access && subscribed ? t(`Abonnement enregistré (${price}). Premier prélèvement le ${end}.`, `Subscription confirmed (${price}). First payment on ${end}.`)
+    : access ? t(`Essai gratuit en cours${end ? ` — jusqu'au ${end}` : ""}. Aucune carte enregistrée, aucun prélèvement prévu.`, `Free trial in progress${end ? ` — until ${end}` : ""}. No card on file, no payment scheduled.`)
+    : subscribed ? t("Votre dernier paiement n'a pas abouti. Mettez votre carte à jour pour retrouver votre accès complet.", "Your last payment did not go through. Update your card to restore full access.")
+    : sub?.status === "trialing" ? t("Votre essai gratuit est terminé. Vos positions sont conservées.", "Your free trial has ended. Your positions are kept.")
+    : t("Aucun abonnement en cours.", "No current subscription.");
 
   return (
     <div className="min-h-screen bg-bg text-ink-white">
@@ -99,7 +98,12 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <div className="bg-panel border border-line rounded-2xl p-6 space-y-3" data-testid="abonnement">
           <h3 className="font-semibold text-sm text-ink-white">{en ? "Subscription" : "Abonnement"}</h3>
           <p className="text-sm text-ink leading-relaxed">{subLine}</p>
-          {sub ? (
+          {!admin && !subscribed && !(sub?.status === "active") && (
+            <a href="/register/checkout" className="inline-flex items-center rounded-xl bg-gold px-4 py-2 text-sm font-semibold text-bg transition hover:opacity-90">
+              {t("S'abonner", "Subscribe")} — {price}
+            </a>
+          )}
+          {sub?.stripe_subscription_id ? (
             <>
               <ManageSubscription lang={lang} />
               <p className="text-xs text-ink leading-relaxed">

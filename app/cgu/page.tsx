@@ -45,9 +45,15 @@ export default function CguPage() {
 
       <Section title="4. Essai gratuit et abonnement">
         <ul className="list-disc pl-5 space-y-1.5">
-          <li>Un essai gratuit de <strong className="text-ink-white">{PRICING.trialDays} jours</strong> est proposé à l&apos;inscription.</li>
+          <li>Un essai gratuit de <strong className="text-ink-white">{PRICING.trialDays} jours</strong> est proposé à l&apos;inscription, sans carte bancaire. Il n&apos;est accordé qu&apos;une fois et ne se transforme jamais en abonnement sans votre accord.</li>
           <li>
-            Ensuite, l&apos;abonnement est de <strong className="text-ink-white">{PRICING.monthly} par mois {PRICING.taxNote}</strong>, payable par carte via
+            À la fin de l&apos;essai ou de l&apos;abonnement, l&apos;application reste consultable. Le portefeuille synchronisé, les alertes et le bilan par e-mail sont réservés aux abonnés ; vos positions sont conservées et vous les retrouvez en vous abonnant.
+          </li>
+          <li>
+            Si vous vous abonnez pendant l&apos;essai, le premier prélèvement a lieu à la fin de celui-ci ; après l&apos;essai, il a lieu le jour même.
+          </li>
+          <li>
+            L&apos;abonnement est de <strong className="text-ink-white">{PRICING.monthly} par mois {PRICING.taxNote}</strong>, payable par carte via
             Stripe, avec reconduction mensuelle.
           </li>
           <li>

@@ -35,7 +35,7 @@ interface UserRow {
     status:             string;
     trial_end:          string | null;
     current_period_end: string | null;
-    stripe_customer_id: string | null;
+    stripe_subscription_id: string | null;
   }[] | null;
 }
 
@@ -59,7 +59,7 @@ function statusBadge(sub?: UserRow["subscriptions"]) {
     if (expired) return { label: "Essai expiré", color: "#ef4444", bg: "rgba(239,68,68,.1)" };
     return { label: "Essai", color: "#f5a623", bg: "rgba(245,166,35,.1)" };
   }
-  if (s.status === "active" && !s.stripe_customer_id) return { label: "Offert", color: "#60a5fa", bg: "rgba(96,165,250,.1)" }; // accès donné par un administrateur, sans paiement
+  if (s.status === "active" && !s.stripe_subscription_id) return { label: "Offert", color: "#60a5fa", bg: "rgba(96,165,250,.1)" }; // accès donné par un administrateur, sans paiement
   if (s.status === "active")   return { label: "Actif",   color: "#22c55e", bg: "rgba(34,197,94,.1)" };
   if (s.status === "canceled") return { label: "Annulé",  color: "#ef4444", bg: "rgba(239,68,68,.1)" };
   if (s.status === "past_due") return { label: "Impayé",  color: "#f59e0b", bg: "rgba(245,158,11,.1)" };

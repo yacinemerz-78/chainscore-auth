@@ -11,7 +11,7 @@ const sb = http.createServer((q, r) => { const u = new URL(q.url, "http://x"), s
   if (u.pathname === "/auth/v1/user") return s(200, user(JSON.parse(Buffer.from(q.headers.authorization.split(".")[1], "base64url")).sub));
   if (dbDown) return s(503, {});
   const id = (u.searchParams.get("user_id") || u.searchParams.get("id") || "").slice(3), one = (x) => (q.headers.accept || "").includes("vnd.pgrst.object") ? (x ? s(200, x) : s(406, { code: "PGRST116" })) : s(200, x ? [x] : []);
-  if (u.pathname.endsWith("/subscriptions")) return one(id === "abo" ? { status: "active", trial_end: null } : null);
+  if (u.pathname.endsWith("/subscriptions")) return one(id === "abo" ? { status: "active", trial_end: null, stripe_customer_id: "cus_t", stripe_subscription_id: "sub_t" } : null);
   if (u.pathname.endsWith("/profiles")) return one({ role: id === "role" ? "admin" : "user", email: id + "@test.dev" });
   s(200, []); }).listen(SB);
 const srv = spawn("npx", ["next", "start", "-p", String(PORT)], { env: { ...process.env, NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${SB}`, NEXT_PUBLIC_SUPABASE_ANON_KEY: "anon", SUPABASE_SERVICE_ROLE_KEY: "service_fictive", ADMIN_EMAILS: "boss@test.dev" }, stdio: "ignore", detached: true });
@@ -21,7 +21,7 @@ const br = await chromium.launch({ executablePath: process.env.CHROME, args: ["-
 async function visit(id, p = "/", width = 390) {
   const x = await br.newContext({ locale: "fr-FR", viewport: { width, height: 844 }, isMobile: width < 600, hasTouch: width < 600 });
   await x.route(APP + "/**", (r) => r.fulfill({ contentType: "text/html", body: "<h1>APP</h1>" }));
-  if (id) await x.addCookies([{ name: "sb-127-auth-token", value: "base64-" + b64({ access_token: `${b64({ alg: "HS256" })}.${b64({ sub: id, exp: now() + 3500 })}.${b64("s")}`, token_type: "bearer", expires_in: 3500, expires_at: now() + 3500, refresh_token: "r", user: user(id) }), url: B }]);
+  if (id) for (const url of [B, B.replace("127.0.0.1", "localhost")]) await x.addCookies([{ name: "sb-127-auth-token", value: "base64-" + b64({ access_token: `${b64({ alg: "HS256" })}.${b64({ sub: id, exp: now() + 3500 })}.${b64("s")}`, token_type: "bearer", expires_in: 3500, expires_at: now() + 3500, refresh_token: "r", user: user(id) }), url }]);
   const page = await x.newPage(); page.on("pageerror", (e) => errors.push(String(e))); await page.goto(B + p); await page.waitForTimeout(300);
   return { page, x, path: () => new URL(page.url()).pathname, nav: async () => (await page.locator("header nav a").allInnerTexts()).join(" | "), links: async () => page.locator("a").evaluateAll((l) => l.map((a) => a.getAttribute("href"))),
     landing: () => page.getByRole("heading", { level: 1, name: /Pilotez votre portefeuille/ }).isVisible(), wide: () => page.evaluate(() => document.querySelector("header nav").getBoundingClientRect().right <= innerWidth) };
@@ -33,7 +33,7 @@ try {
   v = await visit("abo"); t("utilisateur connecté : présentation visible, « Mon espace » seul", v.path() === "/" && await v.landing() && (await v.nav()) === "Mon espace", [v.path(), await v.nav()]);
   t("utilisateur : ni « Admin », ni connexion, ni inscription", !(await v.links()).some((h) => ["/admin", "/login", "/register"].includes(h)), await v.links()); if (SHOT) await v.page.screenshot({ path: SHOT + "/utilisateur.png" });
   await v.page.locator("header nav a").click(); await v.page.waitForURL(APP + "/**"); t("« Mon espace » ouvre l'app avec sa session", /#access_token=/.test(v.page.url()) && !/admin=1/.test(v.page.url()), v.page.url()); await v.x.close();
-  v = await visit("rien"); t("abonnement expiré : présentation visible", v.path() === "/" && await v.landing()); await v.page.locator("header nav a").click(); await v.page.waitForURL("**/register/checkout"); t("…« Mon espace » mène à la page d'essai (comme avant)", true); await v.x.close();
+  v = await visit("rien"); t("abonnement expiré : présentation visible", v.path() === "/" && await v.landing()); await v.page.locator("header nav a").click(); await v.page.waitForURL("**/register/checkout"); t("…« Mon espace » mène à la page d'abonnement", true); await v.x.close();
   for (const [id, n] of [["boss", "admin (liste)"], ["role", "admin (rôle en base)"]]) { v = await visit(id); t(n + " : présentation visible, « Admin | Mon espace »", v.path() === "/" && await v.landing() && (await v.nav()) === "Admin | Mon espace", [v.path(), await v.nav()]); t("…boutons entiers à 390 px", await v.wide()); if (SHOT && id === "boss") await v.page.screenshot({ path: SHOT + "/admin.png" });
     await v.page.getByRole("link", { name: "Admin", exact: true }).click(); await v.page.waitForURL("**/admin"); t("…« Admin » ouvre l'espace admin", (await v.page.locator("body").innerText()).includes("Vue d'ensemble")); await v.x.close(); }
   for (const w of [412, 390, 360, 320]) for (const id of [null, "abo", "boss"]) { v = await visit(id, "/", w);

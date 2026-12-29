@@ -7,10 +7,10 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { logActivity } from "@/lib/activity";
-import { isAdminEmail } from "@/lib/admin";
 import { cookies } from "next/headers";
 import { TERMS_COOKIE } from "@/lib/legal";
 import { LANG_COOKIE, cleanLang } from "@/lib/lang-rules";
+import { hasAccess, isAdminAccount, readSubscription } from "@/lib/access";
 
 const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://chainscore-app.vercel.app";
 
@@ -75,7 +75,7 @@ export async function GET(request: Request) {
 
       // 1. Routage admin (double vérification : liste ADMIN_EMAILS + rôle DB)
       //    Court-circuit : l'admin ne passe pas par la vérification d'abonnement
-      if (isAdminEmail(user.email)) {
+      if (await isAdminAccount(user)) {
         return NextResponse.redirect(`${origin}/admin`);
       }
 
@@ -85,17 +85,9 @@ export async function GET(request: Request) {
       }
 
       // 3. Vérifier le statut d'abonnement
-      const { data: subscription } = await supabase
-        .from("subscriptions")
-        .select("status")
-        .eq("user_id", user.id)
-        .maybeSingle();
+      const { sub, failed } = await readSubscription(user.id);
 
-      const hasAccess =
-        subscription?.status === "trialing" ||
-        subscription?.status === "active";
-
-      if (hasAccess) {
+      if (failed || hasAccess(sub)) {
         // Transmettre la session via hash fragment (non logué côté serveur)
         // pour permettre à index.html (domaine différent) d'accéder au token
         const { data: { session } } = await supabase.auth.getSession();

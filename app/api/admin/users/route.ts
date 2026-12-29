@@ -58,7 +58,7 @@ export async function GET(request: NextRequest) {
   const userIds = profiles.map((p) => p.id);
   const { data: subscriptions, error: subsError } = await service
     .from("subscriptions")
-    .select("user_id, status, trial_end, current_period_end, stripe_customer_id")
+    .select("user_id, status, trial_end, current_period_end, stripe_subscription_id")
     .in("user_id", userIds);
   if (subsError) logAdminError("admin/users", "lecture subscriptions", subsError);
 
@@ -142,7 +142,7 @@ export async function POST(request: NextRequest) {
 
   if (action === "give_access") {
     if (live.length > 0) return refuse("Cette personne a déjà un abonnement Stripe : son accès suit ses paiements.");
-    const { error } = await save({ status: "active" });
+    const { error } = await save({ status: "active", trial_end: null, stripe_subscription_id: null }); // aucun abonnement Stripe en cours (vérifié ci-dessus)
     if (error) return failed(action, error, "Accès non enregistré : " + error.message);
     await log("subscription_change", { new_status: "active", offered: true });
     return done("Accès offert, sans paiement et sans date de fin.");

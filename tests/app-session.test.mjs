@@ -41,8 +41,8 @@ try {
   r = await go(R + "?renew=1", "sub", -60); t("jeton expiré, session encore valable : renouvelé", sub(r.l) === "sub" && +frag(r.l).get("expires_in") > 3500, r.l);
   r = await go(R + "?renew=1"); t("renouvellement sans session : retour à l'app, sans jeton", r.l === APP + "/#session=none", r.l);
   r = await go(R); t("arrivée sans session : page de connexion", r.l.endsWith("/login"), r.l);
-  r = await go(R, "none"); t("sans abonnement : tunnel d'abonnement (comme avant)", r.l.endsWith("/register/checkout"), r.l);
-  r = await go(R + "?from=settings", "none"); t("Paramètres sans abonnement : app ouverte sans session (comme avant)", r.l.replace(/\/$/, "") === APP, r.l);
+  r = await go(R, "none"); t("sans abonnement : page d'abonnement", r.l.endsWith("/register/checkout"), r.l);
+  r = await go(R + "?from=settings", "none"); t("Paramètres sans abonnement : app ouverte en consultation, avec la session", r.l.startsWith(APP + "/#") && sub(r.l) === "none", r.l);
   r = await go(R + "?checkout=success", "none"); t("retour de paiement avant enregistrement de l'abonnement : session transmise", r.l.startsWith(APP + "/?checkout=success#") && sub(r.l) === "none", r.l);
   r = await go(R + "?next=https://evil.test&redirect=https://evil.test", "sub"); t("destination imposée par l'URL ignorée", r.l.startsWith(APP + "/#"), r.l);
   r = await go("/", "sub"); t("page d'accueil, abonné connecté : présentation affichée, sans redirection", r.s === 200 && !r.l, r);

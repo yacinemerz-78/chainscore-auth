@@ -6,7 +6,7 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 
-export default function ManageSubscription({ lang = "fr" }: { lang?: "fr" | "en" }) {
+export default function ManageSubscription({ lang = "fr", label }: { lang?: "fr" | "en"; label?: string }) {
   const en = lang === "en";
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +40,7 @@ export default function ManageSubscription({ lang = "fr" }: { lang?: "fr" | "en"
         className="inline-flex items-center gap-2 rounded-xl border border-gold/50 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold transition hover:bg-gold/20 disabled:opacity-60"
       >
         {pending && <Loader2 className="w-4 h-4 animate-spin" />}
-        {en ? "Manage or cancel my subscription" : "Gérer ou résilier mon abonnement"}
+        {label ?? (en ? "Manage or cancel my subscription" : "Gérer ou résilier mon abonnement")}
       </button>
       {error && <p role="alert" className="text-xs text-red-400 leading-relaxed">{error}</p>}
     </div>

@@ -143,8 +143,7 @@ export async function middleware(request: NextRequest) {
   // ── Vérification essai / abonnement ──────────────────────────────────────
   // Intentionnellement absente du middleware Edge (timeout trop court pour
   // deux requêtes réseau séquentielles sur Vercel Hobby).
-  // La vérification abonnement est déléguée à app/page.tsx (Server Component)
-  // qui redirige vers /register/checkout si l'abonnement est expiré.
+  // Elle est faite à la connexion et à l'ouverture de l'app (lib/access.ts).
 
   return supabaseResponse;
 }

@@ -13,6 +13,7 @@ import { logActivity } from "@/lib/activity";
 import { getAdminEmails, isAdminEmail } from "@/lib/admin";
 import { LEGAL_VERSION, TERMS_COOKIE } from "@/lib/legal";
 import { getLang, type Lang } from "@/lib/lang";
+import { hasAccess, isAdminAccount, readSubscription } from "@/lib/access";
 import type { Provider } from "@supabase/supabase-js";
 
 const APP_URL      = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
@@ -47,18 +48,6 @@ function translateAuthError(message: string, lang: Lang): string {
   return known[lang === "en" ? 1 : 0];
 }
 
-/** Vérifie si l'utilisateur a un abonnement actif ou en essai */
-async function hasActiveSubscription(userId: string): Promise<boolean> {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("subscriptions")
-    .select("status")
-    .eq("user_id", userId)
-    .maybeSingle();
-
-  return data?.status === "trialing" || data?.status === "active";
-}
-
 /** Détermine où rediriger après connexion selon le rôle et le statut d'abonnement */
 async function getPostLoginRedirect(userId: string, email: string): Promise<string> {
   // 1. Admin → /admin
@@ -87,11 +76,14 @@ async function getPostLoginRedirect(userId: string, email: string): Promise<stri
     return "/admin"; // ← ABSOLU : jamais de checkout pour l'admin
   }
 
-  // 2. Utilisateur avec abonnement actif/essai → app principale, avec sa session
-  const active = await hasActiveSubscription(userId);
-  if (active) return "/api/auth/app-session";
+  if (await isAdminAccount({ id: userId, email })) return "/admin"; // administrateur nommé depuis l'espace admin
 
-  // 3. Pas d'abonnement actif → tunnel checkout
+  // 2. Abonné ou essai en cours → app principale, avec sa session.
+  //    Abonnement illisible : on ouvre l'app plutôt que de réclamer un paiement à tort (elle revérifie l'accès).
+  const { sub, failed } = await readSubscription(userId);
+  if (failed || hasAccess(sub)) return "/api/auth/app-session";
+
+  // 3. Essai ou abonnement terminé → page d'abonnement (qui permet aussi de continuer sans s'abonner)
   return "/register/checkout";
 }
 
@@ -218,7 +210,7 @@ export async function signUp(formData: FormData) {
     // redirect() dans une Server Action + startTransition est silencieusement
     // avalé par React, et l'ID d'action devient périmé après un redéploiement
     // ("Failed to find Server Action"). La navigation est déléguée au composant client.
-    return { success: true, redirect: "/register/checkout" };
+    return { success: true, redirect: "/api/auth/app-session" }; // l'essai a déjà commencé, sans carte
   }
 
   return { success: true, message: t("Un e-mail de confirmation vous a été envoyé. Vérifiez votre boîte mail.", "A confirmation email has been sent to you. Check your inbox.") };
