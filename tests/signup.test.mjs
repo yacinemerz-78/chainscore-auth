@@ -29,12 +29,12 @@ let pass = 0, fail = 0; const t = (n, c, x) => { c ? pass++ : fail++; console.lo
 const browser = await chromium.launch({ executablePath: process.env.CHROME, args: ["--no-sandbox"] });
 const reset = () => { for (const k in db) db[k].length = 0; for (const k in broken) delete broken[k]; refuse = false; logs = ""; };
 async function signup() {
-  const ctx = await browser.newContext(), p = await ctx.newPage(); await p.goto(BASE + "/register");
+  const ctx = await browser.newContext({ locale: "fr-FR" }), p = await ctx.newPage(); await p.goto(BASE + "/register");
   await p.fill("#email", "nouveau@test.dev"); await p.fill("#password", "motdepasse-fictif-1"); await p.check("#accept_terms"); await p.click('button[type="submit"]');
   await p.locator(".alert-success, .alert-error").first().waitFor({ timeout: 15000 }); await p.waitForTimeout(300);
   const out = { ok: await p.locator(".alert-success").count() > 0, text: await p.locator(".alert-success, .alert-error").first().innerText() }; await ctx.close(); return out;
 }
-const OK = "Un email de confirmation t'a été envoyé. Vérifie ta boîte mail.";
+const OK = "Un e-mail de confirmation vous a été envoyé. Vérifiez votre boîte mail.";
 try {
   reset(); let r = await signup(); const s = db.subscriptions[0], days = s && (new Date(s.trial_end) - Date.now()) / 864e5;
   t("inscription normale : profil et essai de 30 jours créés", r.ok && db.profiles.length === 1 && s.status === "trialing" && days > 29.9 && days <= 30, [r, db, logs]);

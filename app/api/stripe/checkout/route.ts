@@ -12,21 +12,24 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createClient } from "@/lib/supabase/server";
+import { getLang } from "@/lib/lang";
 
 export async function POST(_req: NextRequest) {
+  const lang = await getLang();
+  const t = (fr: string, en: string) => (lang === "en" ? en : fr);
   try {
     // ── 0. Vérifier les variables d'environnement critiques ──────────────────
     if (!process.env.STRIPE_SECRET_KEY) {
       console.error("[stripe/checkout] STRIPE_SECRET_KEY manquante");
       return NextResponse.json(
-        { error: "Configuration Stripe manquante. Contacte le support." },
+        { error: t("Configuration Stripe manquante. Contactez le support.", "Stripe is not configured. Please contact support.") },
         { status: 500 }
       );
     }
     if (!process.env.STRIPE_PRICE_ID) {
       console.error("[stripe/checkout] STRIPE_PRICE_ID manquante");
       return NextResponse.json(
-        { error: "Configuration Stripe manquante. Contacte le support." },
+        { error: t("Configuration Stripe manquante. Contactez le support.", "Stripe is not configured. Please contact support.") },
         { status: 500 }
       );
     }
@@ -42,7 +45,7 @@ export async function POST(_req: NextRequest) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
+      return NextResponse.json({ error: t("Non authentifié", "Not signed in") }, { status: 401 });
     }
 
     const appUrl     = process.env.NEXT_PUBLIC_APP_URL     ?? "http://localhost:3000";
@@ -79,12 +82,12 @@ export async function POST(_req: NextRequest) {
       success_url: `${appUrl}/api/auth/app-session?checkout=success`,
       cancel_url:  `${appUrl}/register/checkout?canceled=1`,
       metadata: { supabase_user_id: user.id },
-      locale: "fr",
+      locale: lang,
     });
 
     if (!session.url) {
       return NextResponse.json(
-        { error: "Impossible de créer la session de paiement" },
+        { error: t("Impossible de créer la session de paiement", "Unable to create the payment session") },
         { status: 500 }
       );
     }
@@ -94,10 +97,10 @@ export async function POST(_req: NextRequest) {
   } catch (err) {
     // Filet de sécurité : toute exception non prévue retourne du JSON,
     // jamais une réponse vide qui causerait "Unexpected end of JSON input"
-    const message = err instanceof Error ? err.message : "Erreur interne";
+    const message = err instanceof Error ? err.message : t("Erreur interne", "Internal error");
     console.error("[stripe/checkout] Erreur non gérée :", message);
     return NextResponse.json(
-      { error: `Erreur serveur : ${message}` },
+      { error: `${t("Erreur serveur :", "Server error:")} ${message}` },
       { status: 500 }
     );
   }

@@ -82,7 +82,7 @@ export default function BiometricButton({ email, onSuccess, onError }: Props) {
         });
 
         if (sessionError) {
-          throw new BiometricUserError("Impossible de créer la session. Réessaie.");
+          throw new BiometricUserError("Impossible de créer la session. Réessayez.");
         }
 
         onSuccess(result.redirectUrl ?? "");

@@ -27,7 +27,7 @@ let pass = 0, fail = 0; const errors = []; const t = (n, c, x) => { c ? pass++ :
 const br = await chromium.launch({ executablePath: process.env.CHROME, args: ["--no-sandbox", "--proxy-server=http://127.0.0.1:1"] });
 const reset = () => { verifies = []; activity = []; passwords = []; down = false; slow = 0; links = { "pkce_inscription-0001": { id: "nouveau", type: "email" }, "pkce_motdepasse-0001": { id: "nouveau", type: "recovery" }, "pkce_admin-0000001": { id: "boss", type: "email" }, "pkce_sansessai-0001": { id: "rien", type: "email" } }; };
 const url = (h, k = "email") => `${B}/auth/confirm?token_hash=${h}&type=${k}`;
-async function open(u, login) { const x = await br.newContext({ viewport: { width: 390, height: 844 } }); await x.route(APP + "/**", (r) => r.fulfill({ contentType: "text/html", body: "APP" }));
+async function open(u, login) { const x = await br.newContext({ locale: "fr-FR", viewport: { width: 390, height: 844 } }); await x.route(APP + "/**", (r) => r.fulfill({ contentType: "text/html", body: "APP" }));
   // Le navigateur de test est coupé du réseau : la redirection vers l'app est rejouée dans la page, pour rester interceptable
   await x.route(B + "/api/auth/app-session", async (r) => { const a = await r.fetch({ maxRedirects: 0 }); await r.fulfill({ contentType: "text/html", body: "<script>location.replace(" + JSON.stringify(a.headers().location) + ")</script>" }); });
   if (login) await x.addCookies([{ name: "sb-127-auth-token", value: "base64-" + b64(session(login)), url: B }]);
@@ -55,7 +55,7 @@ try {
   t("ni jeton ni adresse dans les journaux d'erreur", !logs.split("\n").some((l) => l.includes("lien ") && /pkce_|@test/.test(l)));
   let r = await fetch(B + "/auth/callback", { redirect: "manual" }); t("ancien lien d'inscription : toujours pris en charge", r.headers.get("location").endsWith("/login?error=no_code")); r = await fetch(B + "/auth/reset", { redirect: "manual" }); t("ancien lien de mot de passe : toujours pris en charge", r.headers.get("location").endsWith("/login?error=reset_failed"));
   for (const [f, k] of [["confirmation", "email"], ["recovery", "recovery"]]) { const h = fs.readFileSync(new URL(`../supabase/templates/${f}.html`, import.meta.url), "utf8"); t(`modèle ${f}.html : bon lien, aucun lien à usage direct`, h.includes(`/auth/confirm?token_hash={{ .TokenHash }}&amp;type=${k}"`) && !/ConfirmationURL/.test(h) && (h.match(/href=/g) || []).length === 1);
-    if (SHOT) { v = await open("about:blank"); await v.p.setContent(h); await v.p.screenshot({ path: `${SHOT}/mail-${f}.png` }); await v.x.close(); } }
+    if (SHOT) { v = await open("about:blank"); await v.p.setContent(h.replace(/\{\{ if \$en \}\}.*?\{\{ else \}\}/g, "").replace(/\{\{.*?\}\}/g, "")); await v.p.screenshot({ path: `${SHOT}/mail-${f}.png` }); await v.x.close(); } }
   t("aucune erreur JavaScript", errors.length === 0, errors.slice(0, 3));
 } catch (e) { t("déroulé complet", false, String(e).slice(0, 400)); } finally { await br.close(); process.kill(-srv.pid); sb.close(); }
 console.log(`\n${pass} réussis, ${fail} échoués`); process.exit(fail ? 1 : 0);

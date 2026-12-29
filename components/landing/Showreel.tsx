@@ -139,7 +139,7 @@ function Step1() {
 /* ── Étape 2 : dashboard simplifié ─────────────────────────────────────── */
 function Step2() {
   const [score, setScore] = useState(0);
-  const target = 73;
+  const target = 77;
 
   useEffect(() => {
     let frame: ReturnType<typeof setTimeout>;
@@ -227,7 +227,7 @@ function Step2() {
 function Step3() {
   const lines = [
     { delay: 0,    text: "🌅 Bonjour ! Voici votre briefing crypto du matin." },
-    { delay: 850, text: "📊 Score de santé : 73/100 — Portefeuille en bonne forme." },
+    { delay: 850, text: "📊 Score de santé : 77/100 — Portefeuille en bonne forme." },
     { delay: 1700, text: "💰 Valeur totale : 39 464 € (+4 724 € depuis l'achat)" },
     { delay: 2550, text: "₿ Bitcoin : +18.2%  ·  Ξ Ethereum : -4.7%  ·  ◎ Solana : +16.7%" },
     { delay: 3400, text: "✅ Rien d'urgent aujourd'hui. Bonne journée !" },

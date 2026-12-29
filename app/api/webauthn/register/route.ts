@@ -98,7 +98,7 @@ async function handleVerify(request: NextRequest) {
       .single();
 
     if (challengeError || !challengeRow) {
-      return NextResponse.json({ error: "Challenge expiré. Réessaie." }, { status: 400 });
+      return NextResponse.json({ error: "Challenge expiré. Réessayez." }, { status: 400 });
     }
 
     // Vérifier la réponse WebAuthn

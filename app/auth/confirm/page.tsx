@@ -7,22 +7,26 @@
 import type { Metadata } from "next";
 import Logo from "@/components/ui/Logo";
 import LegalLinks from "@/components/legal/LegalLinks";
+import { accountMetadata, getLang } from "@/lib/lang";
 import ConfirmLink from "./ConfirmLink";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { referrer: "no-referrer" }; // l'adresse de la page contient le jeton
+export async function generateMetadata(): Promise<Metadata> {
+  return { ...(await accountMetadata()), referrer: "no-referrer" }; // l'adresse de la page contient le jeton
+}
 
 export default async function ConfirmPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
+  const lang = await getLang();
   const tokenHash = typeof params.token_hash === "string" ? params.token_hash : "";
   const kind = params.type === "recovery" ? "recovery" : "email";
 
   return (
-    <main className="min-h-screen bg-bg bg-grid-pattern flex flex-col items-center justify-center px-4 py-12 animate-fade-in">
+    <main lang={lang} className="min-h-screen bg-bg bg-grid-pattern flex flex-col items-center justify-center px-4 py-12 animate-fade-in">
       <div className="w-full max-w-md animate-slide-up">
-        <div className="flex justify-center mb-8"><Logo size="lg" /></div>
-        <ConfirmLink tokenHash={tokenHash} kind={kind} />
-        <LegalLinks className="mt-6" />
+        <div className="flex justify-center mb-8"><Logo size="lg" lang={lang} /></div>
+        <ConfirmLink tokenHash={tokenHash} kind={kind} lang={lang} />
+        <LegalLinks className="mt-6" lang={lang} />
       </div>
     </main>
   );

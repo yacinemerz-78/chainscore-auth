@@ -37,8 +37,8 @@ export default function ConfidentialitePage() {
             </thead>
             <tbody className="block sm:table-row-group align-top">
               <tr className="block sm:table-row border-b border-line py-1 sm:py-0">
-                <td data-label="Données" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Adresse e-mail, prénom (facultatif), mot de passe (stocké sous forme chiffrée par le service d&apos;authentification, jamais en clair)</td>
-                <td data-label="Finalité" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Créer et sécuriser votre compte, vous connecter, vous écrire au sujet de votre compte</td>
+                <td data-label="Données" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Adresse e-mail, prénom (facultatif), langue (français ou anglais), mot de passe (stocké sous forme chiffrée par le service d&apos;authentification, jamais en clair)</td>
+                <td data-label="Finalité" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Créer et sécuriser votre compte, vous connecter, vous écrire dans votre langue au sujet de votre compte</td>
                 <td data-label="Base légale" className="block sm:table-cell p-2 before:mb-0.5 before:block before:text-[10px] before:font-semibold before:uppercase before:tracking-wider before:text-gold before:content-[attr(data-label)] sm:before:hidden">Exécution du contrat</td>
               </tr>
               <tr className="block sm:table-row border-b border-line py-1 sm:py-0">
@@ -94,7 +94,7 @@ export default function ConfidentialitePage() {
         <ul className="list-disc pl-5 space-y-1.5">
           <li>
             <strong className="text-ink-white">Cookies strictement nécessaires</strong> : le service d&apos;authentification dépose des cookies de session pour
-            vous garder connecté. Ils ne servent à aucun suivi publicitaire.
+            vous garder connecté ; un autre retient la langue choisie. Ils ne servent à aucun suivi publicitaire.
           </li>
           <li>
             <strong className="text-ink-white">Stockage local (localStorage)</strong> : l&apos;application y conserve sur votre appareil vos préférences (langue, devise,

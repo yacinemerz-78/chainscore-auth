@@ -93,7 +93,7 @@ async function handleVerify(request: NextRequest) {
       .single();
 
     if (!challengeRow) {
-      return NextResponse.json({ error: "Challenge expiré. Réessaie." }, { status: 400 });
+      return NextResponse.json({ error: "Challenge expiré. Réessayez." }, { status: 400 });
     }
 
     // Trouver la clé utilisée dans notre base

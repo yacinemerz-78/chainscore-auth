@@ -8,6 +8,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createClient } from "@/lib/supabase/server";
+import { getLang } from "@/lib/lang";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: "2025-02-24.acacia",
@@ -46,13 +47,14 @@ export async function POST(_req: NextRequest) {
   try {
     const portalSession = await stripe.billingPortal.sessions.create({
       customer:   subscription.stripe_customer_id,
+      locale:     await getLang(),
       return_url: mainAppUrl,       // retour vers l'app principale après action
     });
     return NextResponse.json({ url: portalSession.url });
   } catch (err) {
     console.error("[stripe/portal] création de la session échouée :", err instanceof Error ? err.message : err);
     return NextResponse.json(
-      { error: "La gestion de l'abonnement est momentanément indisponible. Réessaie plus tard ou écris à yacinemerz@gmail.com." },
+      { error: "La gestion de l'abonnement est momentanément indisponible. Réessayez plus tard ou écrivez à yacinemerz@gmail.com." },
       { status: 502 }
     );
   }

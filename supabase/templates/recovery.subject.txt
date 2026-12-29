@@ -1,0 +1,1 @@
+{{ $en := false }}{{ if .Data.lang }}{{ if eq .Data.lang "en" }}{{ $en = true }}{{ end }}{{ end }}{{ if $en }}Reset your MyChainScore password{{ else }}Réinitialisez votre mot de passe MyChainScore{{ end }}

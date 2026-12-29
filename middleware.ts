@@ -13,6 +13,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getAdminEmails, isAdminEmail } from "@/lib/admin";
+import { LANG_COOKIE, LANG_COOKIE_OPTIONS, cleanLang } from "@/lib/lang-rules";
 
 const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://chainscore-app.vercel.app";
 
@@ -39,6 +40,10 @@ const PUBLIC_PATHS = [
 ];
 
 export async function middleware(request: NextRequest) {
+  // Langue choisie dans l'application (?lang=fr|en) : mémorisée pour toute la suite du parcours
+  const chosenLang = cleanLang(request.nextUrl.searchParams.get("lang"));
+  if (chosenLang) request.cookies.set(LANG_COOKIE, chosenLang);
+
   let supabaseResponse = NextResponse.next({ request });
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -63,6 +68,7 @@ export async function middleware(request: NextRequest) {
 
   // Rafraîchir la session (obligatoire — ne pas supprimer)
   const { data: { user } } = await supabase.auth.getUser();
+  if (chosenLang) supabaseResponse.cookies.set(LANG_COOKIE, chosenLang, LANG_COOKIE_OPTIONS);
 
   const { pathname } = request.nextUrl;
 

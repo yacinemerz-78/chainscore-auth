@@ -16,6 +16,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Loader2 } from "lucide-react";
 import { signInWithOAuth } from "@/app/api/auth/actions";
+import type { Lang } from "@/lib/lang-rules";
 import type { Provider } from "@supabase/supabase-js";
 
 interface OAuthProvider {
@@ -66,9 +67,11 @@ const ENABLED_PROVIDERS = ALL_PROVIDERS.filter((p) => p.envKey === "true");
 
 interface Props {
   onError: (message: string) => void;
+  lang?: Lang;
 }
 
-export default function OAuthButtons({ onError }: Props) {
+export default function OAuthButtons({ onError, lang = "fr" }: Props) {
+  const t = (fr: string, en_: string) => (lang === "en" ? en_ : fr);
   const [pending, startTransition] = useTransition();
   const [accepted, setAccepted] = useState(false);   // consentement CGU + confidentialité (obligatoire)
 
@@ -97,7 +100,7 @@ export default function OAuthButtons({ onError }: Props) {
           ) : (
             p.icon
           )}
-          <span>Continuer avec {p.label}</span>
+          <span>{t("Continuer avec", "Continue with")} {p.label}</span>
         </button>
       ))}
       <div className="flex items-start gap-3 pt-1">
@@ -109,11 +112,11 @@ export default function OAuthButtons({ onError }: Props) {
           className="mt-0.5 h-4 w-4 flex-shrink-0 rounded border-line bg-panel-2 accent-gold"
         />
         <label htmlFor="oauth_accept_terms" className="text-xs text-ink leading-relaxed cursor-pointer">
-          J&apos;ai lu et j&apos;accepte les{" "}
-          <Link href="/cgu" target="_blank" rel="noopener noreferrer" className="text-gold hover:underline">CGU</Link>{" "}
-          et la{" "}
-          <Link href="/confidentialite" target="_blank" rel="noopener noreferrer" className="text-gold hover:underline">politique de confidentialité</Link>{" "}
-          (nécessaire pour créer un compte).
+          {t("J'ai lu et j'accepte les", "I have read and accept the")}{" "}
+          <Link href="/cgu" target="_blank" rel="noopener noreferrer" className="text-gold hover:underline">{t("CGU", "terms of use")}</Link>{" "}
+          {t("et la", "and the")}{" "}
+          <Link href="/confidentialite" target="_blank" rel="noopener noreferrer" className="text-gold hover:underline">{t("politique de confidentialité", "privacy policy")}</Link>{" "}
+          {t("(nécessaire pour créer un compte).", "(both in French; required to create an account).")}
         </label>
       </div>
     </div>

@@ -12,6 +12,7 @@ import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { logActivity } from "@/lib/activity";
 import { getAdminEmails, isAdminEmail } from "@/lib/admin";
 import { LEGAL_VERSION, TERMS_COOKIE } from "@/lib/legal";
+import { getLang, type Lang } from "@/lib/lang";
 import type { Provider } from "@supabase/supabase-js";
 
 const APP_URL      = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
@@ -27,16 +28,23 @@ if (getAdminEmails().length === 0) {
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
-function translateAuthError(message: string): string {
-  const map: Record<string, string> = {
-    "Invalid login credentials":          "Email ou mot de passe incorrect.",
-    "Email not confirmed":                 "Ton email n'est pas encore confirmé. Vérifie ta boîte mail.",
-    "Too many requests":                   "Trop de tentatives. Attends quelques minutes avant de réessayer.",
-    "User already registered":             "Cet email est déjà utilisé. Essaie de te connecter.",
-    "Password should be at least 6 characters": "Le mot de passe doit faire au moins 8 caractères.",
-    "Email rate limit exceeded":           "Trop d'emails envoyés. Réessaie dans une heure.",
+/** Choisit le texte selon la langue affichée (choix, sinon téléphone). */
+async function texts() {
+  const lang = await getLang();
+  return { lang, t: (fr: string, en: string) => (lang === "en" ? en : fr) };
+}
+
+function translateAuthError(message: string, lang: Lang): string {
+  const map: Record<string, [string, string]> = {
+    "Invalid login credentials": ["E-mail ou mot de passe incorrect.", "Incorrect email or password."],
+    "Email not confirmed":       ["Votre adresse e-mail n'est pas encore confirmée. Vérifiez votre boîte mail.", "Your email address is not confirmed yet. Check your inbox."],
+    "Too many requests":         ["Trop de tentatives. Attendez quelques minutes avant de réessayer.", "Too many attempts. Wait a few minutes before trying again."],
+    "User already registered":   ["Cette adresse e-mail est déjà utilisée. Essayez de vous connecter.", "This email address is already in use. Try signing in."],
+    "Password should be at least 6 characters": ["Le mot de passe doit faire au moins 8 caractères.", "The password must be at least 8 characters long."],
+    "Email rate limit exceeded": ["Trop d'e-mails envoyés. Réessayez dans une heure.", "Too many emails sent. Try again in an hour."],
   };
-  return map[message] ?? "Erreur de connexion. Réessaie.";
+  const known = map[message] ?? ["Erreur de connexion. Réessayez.", "Connection error. Please try again."];
+  return known[lang === "en" ? 1 : 0];
 }
 
 /** Vérifie si l'utilisateur a un abonnement actif ou en essai */
@@ -93,11 +101,12 @@ async function getPostLoginRedirect(userId: string, email: string): Promise<stri
 // un Client Component lève NEXT_REDIRECT qui est silencieusement avalé par React —
 // la navigation n'a jamais lieu. Le client doit naviguer lui-même via router.push().
 export async function signIn(formData: FormData): Promise<{ error: string } | { redirect: string }> {
+  const { lang, t } = await texts();
   const supabase = await createClient();
   const email    = formData.get("email") as string;
   const password = formData.get("password") as string;
 
-  if (!email || !password) return { error: "Email et mot de passe requis." };
+  if (!email || !password) return { error: t("E-mail et mot de passe requis.", "Email and password are required.") };
 
   console.log(`[auth/actions] signIn appelé pour "${email}"`);
 
@@ -105,7 +114,7 @@ export async function signIn(formData: FormData): Promise<{ error: string } | { 
 
   if (error) {
     console.warn(`[auth/actions] signInWithPassword échoué : ${error.message}`);
-    return { error: translateAuthError(error.message) };
+    return { error: translateAuthError(error.message, lang) };
   }
 
   console.log(`[auth/actions] signInWithPassword OK — user.id=${data.user.id}`);
@@ -126,29 +135,30 @@ export async function signIn(formData: FormData): Promise<{ error: string } | { 
 
 // ── Inscription ────────────────────────────────────────────────────────────────
 export async function signUp(formData: FormData) {
+  const { lang, t } = await texts();
   const supabase = await createClient();
   const email    = formData.get("email") as string;
   const password = formData.get("password") as string;
   const fullName = (formData.get("full_name") as string) || null;
 
-  if (!email || !password) return { error: "Email et mot de passe requis." };
-  if (password.length < 8)  return { error: "Le mot de passe doit contenir au moins 8 caractères." };
+  if (!email || !password) return { error: t("E-mail et mot de passe requis.", "Email and password are required.") };
+  if (password.length < 8)  return { error: t("Le mot de passe doit contenir au moins 8 caractères.", "The password must be at least 8 characters long.") };
   // Consentement obligatoire, vérifié côté serveur (le bouton désactivé côté client ne suffit pas)
   const accepted = formData.get("accept_terms");
   if (accepted !== "on" && accepted !== "true") {
-    return { error: "Merci d'accepter les conditions générales d'utilisation et la politique de confidentialité pour créer ton compte." };
+    return { error: t("Merci d'accepter les conditions générales d'utilisation et la politique de confidentialité pour créer votre compte.", "Please accept the terms of use and the privacy policy to create your account.") };
   }
 
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      data: { full_name: fullName },
+      data: { full_name: fullName, lang }, // langue des e-mails envoyés à ce compte
       emailRedirectTo: `${APP_URL}/auth/callback`,
     },
   });
 
-  if (error) return { error: translateAuthError(error.message) };
+  if (error) return { error: translateAuthError(error.message, lang) };
 
   if (data.user) {
     await logActivity({
@@ -211,14 +221,15 @@ export async function signUp(formData: FormData) {
     return { success: true, redirect: "/register/checkout" };
   }
 
-  return { success: true, message: "Un email de confirmation t'a été envoyé. Vérifie ta boîte mail." };
+  return { success: true, message: t("Un e-mail de confirmation vous a été envoyé. Vérifiez votre boîte mail.", "A confirmation email has been sent to you. Check your inbox.") };
 }
 
 // ── OAuth (Google / GitHub / Apple) ───────────────────────────────────────────
 export async function signInWithOAuth(provider: Provider, acceptedTerms?: boolean) {
+  const { t } = await texts();
   // Consentement obligatoire AVANT de partir chez Google / GitHub / Apple (vérifié côté serveur).
   if (acceptedTerms !== true) {
-    return { error: "Merci d'accepter les conditions générales d'utilisation et la politique de confidentialité pour continuer." };
+    return { error: t("Merci d'accepter les conditions générales d'utilisation et la politique de confidentialité pour continuer.", "Please accept the terms of use and the privacy policy to continue.") };
   }
   // Preuve du consentement : cookie court (httpOnly) relu par /auth/callback, qui l'enregistre avec la version des textes.
   // (Pas de paramètre dans l'URL de retour : Supabase exige une correspondance exacte avec la liste d'URL autorisées.)
@@ -242,7 +253,7 @@ export async function signInWithOAuth(provider: Provider, acceptedTerms?: boolea
     },
   });
 
-  if (error) return { error: "Impossible de démarrer la connexion OAuth. Réessaie." };
+  if (error) return { error: t("Impossible de démarrer la connexion. Réessayez.", "Unable to start the sign-in. Please try again.") };
 
   // Redirige vers l'URL OAuth du provider (gérée côté client)
   if (data.url) redirect(data.url);
@@ -254,9 +265,10 @@ export async function signInWithOAuth(provider: Provider, acceptedTerms?: boolea
 // URL de retour à autoriser dans Supabase → Authentication → URL Configuration :
 //   ${APP_URL}/auth/reset   (sans paramètre de requête : correspondance exacte)
 export async function requestPasswordReset(emailRaw: string): Promise<{ ok: true } | { error: string }> {
+  const { t } = await texts();
   const email = (typeof emailRaw === "string" ? emailRaw : "").trim().toLowerCase();
   if (!email || email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-    return { error: "Saisis une adresse e-mail valide." };
+    return { error: t("Saisissez une adresse e-mail valide.", "Enter a valid email address.") };
   }
 
   const supabase = await createClient();
@@ -266,9 +278,9 @@ export async function requestPasswordReset(emailRaw: string): Promise<{ ok: true
     // L'adresse n'est volontairement pas journalisée.
     console.error("[auth/actions] reset password :", error.status ?? "", error.code ?? error.message);
     if (error.status === 429 || /rate limit|too many/i.test(error.message)) {
-      return { error: "Trop de demandes. Réessaie dans quelques minutes." };
+      return { error: t("Trop de demandes. Réessayez dans quelques minutes.", "Too many requests. Try again in a few minutes.") };
     }
-    return { error: "Impossible d'envoyer l'e-mail pour le moment. Réessaie plus tard." };
+    return { error: t("Impossible d'envoyer l'e-mail pour le moment. Réessayez plus tard.", "Unable to send the email right now. Try again later.") };
   }
   return { ok: true };
 }
@@ -303,20 +315,21 @@ export async function confirmEmailLink(tokenHash: string, kind: string): Promise
 
 // ── Nouveau mot de passe (après clic sur le lien reçu par e-mail) ─────────────
 export async function updatePassword(password: string, confirm: string): Promise<{ ok: true } | { error: string }> {
+  const { t } = await texts();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Ce lien a expiré. Redemande un lien de réinitialisation depuis la page de connexion." };
+  if (!user) return { error: t("Ce lien a expiré. Demandez un nouveau lien de réinitialisation depuis la page de connexion.", "This link has expired. Request a new reset link from the sign-in page.") };
 
-  if (typeof password !== "string" || password.length < 8) return { error: "Le mot de passe doit faire au moins 8 caractères." };
-  if (password.length > 72) return { error: "Le mot de passe est trop long (72 caractères maximum)." };
-  if (password !== confirm) return { error: "Les deux mots de passe ne correspondent pas." };
+  if (typeof password !== "string" || password.length < 8) return { error: t("Le mot de passe doit faire au moins 8 caractères.", "The password must be at least 8 characters long.") };
+  if (password.length > 72) return { error: t("Le mot de passe est trop long (72 caractères maximum).", "The password is too long (72 characters maximum).") };
+  if (password !== confirm) return { error: t("Les deux mots de passe ne correspondent pas.", "The two passwords do not match.") };
 
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
     console.error("[auth/actions] update password :", error.status ?? "", error.code ?? error.message);
-    if (error.code === "same_password") return { error: "Le nouveau mot de passe doit être différent de l'ancien." };
-    if (error.code === "weak_password") return { error: "Ce mot de passe est trop faible. Choisis-en un plus long ou plus varié." };
-    return { error: "Impossible de modifier le mot de passe. Redemande un lien et réessaie." };
+    if (error.code === "same_password") return { error: t("Le nouveau mot de passe doit être différent de l'ancien.", "The new password must be different from the old one.") };
+    if (error.code === "weak_password") return { error: t("Ce mot de passe est trop faible. Choisissez-en un plus long ou plus varié.", "This password is too weak. Choose a longer or more varied one.") };
+    return { error: t("Impossible de modifier le mot de passe. Demandez un nouveau lien et réessayez.", "Unable to change the password. Request a new link and try again.") };
   }
 
   // Toutes les sessions sont fermées : la personne se reconnecte avec le nouveau mot de passe.

@@ -1,19 +1,23 @@
 /**
- * Langue de l'interface côté « compte » (pages /settings).
- * Les deux sites ayant des origines différentes (chainscore-app / chainscore-auth), le stockage de l'app n'est pas partagé :
- * la langue se choisit donc ici (bouton FR / EN → cookie `cs_lang`), ou se transmet par le paramètre ?lang=en|fr
- * (prioritaire, pour un lien depuis l'application). Par défaut : français.
+ * Langue des pages de compte (connexion, inscription, essai, mot de passe, confirmation, paramètres).
+ * Ordre : choix explicite (?lang=fr|en, mémorisé par le middleware dans le cookie `cs_lang`, ou bouton FR / EN des
+ * paramètres), puis langue du téléphone : français → français, toute autre langue → anglais. Inconnue → français.
  */
-import { cookies } from "next/headers";
+import type { Metadata } from "next";
+import { cookies, headers } from "next/headers";
+import { LANG_COOKIE, cleanLang, phoneLang, type Lang } from "@/lib/lang-rules";
 
-export type Lang = "fr" | "en";
-export const LANG_COOKIE = "cs_lang";
-
-const clean = (v: unknown): Lang | null => (v === "fr" || v === "en" ? v : null);
+export { LANG_COOKIE, type Lang };
 
 export async function getLang(searchParamLang?: string | string[]): Promise<Lang> {
-  const fromParam = clean(Array.isArray(searchParamLang) ? searchParamLang[0] : searchParamLang);
+  const fromParam = cleanLang(Array.isArray(searchParamLang) ? searchParamLang[0] : searchParamLang);
   if (fromParam) return fromParam;
-  const store = await cookies();
-  return clean(store.get(LANG_COOKIE)?.value) ?? "fr";
+  return cleanLang((await cookies()).get(LANG_COOKIE)?.value) ?? phoneLang((await headers()).get("accept-language"));
+}
+
+/** Titre et description des pages de compte, dans la langue affichée. */
+export async function accountMetadata(): Promise<Metadata> {
+  return (await getLang()) === "en"
+    ? { title: "MyChainScore — Account", description: "Sign in to access your MyChainScore crypto dashboard." }
+    : { title: "MyChainScore — Accès", description: "Connectez-vous pour accéder à votre tableau de bord crypto MyChainScore." };
 }

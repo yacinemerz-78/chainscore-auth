@@ -19,7 +19,7 @@ for (let i = 0; i < 60; i++) { try { await fetch(B + "/login"); break; } catch {
 let pass = 0, fail = 0; const errors = []; const t = (n, c, x) => { c ? pass++ : fail++; console.log((c ? "  ✔ " : "  ✘ ") + n + (c ? "" : "  → " + JSON.stringify(x))); };
 const br = await chromium.launch({ executablePath: process.env.CHROME, args: ["--no-sandbox", "--proxy-server=http://127.0.0.1:1"] /* aucun accès réseau réel */ });
 async function visit(id, p = "/", width = 390) {
-  const x = await br.newContext({ viewport: { width, height: 844 }, isMobile: width < 600, hasTouch: width < 600 });
+  const x = await br.newContext({ locale: "fr-FR", viewport: { width, height: 844 }, isMobile: width < 600, hasTouch: width < 600 });
   await x.route(APP + "/**", (r) => r.fulfill({ contentType: "text/html", body: "<h1>APP</h1>" }));
   if (id) await x.addCookies([{ name: "sb-127-auth-token", value: "base64-" + b64({ access_token: `${b64({ alg: "HS256" })}.${b64({ sub: id, exp: now() + 3500 })}.${b64("s")}`, token_type: "bearer", expires_in: 3500, expires_at: now() + 3500, refresh_token: "r", user: user(id) }), url: B }]);
   const page = await x.newPage(); page.on("pageerror", (e) => errors.push(String(e))); await page.goto(B + p); await page.waitForTimeout(300);
@@ -49,7 +49,7 @@ try {
   v = await visit(null); await v.page.getByRole("button", { name: /Bilan par e-mail/ }).click(); let t0 = Date.now(); await v.page.waitForFunction(() => { const e = [...document.querySelectorAll("p")].find((x) => x.textContent.includes("Rien d'urgent")); return e && +getComputedStyle(e.closest(".transition-all")).opacity > 0.98; }, null, { timeout: 9000 }); let d = Date.now() - t0;
   t("étape 3 : bilan entièrement affiché en moins de 5 s (7,5 s avant)", d < 5000, d); console.log("    mesuré : " + d + " ms");
   await v.page.waitForFunction(() => document.body.innerText.includes("Choisissez votre crypto") || document.body.innerText.includes("CHOISISSEZ VOTRE CRYPTO"), null, { timeout: 12000 }); d = Date.now() - t0; t("passage automatique à l'étape suivante après 10 s (18 s avant)", d > 9500 && d < 10800, d);
-  await v.page.getByRole("button", { name: /Votre score en direct/ }).click(); t0 = Date.now(); await v.page.waitForFunction(() => [...document.querySelectorAll("span")].some((x) => x.textContent === "73"), null, { timeout: 9000 }); d = Date.now() - t0; t("étape 2 : score atteint en moins de 3 s (4,5 s avant)", d < 3000, d); console.log("    mesuré : " + d + " ms"); await v.x.close();
+  await v.page.getByRole("button", { name: /Votre score en direct/ }).click(); t0 = Date.now(); await v.page.waitForFunction(() => [...document.querySelectorAll("span")].some((x) => x.textContent === "77"), null, { timeout: 9000 }); d = Date.now() - t0; t("étape 2 : score atteint en moins de 3 s (4,5 s avant)", d < 3000, d); console.log("    mesuré : " + d + " ms"); await v.x.close();
   v = await visit("abo", "/admin"); t("utilisateur simple : /admin toujours refusé", v.path() === "/login", v.path()); await v.x.close();
   dbDown = true; v = await visit("abo"); t("base indisponible : présentation affichée, sans « Admin »", await v.landing() && (await v.nav()) === "Mon espace", await v.nav()); await v.x.close(); dbDown = false;
   for (const p of ["/login", "/register"]) { v = await visit(null, p); if (SHOT) await v.page.screenshot({ path: SHOT + p + ".png", fullPage: true }); await v.page.getByRole("link", { name: /page de présentation/ }).click(); await v.page.waitForURL(B + "/"); t(p + " : le logo ramène à la présentation", await v.landing()); await v.x.close(); }
