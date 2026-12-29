@@ -15,12 +15,24 @@ import { isAdminEmail } from "@/lib/admin";
 import LegalLinks from "@/components/legal/LegalLinks";
 import Logo from "@/components/ui/Logo";
 import { PRICING } from "@/lib/legal";
+import type { Metadata } from "next";
+import { getLang } from "@/lib/lang";
+import LangFlags from "@/components/ui/LangFlags";
 import { CheckCircle2, Zap, Bell, Shield, ArrowRight } from "lucide-react";
 import Showreel from "@/components/landing/Showreel";
 
 const SPACE_URL = "/api/auth/app-session"; // liens <a> et non <Link> : pas de préchargement
 
+export async function generateMetadata(): Promise<Metadata> {
+  if ((await getLang()) !== "en") return {}; // français : titre et description du site
+  const description = "Crypto analysis made simple for beginners.";
+  return { title: "MyChainScore", description, openGraph: { title: "MyChainScore", description, type: "website" } };
+}
+
 export default async function LandingPage() {
+  const lang = await getLang();
+  const t = (fr: string, en: string) => (lang === "en" ? en : fr);
+  const price = lang === "en" ? PRICING.monthlyEn : PRICING.monthly;
   // ── Vérification session ────────────────────────────────────────────────
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -39,7 +51,7 @@ export default async function LandingPage() {
 
   // ── Rendu public ────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-bg text-ink-white overflow-x-hidden">
+    <div lang={lang} className="min-h-screen bg-bg text-ink-white overflow-x-hidden">
 
       {/* Halo de fond */}
       <div
@@ -52,9 +64,10 @@ export default async function LandingPage() {
       <header className="fixed top-0 left-0 right-0 z-50 border-b border-line bg-bg/80 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between">
           {/* Petit écran : logo et boutons compacts, pour que rien ne dépasse */}
-          <div className="sm:hidden"><Logo size="sm" /></div>
-          <div className="hidden sm:block"><Logo size="md" /></div>
+          <div className="sm:hidden"><Logo size="sm" lang={lang} /></div>
+          <div className="hidden sm:block"><Logo size="md" lang={lang} /></div>
           <nav className="flex items-center gap-1 sm:gap-3 whitespace-nowrap">
+            <LangFlags lang={lang} className="hidden sm:flex" />
             {connected ? (
               <>
                 {admin && (
@@ -69,7 +82,7 @@ export default async function LandingPage() {
                   href={SPACE_URL}
                   className="text-xs sm:text-sm font-semibold bg-gold hover:bg-amber-400 text-bg rounded-xl px-2.5 sm:px-4 py-2 transition-all duration-200 active:scale-[0.98]"
                 >
-                  Mon espace
+                  {t("Mon espace", "My account")}
                 </a>
               </>
             ) : (
@@ -78,13 +91,13 @@ export default async function LandingPage() {
                   href="/login"
                   className="max-[339px]:hidden text-xs sm:text-sm text-ink-light hover:text-ink-white transition-colors px-1.5 sm:px-3 py-2"
                 >
-                  Se connecter
+                  {t("Se connecter", "Sign in")}
                 </Link>
                 <Link
                   href="/register"
                   className="text-xs sm:text-sm font-semibold bg-gold hover:bg-amber-400 text-bg rounded-xl px-2.5 sm:px-4 py-2 transition-all duration-200 active:scale-[0.98]"
                 >
-                  Essai gratuit
+                  {t("Essai gratuit", "Free trial")}
                 </Link>
               </>
             )}
@@ -97,22 +110,24 @@ export default async function LandingPage() {
         {/* ── Hero ─────────────────────────────────────────────────────── */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-24 pb-20 text-center">
 
+          {/* Petit écran : l'en-tête est plein, les drapeaux sont juste au-dessus de l'accroche */}
+          <LangFlags lang={lang} className="sm:hidden justify-center -mt-16 mb-7" />
+
           {/* Badge */}
           <div className="inline-flex items-center gap-2 bg-gold/10 border border-gold/20 rounded-full px-4 py-1.5 text-xs font-medium text-gold mb-8">
             <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
-            30 jours d&apos;essai gratuit — sans carte bancaire
+            {t("30 jours d'essai gratuit — sans carte bancaire", "30-day free trial — no credit card")}
           </div>
 
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-ink-white leading-tight tracking-tight max-w-4xl mx-auto">
-            Pilotez votre portefeuille crypto{" "}
-            <span className="text-gold">sans bruit,</span>{" "}
-            ni complexité.
+            {t("Pilotez votre portefeuille crypto", "Manage your crypto portfolio")}{" "}
+            <span className="text-gold">{t("sans bruit,", "without the noise")}</span>{" "}
+            {t("ni complexité.", "or the complexity.")}
           </h1>
 
           <p className="mt-6 text-lg text-ink leading-relaxed max-w-2xl mx-auto">
-            Suivez vos positions, analysez vos performances en un coup d&apos;œil et recevez
-            chaque matin votre rapport personnalisé{" "}
-            <span className="text-ink-light font-medium">par e-mail</span>.
+            {t("Suivez vos positions, analysez vos performances en un coup d'œil et recevez chaque matin votre rapport personnalisé", "Track your positions, see your performance at a glance and receive your personalised report every morning")}{" "}
+            <span className="text-ink-light font-medium">{t("par e-mail", "by email")}</span>.
           </p>
 
           {/* CTA */}
@@ -122,7 +137,7 @@ export default async function LandingPage() {
                 href={SPACE_URL}
                 className="inline-flex items-center gap-2 bg-gold hover:bg-amber-400 text-bg font-semibold rounded-xl px-8 py-4 text-base transition-all duration-200 active:scale-[0.98] shadow-lg shadow-gold/20"
               >
-                Mon espace
+                {t("Mon espace", "My account")}
                 <ArrowRight className="w-4 h-4" />
               </a>
             ) : (
@@ -130,7 +145,7 @@ export default async function LandingPage() {
                 href="/register"
                 className="inline-flex items-center gap-2 bg-gold hover:bg-amber-400 text-bg font-semibold rounded-xl px-8 py-4 text-base transition-all duration-200 active:scale-[0.98] shadow-lg shadow-gold/20"
               >
-                Démarrer mon essai gratuit
+                {t("Démarrer mon essai gratuit", "Start my free trial")}
                 <ArrowRight className="w-4 h-4" />
               </Link>
             )}
@@ -139,7 +154,7 @@ export default async function LandingPage() {
                 href="/login"
                 className="inline-flex items-center gap-2 bg-panel-2 hover:bg-line border border-line text-ink-white font-medium rounded-xl px-8 py-4 text-base transition-all duration-200"
               >
-                J&apos;ai déjà un compte
+                {t("J'ai déjà un compte", "I already have an account")}
               </Link>
             )}
           </div>
@@ -148,33 +163,32 @@ export default async function LandingPage() {
           <p className="mt-5 text-sm text-ink flex items-center justify-center gap-2 flex-wrap">
             <span className="flex items-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5 text-up" />
-              Configuration en 2 minutes
+              {t("Configuration en 2 minutes", "Set up in 2 minutes")}
             </span>
             <span className="text-line">•</span>
             <span className="flex items-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5 text-up" />
-              Alertes e-mail incluses
+              {t("Alertes e-mail incluses", "Email alerts included")}
             </span>
             <span className="text-line">•</span>
             <span className="flex items-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5 text-up" />
-              {PRICING.monthly} / mois après l&apos;essai
+              {price} {t("/ mois après l'essai", "/ month after the trial")}
             </span>
           </p>
         </section>
 
         {/* ── Showreel interactif ──────────────────────────────────────── */}
-        <Showreel />
+        <Showreel key={lang} lang={lang} />
 
         {/* ── Fonctionnalités ───────────────────────────────────────────── */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 py-20">
           <div className="text-center mb-14">
             <h2 className="text-3xl font-bold text-ink-white">
-              L&apos;essentiel, sans le superflu
+              {t("L'essentiel, sans le superflu", "The essentials, nothing more")}
             </h2>
             <p className="mt-3 text-ink max-w-xl mx-auto">
-              MyChainScore est conçu pour les investisseurs qui veulent rester informés
-              sans passer des heures devant des graphiques.
+              {t("MyChainScore est conçu pour les investisseurs qui veulent rester informés sans passer des heures devant des graphiques.", "MyChainScore is designed for investors who want to stay informed without spending hours in front of charts.")}
             </p>
           </div>
 
@@ -186,11 +200,10 @@ export default async function LandingPage() {
                 <Zap className="w-5 h-5 text-gold" />
               </div>
               <h3 className="text-lg font-semibold text-ink-white mb-3">
-                Vue d&apos;ensemble claire
+                {t("Vue d'ensemble claire", "A clear overview")}
               </h3>
               <p className="text-ink text-sm leading-relaxed">
-                Centralisez vos jetons, prix d&apos;achat et quantités sur une interface épurée,
-                sans graphiques illisibles.
+                {t("Centralisez vos jetons, prix d'achat et quantités sur une interface épurée, sans graphiques illisibles.", "Bring together your tokens, purchase prices and quantities in a clean interface, with no unreadable charts.")}
               </p>
             </div>
 
@@ -200,11 +213,10 @@ export default async function LandingPage() {
                 <Bell className="w-5 h-5 text-gold" />
               </div>
               <h3 className="text-lg font-semibold text-ink-white mb-3">
-                Bilan quotidien par e-mail
+                {t("Bilan quotidien par e-mail", "Daily summary by email")}
               </h3>
               <p className="text-ink text-sm leading-relaxed">
-                Recevez chaque matin à heure fixe un résumé précis de vos positions
-                directement dans votre boîte e-mail.
+                {t("Recevez chaque matin à heure fixe un résumé précis de vos positions directement dans votre boîte e-mail.", "Every morning at a set time, receive a precise summary of your positions straight to your inbox.")}
               </p>
             </div>
 
@@ -214,11 +226,10 @@ export default async function LandingPage() {
                 <Shield className="w-5 h-5 text-gold" />
               </div>
               <h3 className="text-lg font-semibold text-ink-white mb-3">
-                Zéro distraction
+                {t("Zéro distraction", "Zero distractions")}
               </h3>
               <p className="text-ink text-sm leading-relaxed">
-                Pas de trading complexe ni de publicités. Un outil conçu pour les investisseurs
-                qui veulent garder le contrôle.
+                {t("Pas de trading complexe ni de publicités. Un outil conçu pour les investisseurs qui veulent garder le contrôle.", "No complex trading, no ads. A tool designed for investors who want to stay in control.")}
               </p>
             </div>
           </div>
@@ -228,10 +239,10 @@ export default async function LandingPage() {
         <section className="max-w-6xl mx-auto px-4 sm:px-6 py-20 border-t border-line">
           <div className="text-center mb-14">
             <h2 className="text-3xl font-bold text-ink-white">
-              Prêt en 3 étapes
+              {t("Prêt en 3 étapes", "Ready in 3 steps")}
             </h2>
             <p className="mt-3 text-ink">
-              De zéro à votre premier rapport par e-mail en moins de 5 minutes.
+              {t("De zéro à votre premier rapport par e-mail en moins de 5 minutes.", "From zero to your first email report in under 5 minutes.")}
             </p>
           </div>
 
@@ -242,18 +253,18 @@ export default async function LandingPage() {
             {[
               {
                 step: "01",
-                title: "Créez votre compte",
-                desc: "Inscription en quelques secondes, sans carte bancaire. 30 jours d'essai offerts.",
+                title: t("Créez votre compte", "Create your account"),
+                desc: t("Inscription en quelques secondes, sans carte bancaire. 30 jours d'essai offerts.", "Sign up in seconds, no credit card needed. 30-day free trial."),
               },
               {
                 step: "02",
-                title: "Ajoutez vos positions",
-                desc: "Renseignez vos cryptos, quantités et prix d'achat. Interface simple et rapide.",
+                title: t("Ajoutez vos positions", "Add your positions"),
+                desc: t("Renseignez vos cryptos, quantités et prix d'achat. Interface simple et rapide.", "Enter your cryptos, quantities and purchase prices. Quick and simple."),
               },
               {
                 step: "03",
-                title: "Activez vos alertes e-mail",
-                desc: "Choisissez vos alertes et laissez MyChainScore travailler pour vous chaque matin.",
+                title: t("Activez vos alertes e-mail", "Turn on your email alerts"),
+                desc: t("Choisissez vos alertes et laissez MyChainScore travailler pour vous chaque matin.", "Choose your alerts and let MyChainScore work for you every morning."),
               },
             ].map(({ step, title, desc }) => (
               <div key={step} className="flex flex-col items-center text-center">
@@ -273,7 +284,7 @@ export default async function LandingPage() {
                 href={SPACE_URL}
                 className="inline-flex items-center gap-2 bg-gold hover:bg-amber-400 text-bg font-semibold rounded-xl px-8 py-4 text-base transition-all duration-200 active:scale-[0.98] shadow-lg shadow-gold/20"
               >
-                Mon espace
+                {t("Mon espace", "My account")}
                 <ArrowRight className="w-4 h-4" />
               </a>
             ) : (
@@ -281,12 +292,12 @@ export default async function LandingPage() {
                 href="/register"
                 className="inline-flex items-center gap-2 bg-gold hover:bg-amber-400 text-bg font-semibold rounded-xl px-8 py-4 text-base transition-all duration-200 active:scale-[0.98] shadow-lg shadow-gold/20"
               >
-                Commencer gratuitement
+                {t("Commencer gratuitement", "Get started for free")}
                 <ArrowRight className="w-4 h-4" />
               </Link>
             )}
             <p className="mt-3 text-xs text-ink">
-              Après 30 jours : {PRICING.monthly} / mois — résiliable à tout moment.
+              {t("Après 30 jours :", "After 30 days:")} {price} {t("/ mois — résiliable à tout moment.", "/ month — cancel anytime.")}
             </p>
           </div>
         </section>
@@ -295,42 +306,42 @@ export default async function LandingPage() {
         <section className="max-w-3xl mx-auto px-4 sm:px-6 py-20 border-t border-line">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-ink-white">
-              Questions fréquentes
+              {t("Questions fréquentes", "Frequently asked questions")}
             </h2>
             <p className="mt-3 text-ink">
-              Tout ce que vous voulez savoir avant de commencer.
+              {t("Tout ce que vous voulez savoir avant de commencer.", "Everything you want to know before you start.")}
             </p>
           </div>
 
           <div className="space-y-3">
             {[
               {
-                q: "Dois-je connecter mon exchange ou mon wallet ?",
-                a: "Non, jamais. Vous saisissez uniquement vos cryptos, quantités et prix d'achat manuellement. MyChainScore ne touche pas à vos fonds et n'a aucun accès à vos comptes.",
+                q: t("Dois-je connecter mon exchange ou mon wallet ?", "Do I need to connect my exchange or wallet?"),
+                a: t("Non, jamais. Vous saisissez uniquement vos cryptos, quantités et prix d'achat manuellement. MyChainScore ne touche pas à vos fonds et n'a aucun accès à vos comptes.", "No, never. You only enter your cryptos, quantities and purchase prices by hand. MyChainScore never touches your funds and has no access to your accounts."),
               },
               {
-                q: "Quelles cryptomonnaies sont supportées ?",
-                a: "Les principales cryptos du marché sont prises en charge : Bitcoin (BTC), Ethereum (ETH), Solana (SOL), et bien d'autres. La liste s'élargit régulièrement.",
+                q: t("Quelles cryptomonnaies sont supportées ?", "Which cryptocurrencies are supported?"),
+                a: t("Les principales cryptos du marché sont prises en charge : Bitcoin (BTC), Ethereum (ETH), Solana (SOL), et bien d'autres. La liste s'élargit régulièrement.", "The main cryptos on the market are supported: Bitcoin (BTC), Ethereum (ETH), Solana (SOL) and many more. The list grows regularly."),
               },
               {
-                q: "Comment fonctionne le score de santé ?",
-                a: "Le score (de 0 à 100) synthétise l'état de votre portefeuille : diversification, performances globales et exposition au risque. Pas de jargon technique — juste un indicateur clair pour savoir si votre portefeuille est en bonne forme.",
+                q: t("Comment fonctionne le score de santé ?", "How does the health score work?"),
+                a: t("Le score (de 0 à 100) synthétise l'état de votre portefeuille : diversification, performances globales et exposition au risque. Pas de jargon technique — juste un indicateur clair pour savoir si votre portefeuille est en bonne forme.", "The score (from 0 to 100) sums up the state of your portfolio: diversification, overall performance and risk exposure. No technical jargon — just a clear indicator of whether your portfolio is in good shape."),
               },
               {
-                q: "Le bilan par e-mail est-il vraiment automatique ?",
-                a: "Oui. Chaque matin à 8h00, nous vous envoyons par e-mail un résumé personnalisé de vos positions sans aucune action de votre part. Vous avez votre rapport avant même d'ouvrir votre ordinateur.",
+                q: t("Le bilan par e-mail est-il vraiment automatique ?", "Is the email summary really automatic?"),
+                a: t("Oui. Chaque matin à 8h00, nous vous envoyons par e-mail un résumé personnalisé de vos positions sans aucune action de votre part. Vous avez votre rapport avant même d'ouvrir votre ordinateur.", "Yes. Every morning at 8:00 (Paris time), we email you a personalised summary of your positions, with nothing for you to do. You have your report before you even open your computer."),
               },
               {
-                q: "Est-ce que mes données sont en sécurité ?",
-                a: "Vos données sont hébergées en Europe et chiffrées. Comme nous n'avons accès à aucun exchange ni wallet, votre argent reste inaccessible depuis notre plateforme, quoi qu'il arrive.",
+                q: t("Est-ce que mes données sont en sécurité ?", "Is my data safe?"),
+                a: t("Vos données sont hébergées en Europe et chiffrées. Comme nous n'avons accès à aucun exchange ni wallet, votre argent reste inaccessible depuis notre plateforme, quoi qu'il arrive.", "Your data is hosted in Europe and encrypted. Because we have no access to any exchange or wallet, your money cannot be reached from our platform, whatever happens."),
               },
               {
-                q: "Combien ça coûte après l'essai gratuit ?",
-                a: `${PRICING.monthly} par mois seulement, sans engagement. L'essai dure 30 jours et ne nécessite aucune carte bancaire. Vous décidez en connaissance de cause.`,
+                q: t("Combien ça coûte après l'essai gratuit ?", "How much does it cost after the free trial?"),
+                a: `${price}${t(" par mois seulement, sans engagement. L'essai dure 30 jours et ne nécessite aucune carte bancaire. Vous décidez en connaissance de cause.", " per month, with no commitment. The trial lasts 30 days and requires no credit card. You decide once you have tried it.")}`,
               },
               {
-                q: "Je suis débutant en crypto — c'est fait pour moi ?",
-                a: "C'est exactement pour vous. MyChainScore est conçu pour les investisseurs qui veulent suivre leur portefeuille sans passer des heures sur des graphiques complexes. Pas de trading, pas de levier, pas de jargon.",
+                q: t("Je suis débutant en crypto — c'est fait pour moi ?", "I'm new to crypto — is it for me?"),
+                a: t("C'est exactement pour vous. MyChainScore est conçu pour les investisseurs qui veulent suivre leur portefeuille sans passer des heures sur des graphiques complexes. Pas de trading, pas de levier, pas de jargon.", "It's made exactly for you. MyChainScore is designed for investors who want to follow their portfolio without spending hours on complex charts. No trading, no leverage, no jargon."),
               },
             ].map(({ q, a }, i) => (
               <details
@@ -352,9 +363,9 @@ export default async function LandingPage() {
 
           <div className="text-center mt-10">
             <p className="text-sm text-ink">
-              Une autre question ?{" "}
+              {t("Une autre question ?", "Any other question?")}{" "}
               <a href="mailto:yacinemerz@gmail.com" className="text-gold hover:underline">
-                Contactez-nous
+                {t("Contactez-nous", "Contact us")}
               </a>
             </p>
             <p className="text-xs text-ink mt-1 select-all">yacinemerz@gmail.com</p>
@@ -366,22 +377,22 @@ export default async function LandingPage() {
       {/* ── Footer ───────────────────────────────────────────────────────── */}
       <footer className="border-t border-line mt-10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <Logo size="sm" />
+          <Logo size="sm" lang={lang} />
           <p className="text-xs text-ink">
-            © 2026 MyChainScore — Tous droits réservés
+            {t("© 2026 MyChainScore — Tous droits réservés", "© 2026 MyChainScore — All rights reserved")}
           </p>
           {connected ? (
             <a href={SPACE_URL} className="text-xs text-ink hover:text-gold transition-colors">
-              Mon espace
+              {t("Mon espace", "My account")}
             </a>
           ) : (
             <Link href="/login" className="text-xs text-ink hover:text-gold transition-colors">
-              Se connecter
+              {t("Se connecter", "Sign in")}
             </Link>
           )}
         </div>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-8">
-          <LegalLinks />
+          <LegalLinks lang={lang} />
         </div>
       </footer>
 

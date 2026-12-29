@@ -18,6 +18,7 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { isAdminEmail } from "@/lib/admin";
+import { LANG_COOKIE, cleanLang } from "@/lib/lang-rules";
 
 const MAIN_APP_URL = (process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://chainscore-app.vercel.app").replace(/\/+$/, "");
 const MIN_REMAINING_S = 15 * 60; // en dessous, on renouvelle le jeton avant de le transmettre
@@ -60,9 +61,12 @@ export async function GET(request: NextRequest) {
   const expiresIn = session ? (session.expires_at ?? now + (session.expires_in ?? 3600)) - now : 0;
   if (!session?.access_token || expiresIn <= 60) return refuse("/login");
 
+  // Langue choisie par drapeau : l'app la reprend. Pas lors d'un renouvellement, pour ne pas annuler un choix fait depuis dans l'app.
+  const chosenLang = renew ? null : cleanLang(request.cookies.get(LANG_COOKIE)?.value);
   const hash =
     `#access_token=${encodeURIComponent(session.access_token)}` +
     `&expires_in=${expiresIn}` +
+    (chosenLang ? `&lang=${chosenLang}` : "") +
     (admin ? "&admin=1" : ""); // simple indicateur d'affichage côté app (lien « Retour admin »)
   return redirectTo(`${MAIN_APP_URL}/${checkout ? "?checkout=success" : ""}${hash}`);
 }

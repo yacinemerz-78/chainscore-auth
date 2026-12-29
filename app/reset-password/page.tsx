@@ -5,6 +5,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Logo from "@/components/ui/Logo";
+import LangFlags from "@/components/ui/LangFlags";
 import { accountMetadata, getLang } from "@/lib/lang";
 import ResetPasswordForm from "./ResetPasswordForm";
 
@@ -20,6 +21,7 @@ export default async function ResetPasswordPage() {
 
   return (
     <main lang={lang} className="min-h-screen bg-bg bg-grid-pattern flex flex-col items-center justify-center px-4 py-12 animate-fade-in">
+      <LangFlags lang={lang} className="absolute right-3 top-3 z-10" />
       <div className="w-full max-w-md animate-slide-up">
         <div className="flex justify-center mb-8"><Logo size="lg" lang={lang} /></div>
         <div className="text-center mb-8">

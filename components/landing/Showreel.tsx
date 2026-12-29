@@ -5,30 +5,36 @@
  * Client Component (état + animations CSS)
  */
 import { useState, useEffect, useRef } from "react";
+import type { Lang } from "@/lib/lang-rules";
+
+type T = (fr: string, en: string) => string;
+const translator = (lang: Lang): T => (fr, en) => (lang === "en" ? en : fr);
 
 // Durée d'affichage de chaque étape (18 s auparavant)
 const STEP_MS = 10000;
+const STEP_COUNT = 3;
 
-const STEPS = [
+const steps = (t: T) => [
   {
     id: 1,
-    label: "Ajoutez vos actifs",
-    sublabel: "2 clics, zéro clé API",
+    label: t("Ajoutez vos actifs", "Add your assets"),
+    sublabel: t("2 clics, zéro clé API", "2 clicks, no API key"),
   },
   {
     id: 2,
-    label: "Votre score en direct",
-    sublabel: "Zéro graphique agressif",
+    label: t("Votre score en direct", "Your live score"),
+    sublabel: t("Zéro graphique agressif", "No aggressive charts"),
   },
   {
     id: 3,
-    label: "Bilan par e-mail",
-    sublabel: "Chaque matin à 8h00",
+    label: t("Bilan par e-mail", "Summary by email"),
+    sublabel: t("Chaque matin à 8h00", "Every morning at 8:00 (Paris time)"),
   },
 ];
 
 /* ── Étape 1 : simulateur d'ajout d'actif ──────────────────────────────── */
-function Step1() {
+function Step1({ lang }: { lang: Lang }) {
+  const t = translator(lang);
   const coins = [
     { id: "BTC", name: "Bitcoin",  color: "#f7931a", letter: "₿" },
     { id: "ETH", name: "Ethereum", color: "#627eea", letter: "Ξ" },
@@ -36,11 +42,11 @@ function Step1() {
   ];
   const [selected, setSelected] = useState("BTC");
   const [amount,   setAmount]   = useState("0.5");
-  const [price,    setPrice]    = useState("62 400");
+  const [price,    setPrice]    = useState(t("62 400", "62,400"));
   const [added,    setAdded]    = useState(false);
 
   const coin = coins.find((c) => c.id === selected)!;
-  const val = (parseFloat(amount || "0") * parseFloat(price.replace(/\s/g, ""))).toLocaleString("fr-FR", { maximumFractionDigits: 0 });
+  const val = (parseFloat(amount || "0") * parseFloat(price.replace(lang === "en" ? /[\s,]/g : /\s/g, ""))).toLocaleString(lang === "en" ? "en-GB" : "fr-FR", { maximumFractionDigits: 0 });
 
   function handleAdd() {
     setAdded(true);
@@ -54,14 +60,14 @@ function Step1() {
 
         {/* Sélecteur crypto */}
         <div>
-          <p className="text-xs text-ink mb-2 uppercase tracking-wider font-medium">Choisissez votre crypto</p>
+          <p className="text-xs text-ink mb-2 uppercase tracking-wider font-medium">{t("Choisissez votre crypto", "Choose your crypto")}</p>
           <div className="flex gap-2">
             {coins.map((c) => (
               <button
                 key={c.id}
                 onClick={() => {
                   setSelected(c.id);
-                  setPrice(c.id === "BTC" ? "62 400" : c.id === "ETH" ? "3 280" : "142");
+                  setPrice(c.id === "BTC" ? t("62 400", "62,400") : c.id === "ETH" ? t("3 280", "3,280") : "142");
                 }}
                 className={`flex-1 flex flex-col items-center gap-1 py-2.5 rounded-xl border text-xs font-semibold transition-all duration-200 ${
                   selected === c.id
@@ -80,7 +86,7 @@ function Step1() {
 
         {/* Quantité */}
         <div>
-          <p className="text-xs text-ink mb-2 uppercase tracking-wider font-medium">Quantité achetée</p>
+          <p className="text-xs text-ink mb-2 uppercase tracking-wider font-medium">{t("Quantité achetée", "Quantity purchased")}</p>
           <div className="relative">
             <input
               type="number"
@@ -98,7 +104,7 @@ function Step1() {
 
         {/* Prix d'achat */}
         <div>
-          <p className="text-xs text-ink mb-2 uppercase tracking-wider font-medium">Prix d&apos;achat unitaire (€)</p>
+          <p className="text-xs text-ink mb-2 uppercase tracking-wider font-medium">{t("Prix d'achat unitaire (€)", "Purchase price per unit (€)")}</p>
           <div className="relative">
             <input
               type="text"
@@ -112,8 +118,8 @@ function Step1() {
 
         {/* Valeur calculée */}
         <div className="bg-panel rounded-xl px-4 py-3 flex justify-between items-center">
-          <span className="text-xs text-ink">Valeur investie</span>
-          <span className="text-sm font-bold text-ink-white">{val} €</span>
+          <span className="text-xs text-ink">{t("Valeur investie", "Amount invested")}</span>
+          <span className="text-sm font-bold text-ink-white">{lang === "en" ? `€${val}` : `${val} €`}</span>
         </div>
 
         {/* Bouton ajouter */}
@@ -125,11 +131,11 @@ function Step1() {
               : "bg-gold hover:bg-amber-400 text-bg"
           }`}
         >
-          {added ? "✓ Ajouté à votre portefeuille !" : `Ajouter ${coin.id}`}
+          {added ? t("✓ Ajouté à votre portefeuille !", "✓ Added to your portfolio!") : `${t("Ajouter", "Add")} ${coin.id}`}
         </button>
 
         <p className="text-center text-xs text-ink">
-          Aucun compte exchange requis · Aucune clé API
+          {t("Aucun compte exchange requis · Aucune clé API", "No exchange account needed · No API key")}
         </p>
       </div>
     </div>
@@ -137,7 +143,8 @@ function Step1() {
 }
 
 /* ── Étape 2 : dashboard simplifié ─────────────────────────────────────── */
-function Step2() {
+function Step2({ lang }: { lang: Lang }) {
+  const t = translator(lang);
   const [score, setScore] = useState(0);
   const target = 77;
 
@@ -155,9 +162,9 @@ function Step2() {
   }, []);
 
   const positions = [
-    { coin: "₿ Bitcoin",  qty: "0.5",  val: "31 200 €", pnl: "+4 800 €", pct: "+18.2%", up: true  },
-    { coin: "Ξ Ethereum", qty: "2.0",  val: "6 560 €",  pnl: "-320 €",   pct: "-4.7%",  up: false },
-    { coin: "◎ Solana",   qty: "12.0", val: "1 704 €",  pnl: "+244 €",   pct: "+16.7%", up: true  },
+    { coin: "₿ Bitcoin",  qty: "0.5",  val: t("31 200 €", "€31,200"), pnl: t("+4 800 €", "+€4,800"), pct: "+18.2%", up: true  },
+    { coin: "Ξ Ethereum", qty: "2.0",  val: t("6 560 €", "€6,560"),  pnl: t("-320 €", "-€320"),   pct: "-4.7%",  up: false },
+    { coin: "◎ Solana",   qty: "12.0", val: t("1 704 €", "€1,704"),  pnl: t("+244 €", "+€244"),   pct: "+16.7%", up: true  },
   ];
 
   const scoreColor =
@@ -171,7 +178,7 @@ function Step2() {
       <div className="bg-panel-2 border border-line rounded-2xl p-5">
         <div className="flex items-center justify-between mb-3">
           <div>
-            <p className="text-xs text-ink uppercase tracking-wider font-medium mb-1">Score de santé global</p>
+            <p className="text-xs text-ink uppercase tracking-wider font-medium mb-1">{t("Score de santé global", "Overall health score")}</p>
             <div className="flex items-baseline gap-2">
               <span className="text-4xl font-black" style={{ color: scoreColor }}>{score}</span>
               <span className="text-lg font-bold text-ink">/100</span>
@@ -181,7 +188,7 @@ function Step2() {
             className="w-16 h-16 rounded-full border-4 flex items-center justify-center text-xs font-bold"
             style={{ borderColor: scoreColor, color: scoreColor }}
           >
-            {score >= 70 ? "Bon" : score >= 45 ? "Moyen" : "Risqué"}
+            {score >= 70 ? t("Bon", "Good") : score >= 45 ? t("Moyen", "Fair") : t("Risqué", "Risky")}
           </div>
         </div>
         {/* Barre de progression */}
@@ -192,8 +199,8 @@ function Step2() {
           />
         </div>
         <div className="flex justify-between text-xs text-ink mt-1.5">
-          <span>P&L net total</span>
-          <span className="text-up font-semibold">+4 724 €</span>
+          <span>{t("P&L net total", "Total net P&L")}</span>
+          <span className="text-up font-semibold">{t("+4 724 €", "+€4,724")}</span>
         </div>
       </div>
 
@@ -218,19 +225,20 @@ function Step2() {
         ))}
       </div>
 
-      <p className="text-center text-xs text-ink">Mise à jour automatique · Prix en temps réel</p>
+      <p className="text-center text-xs text-ink">{t("Mise à jour automatique · Prix en temps réel", "Automatic updates · Real-time prices")}</p>
     </div>
   );
 }
 
 /* ── Étape 3 : mockup e-mail ───────────────────────────────────── */
-function Step3() {
+function Step3({ lang }: { lang: Lang }) {
+  const t = translator(lang);
   const lines = [
-    { delay: 0,    text: "🌅 Bonjour ! Voici votre briefing crypto du matin." },
-    { delay: 850, text: "📊 Score de santé : 77/100 — Portefeuille en bonne forme." },
-    { delay: 1700, text: "💰 Valeur totale : 39 464 € (+4 724 € depuis l'achat)" },
-    { delay: 2550, text: "₿ Bitcoin : +18.2%  ·  Ξ Ethereum : -4.7%  ·  ◎ Solana : +16.7%" },
-    { delay: 3400, text: "✅ Rien d'urgent aujourd'hui. Bonne journée !" },
+    { delay: 0,    text: t("🌅 Bonjour ! Voici votre briefing crypto du matin.", "🌅 Good morning! Here is your morning crypto briefing.") },
+    { delay: 850, text: t("📊 Score de santé : 77/100 — Portefeuille en bonne forme.", "📊 Health score: 77/100 — Portfolio in good shape.") },
+    { delay: 1700, text: t("💰 Valeur totale : 39 464 € (+4 724 € depuis l'achat)", "💰 Total value: €39,464 (+€4,724 since purchase)") },
+    { delay: 2550, text: t("₿ Bitcoin : +18.2%  ·  Ξ Ethereum : -4.7%  ·  ◎ Solana : +16.7%", "₿ Bitcoin: +18.2%  ·  Ξ Ethereum: -4.7%  ·  ◎ Solana: +16.7%") },
+    { delay: 3400, text: t("✅ Rien d'urgent aujourd'hui. Bonne journée !", "✅ Nothing urgent today. Have a good day!") },
   ];
 
   const [visible, setVisible] = useState<number[]>([]);
@@ -255,7 +263,7 @@ function Step3() {
           </div>
           <div>
             <p className="text-sm font-semibold text-ink-white">MyChainScore</p>
-            <p className="text-xs text-gold">Votre bilan crypto du jour</p>
+            <p className="text-xs text-gold">{t("Votre bilan crypto du jour", "Your daily crypto summary")}</p>
           </div>
           <div className="ml-auto text-xs text-ink">08:00</div>
         </div>
@@ -293,20 +301,21 @@ function Step3() {
 
         <div className="px-4 py-3 border-t border-line flex items-center gap-2 bg-[#161b26]">
           <div className="flex-1 bg-panel rounded-full px-4 py-2 text-xs text-ink">
-            Reçu chaque matin dans votre boîte e-mail
+            {t("Reçu chaque matin dans votre boîte e-mail", "In your inbox every morning")}
           </div>
         </div>
       </div>
 
       <p className="text-center text-xs text-ink mt-3">
-        Reçu chaque matin à 8h00 · Aucune action requise de votre part
+        {t("Reçu chaque matin à 8h00 · Aucune action requise de votre part", "Every morning at 8:00 (Paris time) · Nothing for you to do")}
       </p>
     </div>
   );
 }
 
 /* ── Composant principal ────────────────────────────────────────────────── */
-export default function Showreel() {
+export default function Showreel({ lang }: { lang: Lang }) {
+  const t = translator(lang);
   const [active, setActive] = useState(0);
   const [animKey, setAnimKey] = useState(0);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -318,7 +327,7 @@ export default function Showreel() {
     if (intervalRef.current) clearInterval(intervalRef.current);
     intervalRef.current = setInterval(() => {
       setActive((a) => {
-        const next = (a + 1) % STEPS.length;
+        const next = (a + 1) % STEP_COUNT;
         setAnimKey((k) => k + 1);
         return next;
       });
@@ -329,7 +338,7 @@ export default function Showreel() {
   useEffect(() => {
     intervalRef.current = setInterval(() => {
       setActive((a) => {
-        const next = (a + 1) % STEPS.length;
+        const next = (a + 1) % STEP_COUNT;
         setAnimKey((k) => k + 1);
         return next;
       });
@@ -343,15 +352,14 @@ export default function Showreel() {
       {/* En-tête */}
       <div className="text-center mb-12">
         <div className="inline-flex items-center gap-2 bg-gold/10 border border-gold/20 rounded-full px-4 py-1.5 text-xs font-medium text-gold mb-5">
-          Démo interactive
+          {t("Démo interactive", "Interactive demo")}
         </div>
         <h2 className="text-3xl font-bold text-ink-white text-balance">
-          Comprendre ses cryptos en 3 étapes,{" "}
-          <span className="text-gold">sans jamais connecter ses comptes.</span>
+          {t("Comprendre ses cryptos en 3 étapes,", "Understand your cryptos in 3 steps,")}{" "}
+          <span className="text-gold">{t("sans jamais connecter ses comptes.", "without ever connecting your accounts.")}</span>
         </h2>
         <p className="mt-3 text-ink max-w-lg mx-auto">
-          Voyez exactement ce que vous ferez — de l&apos;ajout de vos actifs à votre
-          bilan du matin par e-mail.
+          {t("Voyez exactement ce que vous ferez — de l'ajout de vos actifs à votre bilan du matin par e-mail.", "See exactly what you will do — from adding your assets to receiving your morning summary by email.")}
         </p>
       </div>
 
@@ -360,7 +368,7 @@ export default function Showreel() {
 
         {/* Onglets de navigation */}
         <div className="space-y-3">
-          {STEPS.map((step, i) => (
+          {steps(t).map((step, i) => (
             <button
               key={step.id}
               onClick={() => goTo(i)}
@@ -431,9 +439,9 @@ export default function Showreel() {
             }
           `}</style>
 
-          {active === 0 && <Step1 />}
-          {active === 1 && <Step2 key={animKey} />}
-          {active === 2 && <Step3 key={animKey} />}
+          {active === 0 && <Step1 lang={lang} />}
+          {active === 1 && <Step2 key={animKey} lang={lang} />}
+          {active === 2 && <Step3 key={animKey} lang={lang} />}
         </div>
       </div>
     </section>

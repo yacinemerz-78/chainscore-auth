@@ -8,6 +8,7 @@ import Link from "next/link";
 import { Eye, EyeOff, Loader2, Mail, Lock, User, CheckCircle2 } from "lucide-react";
 import { signUp } from "@/app/api/auth/actions";
 import Logo from "@/components/ui/Logo";
+import LangFlags from "@/components/ui/LangFlags";
 import LegalLinks from "@/components/legal/LegalLinks";
 import { PRICING } from "@/lib/legal";
 import type { Lang } from "@/lib/lang-rules";
@@ -57,6 +58,7 @@ export default function RegisterClient({ lang }: { lang: Lang }) {
 
   return (
     <main lang={lang} className="min-h-screen bg-bg bg-grid-pattern flex flex-col items-center justify-center px-4 py-12 animate-fade-in">
+      <LangFlags lang={lang} className="absolute right-3 top-3 z-10" />
 
       {/* Halo */}
       <div

@@ -10,6 +10,7 @@ import { logActivity } from "@/lib/activity";
 import { isAdminEmail } from "@/lib/admin";
 import { cookies } from "next/headers";
 import { TERMS_COOKIE } from "@/lib/legal";
+import { LANG_COOKIE, cleanLang } from "@/lib/lang-rules";
 
 const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://chainscore-app.vercel.app";
 
@@ -99,7 +100,8 @@ export async function GET(request: Request) {
         // pour permettre à index.html (domaine différent) d'accéder au token
         const { data: { session } } = await supabase.auth.getSession();
         if (session?.access_token) {
-          const hash = `#access_token=${encodeURIComponent(session.access_token)}&refresh_token=${encodeURIComponent(session.refresh_token ?? "")}&expires_in=${session.expires_in ?? 3600}`;
+          const chosenLang = cleanLang(jar.get(LANG_COOKIE)?.value); // choisie par drapeau
+          const hash = `#access_token=${encodeURIComponent(session.access_token)}&refresh_token=${encodeURIComponent(session.refresh_token ?? "")}&expires_in=${session.expires_in ?? 3600}${chosenLang ? `&lang=${chosenLang}` : ""}`;
           return NextResponse.redirect(`${MAIN_APP_URL}/${hash}`);
         }
         return NextResponse.redirect(MAIN_APP_URL);

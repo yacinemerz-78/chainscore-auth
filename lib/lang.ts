@@ -1,7 +1,6 @@
 /**
  * Langue des pages de compte (connexion, inscription, essai, mot de passe, confirmation, paramètres).
- * Ordre : choix explicite (?lang=fr|en, mémorisé par le middleware dans le cookie `cs_lang`, ou bouton FR / EN des
- * paramètres), puis langue du téléphone : français → français, toute autre langue → anglais. Inconnue → français.
+ * Ordre : choix explicite (?lang=fr|en, mémorisé par le middleware dans le cookie `cs_lang`, ou drapeaux du site), puis langue du téléphone : français → français, toute autre langue → anglais. Inconnue → français.
  */
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";

@@ -5,6 +5,7 @@
  */
 import { useState } from "react";
 import Logo from "@/components/ui/Logo";
+import LangFlags from "@/components/ui/LangFlags";
 import Link from "next/link";
 import { PRICING } from "@/lib/legal";
 import type { Lang } from "@/lib/lang-rules";
@@ -64,6 +65,7 @@ export default function CheckoutClient({ lang }: { lang: Lang }) {
       padding: "32px 16px",
       fontFamily: "'Inter', system-ui, sans-serif",
     }}>
+      <LangFlags lang={lang} className="absolute right-3 top-3 z-10" />
       <div style={{ width: "100%", maxWidth: 440 }}>
         {/* Logo */}
         <div style={{ display: "flex", justifyContent: "center", marginBottom: 32 }}>

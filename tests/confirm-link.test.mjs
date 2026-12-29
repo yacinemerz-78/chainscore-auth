@@ -31,7 +31,7 @@ async function open(u, login) { const x = await br.newContext({ locale: "fr-FR",
   // Le navigateur de test est coupé du réseau : la redirection vers l'app est rejouée dans la page, pour rester interceptable
   await x.route(B + "/api/auth/app-session", async (r) => { const a = await r.fetch({ maxRedirects: 0 }); await r.fulfill({ contentType: "text/html", body: "<script>location.replace(" + JSON.stringify(a.headers().location) + ")</script>" }); });
   if (login) await x.addCookies([{ name: "sb-127-auth-token", value: "base64-" + b64(session(login)), url: B }]);
-  const p = await x.newPage(); p.on("pageerror", (e) => errors.push(String(e))); await p.goto(u); return { x, p, btn: p.locator("button"), body: () => p.locator("main").innerText(), sub: () => { try { return JSON.parse(Buffer.from(new URLSearchParams(new URL(p.url()).hash.slice(1)).get("access_token").split(".")[1], "base64url")).sub; } catch { return null; } } }; }
+  const p = await x.newPage(); p.on("pageerror", (e) => errors.push(String(e))); await p.goto(u); return { x, p, btn: p.locator("main .card button"), body: () => p.locator("main").innerText(), sub: () => { try { return JSON.parse(Buffer.from(new URLSearchParams(new URL(p.url()).hash.slice(1)).get("access_token").split(".")[1], "base64url")).sub; } catch { return null; } } }; }
 const H = "pkce_inscription-0001", M = "pkce_motdepasse-0001"; let v;
 try {
   reset(); for (const m of ["GET", "HEAD", "GET"]) await fetch(url(H), { method: m });

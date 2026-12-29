@@ -6,6 +6,7 @@
  */
 import type { Metadata } from "next";
 import Logo from "@/components/ui/Logo";
+import LangFlags from "@/components/ui/LangFlags";
 import LegalLinks from "@/components/legal/LegalLinks";
 import { accountMetadata, getLang } from "@/lib/lang";
 import ConfirmLink from "./ConfirmLink";
@@ -23,6 +24,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
 
   return (
     <main lang={lang} className="min-h-screen bg-bg bg-grid-pattern flex flex-col items-center justify-center px-4 py-12 animate-fade-in">
+      <LangFlags lang={lang} className="absolute right-3 top-3 z-10" />
       <div className="w-full max-w-md animate-slide-up">
         <div className="flex justify-center mb-8"><Logo size="lg" lang={lang} /></div>
         <ConfirmLink tokenHash={tokenHash} kind={kind} lang={lang} />

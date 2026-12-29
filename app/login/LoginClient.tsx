@@ -10,6 +10,7 @@ import Link from "next/link";
 import { Eye, EyeOff, Loader2, Mail, Lock } from "lucide-react";
 import { signIn, requestPasswordReset } from "@/app/api/auth/actions";
 import Logo from "@/components/ui/Logo";
+import LangFlags from "@/components/ui/LangFlags";
 import BiometricButton from "@/components/ui/BiometricButton";
 import { BIOMETRICS_ENABLED } from "@/lib/features";
 import OAuthButtons from "@/components/ui/OAuthButtons";
@@ -38,7 +39,7 @@ export default function LoginClient({ lang }: { lang: Lang }) {
     if (err === "terms_required")   setError(t("Pour créer votre compte, acceptez d'abord les CGU et la politique de confidentialité, puis réessayez.", "To create your account, first accept the terms of use and the privacy policy, then try again."));
     if (err === "reset_failed")     setError(t("Ce lien de réinitialisation est invalide ou a expiré. Demandez-en un nouveau avec « Mot de passe oublié ? ».", "This reset link is invalid or has expired. Request a new one with “Forgot password?”."));
     if (searchParams.get("reset") === "ok") setInfoMsg(t("Mot de passe mis à jour. Connectez-vous avec votre nouveau mot de passe.", "Password updated. Sign in with your new password."));
-  }, [searchParams]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [searchParams, lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // « Mot de passe oublié ? » : envoie le lien à l'adresse saisie ci-dessus.
   const handleForgotPassword = () => {
@@ -90,6 +91,7 @@ export default function LoginClient({ lang }: { lang: Lang }) {
 
   return (
     <main lang={lang} className="min-h-screen bg-bg bg-grid-pattern flex flex-col items-center justify-center px-4 py-12 animate-fade-in">
+      <LangFlags lang={lang} className="absolute right-3 top-3 z-10" />
       <div aria-hidden className="fixed top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full blur-3xl opacity-20 pointer-events-none"
         style={{ background: "radial-gradient(ellipse, #f5a623 0%, transparent 70%)" }} />
 

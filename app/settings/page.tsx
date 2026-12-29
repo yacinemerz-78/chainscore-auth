@@ -8,10 +8,10 @@ import { redirect } from "next/navigation";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import LegalLinks from "@/components/legal/LegalLinks";
 import Logo from "@/components/ui/Logo";
+import LangFlags from "@/components/ui/LangFlags";
 import ManageSubscription from "@/components/settings/ManageSubscription";
 import { getLang } from "@/lib/lang";
 import { PRICING } from "@/lib/legal";
-import { setLang } from "./actions";
 
 const APP_ENTRY = "/api/auth/app-session?from=settings"; // ouvre l'app avec la session du compte (lien <a> : pas de préchargement)
 
@@ -76,18 +76,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             <h1 className="text-2xl font-bold text-ink-white">{en ? "Settings" : "Paramètres"}</h1>
             <p className="text-sm text-ink mt-1 break-all">{profile.email}</p>
           </div>
-          {/* Langue : mémorisée dans un cookie (les deux sites n'ont pas de stockage commun) */}
-          <div role="group" aria-label={en ? "Language" : "Langue"} data-testid="lang-toggle"
-               className="flex shrink-0 overflow-hidden rounded-lg border border-line">
-            {(["fr", "en"] as const).map((l) => (
-              <form key={l} action={setLang.bind(null, l)}>
-                <button type="submit" aria-pressed={lang === l}
-                        className={"px-2.5 py-1.5 text-[11px] font-semibold uppercase transition " + (lang === l ? "bg-gold/15 text-gold" : "text-ink hover:text-ink-white")}>
-                  {l}
-                </button>
-              </form>
-            ))}
-          </div>
+          <LangFlags lang={lang} className="shrink-0" />
         </div>
 
         {/* Alertes e-mail : réglées dans l'application */}
