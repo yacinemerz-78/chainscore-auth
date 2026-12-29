@@ -164,7 +164,7 @@ export async function signUp(formData: FormData) {
     // projet réinitialisé, etc.). on_conflict: id → no-op si la ligne existe déjà.
     try {
       const service = await createServiceClient();
-      await service.from("profiles").upsert(
+      const { error: profileError } = await service.from("profiles").upsert(
         {
           id:        data.user.id,
           email:     data.user.email ?? "",
@@ -173,6 +173,8 @@ export async function signUp(formData: FormData) {
         },
         { onConflict: "id", ignoreDuplicates: true }
       );
+      // Supabase ne lève pas d'exception : l'échec est dans `error`
+      if (profileError) console.error(`[auth/actions] ❌ Profil NON créé pour ${data.user.id} :`, profileError.code, profileError.message);
     } catch (err) {
       // Non bloquant : le trigger a peut-être déjà inséré la ligne
       console.warn("[auth/actions] upsert profiles fallback échoué :", err);
@@ -184,7 +186,7 @@ export async function signUp(formData: FormData) {
     try {
       const service = await createServiceClient();
       const trialEnd = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
-      await service.from("subscriptions").upsert(
+      const { error: trialError } = await service.from("subscriptions").upsert(
         {
           user_id:   data.user.id,
           status:    "trialing",
@@ -192,7 +194,8 @@ export async function signUp(formData: FormData) {
         },
         { onConflict: "user_id", ignoreDuplicates: true }
       );
-      console.log(`[auth/actions] ✅ Essai gratuit créé jusqu'au ${trialEnd} pour ${data.user.email}`);
+      if (trialError) console.error(`[auth/actions] ❌ Essai gratuit NON créé pour ${data.user.id} :`, trialError.code, trialError.message);
+      else console.log(`[auth/actions] ✅ Essai gratuit créé jusqu'au ${trialEnd} pour ${data.user.email}`);
     } catch (err) {
       // Non bloquant : l'essai peut déjà exister ou la table peut être indisponible
       console.warn("[auth/actions] upsert subscriptions (trial) échoué :", err);
