@@ -9,7 +9,7 @@ import Logo from "@/components/ui/Logo";
 import LangFlags from "@/components/ui/LangFlags";
 import ManageSubscription from "@/components/settings/ManageSubscription";
 import { getLang } from "@/lib/lang";
-import { PRICING } from "@/lib/legal";
+import { PRICING, PUBLISHER } from "@/lib/legal";
 import { hasAccess, isAdminAccount, readSubscription } from "@/lib/access";
 import { cancellationDate } from "@/lib/stripe-admin";
 
@@ -106,7 +106,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           ) : (
             <p className="text-xs text-ink leading-relaxed">
               {en ? "A question about your subscription? Write to us at" : "Une question sur ton abonnement ? Écris-nous à"}{" "}
-              <a href="mailto:yacinemerz@gmail.com" className="text-gold hover:underline">yacinemerz@gmail.com</a>.
+              <a href={`mailto:${PUBLISHER.email}`} className="text-gold hover:underline">{PUBLISHER.email}</a>.
             </p>
           )}
         </div>

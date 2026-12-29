@@ -19,19 +19,32 @@ export default function CguPage() {
     >
       <Section title="1. Le service">
         <p>
-          {SITE.name} propose, en ligne, des scores et indicateurs sur des crypto-actifs, une « météo » du marché, un suivi de portefeuille,
-          des simulateurs pédagogiques et des alertes ainsi qu&apos;un bilan quotidien par e-mail. L&apos;éditeur est <strong className="text-ink-white">{PUBLISHER.name}</strong> (marque {PUBLISHER.brand}){" "}
+          {SITE.name} est une application développée et éditée par{" "}
+          <a href="https://holdmasto.fr" target="_blank" rel="noopener noreferrer" className="font-semibold text-gold hover:underline">{PUBLISHER.name}</a>{" "}
           (voir les <Link href="/mentions-legales" className="text-gold hover:underline">mentions légales</Link>).
+        </p>
+        <p>
+          Elle propose, en ligne, des scores et indicateurs sur des crypto-actifs, une « météo » du marché, un suivi de portefeuille,
+          des simulateurs pédagogiques et des alertes ainsi qu&apos;un bilan quotidien par e-mail.
         </p>
       </Section>
 
-      <Section title="2. Information, pas conseil">
+      <Section title="2. Ceci n'est pas un conseil en investissement">
         <p>
-          <strong className="text-ink-white">{SITE.name} ne fournit aucun conseil en investissement, conseil fiscal ou recommandation personnalisée.</strong>{" "}
-          Les scores, messages, estimations d&apos;impôt et simulations (y compris le simulateur d&apos;objectifs et le simulateur DCA) sont des
-          informations indicatives et pédagogiques, calculées à partir de données de marché publiques ; elles ne tiennent pas compte de ta situation personnelle.
-          Les performances passées ne préjugent pas des performances futures. Les crypto-actifs sont très volatils : tu peux perdre tout ou partie de ton capital.
-          Tu restes seul responsable de tes décisions ; pour ta fiscalité, rapproche-toi de l&apos;administration ou d&apos;un professionnel.
+          <strong className="text-ink-white">{SITE.name} ne donne aucun conseil en investissement, ni aucun conseil fiscal.</strong>{" "}
+          Rien dans l&apos;application, sur le site ou dans les e-mails ne t&apos;incite à acheter, à vendre ou à garder une crypto.
+        </p>
+        <p>
+          Les scores, la météo, les alertes et les simulations sont des informations générales, calculées automatiquement à partir de données publiques.
+          Ils ne tiennent compte ni de tes revenus, ni de tes objectifs, ni de ta situation personnelle. Un bon score ne garantit pas que le prix montera.
+        </p>
+        <p>
+          {SITE.name} n&apos;achète et ne vend rien pour toi, ne garde pas tes cryptos et n&apos;a pas accès à tes fonds.
+          {" "}{SITE.name} n&apos;est pas agréé par l&apos;Autorité des marchés financiers (AMF) pour fournir du conseil.
+        </p>
+        <p>
+          Une crypto peut perdre toute sa valeur. N&apos;investis jamais de l&apos;argent dont tu as besoin. Tes décisions t&apos;appartiennent.
+          En cas de doute, adresse-toi à un professionnel agréé.
         </p>
       </Section>
 

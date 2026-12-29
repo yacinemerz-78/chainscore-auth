@@ -5,6 +5,7 @@
  */
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
+import { PUBLISHER } from "@/lib/legal";
 
 export default function ManageSubscription({ lang = "fr", label }: { lang?: "fr" | "en"; label?: string }) {
   const en = lang === "en";
@@ -22,7 +23,7 @@ export default function ManageSubscription({ lang = "fr", label }: { lang?: "fr"
         return;                       // la page quitte : on laisse le bouton en attente
       }
       const enMsg = res.status === 404 ? "No subscription found for this account."
-        : res.status === 502 ? "Subscription management is temporarily unavailable. Try again later or write to yacinemerz@gmail.com."
+        : res.status === 502 ? `Subscription management is temporarily unavailable. Try again later or write to ${PUBLISHER.email}.`
         : null;
       setError((en ? enMsg : json?.error) || (en ? "Unable to open subscription management. Please try again in a moment." : "Impossible d'ouvrir la gestion de l'abonnement. Réessaie dans un instant."));
     } catch {

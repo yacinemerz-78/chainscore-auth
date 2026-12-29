@@ -14,7 +14,7 @@ import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { isAdminEmail } from "@/lib/admin";
 import LegalLinks from "@/components/legal/LegalLinks";
 import Logo from "@/components/ui/Logo";
-import { PRICING } from "@/lib/legal";
+import { PRICING, PUBLISHER } from "@/lib/legal";
 import type { Metadata } from "next";
 import { getLang } from "@/lib/lang";
 import LangFlags from "@/components/ui/LangFlags";
@@ -126,7 +126,7 @@ export default async function LandingPage() {
           </h1>
 
           <p className="mt-6 text-lg text-ink leading-relaxed max-w-2xl mx-auto">
-            {t("Suis tes positions, analyse tes performances en un coup d'œil et reçois chaque matin ton rapport personnalisé", "Track your positions, see your performance at a glance and receive your personalised report every morning")}{" "}
+            {t("Suis tes positions, analyse tes performances en un coup d'œil et reçois chaque matin ton bilan", "Track your positions, see your performance at a glance and receive your summary every morning")}{" "}
             <span className="text-ink-light font-medium">{t("par e-mail", "by email")}</span>.
           </p>
 
@@ -329,7 +329,7 @@ export default async function LandingPage() {
               },
               {
                 q: t("Le bilan par e-mail est-il vraiment automatique ?", "Is the email summary really automatic?"),
-                a: t("Oui. Chaque matin à 8h00, nous t'envoyons par e-mail un résumé personnalisé de tes positions sans aucune action de ta part. Tu as ton rapport avant même d'ouvrir ton ordinateur.", "Yes. Every morning at 8:00 (Paris time), we email you a personalised summary of your positions, with nothing for you to do. You have your report before you even open your computer."),
+                a: t("Oui. Chaque matin à 8h00, nous t'envoyons par e-mail un résumé de tes positions sans aucune action de ta part. Tu as ton rapport avant même d'ouvrir ton ordinateur.", "Yes. Every morning at 8:00 (Paris time), we email you a summary of your positions, with nothing for you to do. You have your report before you even open your computer."),
               },
               {
                 q: t("Est-ce que mes données sont en sécurité ?", "Is my data safe?"),
@@ -364,11 +364,11 @@ export default async function LandingPage() {
           <div className="text-center mt-10">
             <p className="text-sm text-ink">
               {t("Une autre question ?", "Any other question?")}{" "}
-              <a href="mailto:yacinemerz@gmail.com" className="text-gold hover:underline">
+              <a href={`mailto:${PUBLISHER.email}`} className="text-gold hover:underline">
                 {t("Contacte-nous", "Contact us")}
               </a>
             </p>
-            <p className="text-xs text-ink mt-1 select-all">yacinemerz@gmail.com</p>
+            <p className="text-xs text-ink mt-1 select-all">{PUBLISHER.email}</p>
           </div>
         </section>
 

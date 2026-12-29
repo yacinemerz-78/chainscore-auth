@@ -4,7 +4,7 @@
  * Règle : rien n'est inventé. Toute information non fournie par l'éditeur reste un marqueur
  * « [à compléter : …] » (affiché en surbrillance sur les pages).
  */
-export const LEGAL_VERSION = "2026-12-29-v5";       // incrémenter à chaque modification des CGU / de la confidentialité (enregistré à l'inscription)
+export const LEGAL_VERSION = "2026-12-29-v6";       // incrémenter à chaque modification des CGU / de la confidentialité (enregistré à l'inscription)
 export const TERMS_COOKIE = "cs_terms";             // cookie court (httpOnly) posé avant un parcours OAuth : preuve du consentement donné avant la redirection
 export const LEGAL_VERSION_LABEL = "29 décembre 2026";
 
@@ -20,7 +20,7 @@ export const SITE = {
 export const PUBLISHER = {
   name: "HoldMasto",
   brand: "Pulse Locale PME",
-  email: "yacinemerz@gmail.com",
+  email: "yacinemerz@gmail.com", // devient contact@mychainscore.com le jour où le domaine est actif (seul endroit à changer sur le site)
   status: "SASU au capital de 10 €",
   address: "2 Impasse Bacouna, 97231 Le Robert, France",
   registration: "RCS Fort-de-France 106 121 536 — SIRET (siège) 106 121 536 00010",
