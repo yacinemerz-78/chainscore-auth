@@ -16,6 +16,7 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { isAdminEmail } from "@/lib/admin";
+import { LANG_COOKIE, cleanLang } from "@/lib/lang-rules";
 const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://chainscore-app.vercel.app";
 
 function redirectTo(url: string) {
@@ -44,10 +45,12 @@ export async function GET(request: NextRequest) {
   const expiresIn = session.expires_at
     ? Math.max(60, session.expires_at - Math.floor(Date.now() / 1000))
     : (session.expires_in ?? 3600);
+  const chosenLang = cleanLang(request.cookies.get(LANG_COOKIE)?.value); // langue choisie par drapeau
   const hash =
     `#access_token=${encodeURIComponent(session.access_token)}` +
     `&refresh_token=${encodeURIComponent(session.refresh_token ?? "")}` +
     `&expires_in=${expiresIn}` +
+    (chosenLang ? `&lang=${chosenLang}` : "") +
     `&admin=1`; // simple indicateur d'affichage côté app (lien « Retour admin ») : aucun droit n'en découle
   return redirectTo(`${MAIN_APP_URL}/${hash}`);
 }

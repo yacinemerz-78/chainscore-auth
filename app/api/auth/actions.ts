@@ -8,7 +8,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { createClient, createServiceClient } from "@/lib/supabase/server";
+import { createAdminClient, createClient, createServiceClient } from "@/lib/supabase/server";
 import { logActivity } from "@/lib/activity";
 import { getAdminEmails, isAdminEmail } from "@/lib/admin";
 import { LEGAL_VERSION, TERMS_COOKIE } from "@/lib/legal";
@@ -173,7 +173,7 @@ export async function signUp(formData: FormData) {
     // trigger Supabase `on_auth_user_created` n'a pas tourné (schéma non appliqué,
     // projet réinitialisé, etc.). on_conflict: id → no-op si la ligne existe déjà.
     try {
-      const service = await createServiceClient();
+      const service = createAdminClient();
       const { error: profileError } = await service.from("profiles").upsert(
         {
           id:        data.user.id,
@@ -194,7 +194,7 @@ export async function signUp(formData: FormData) {
     // ignoreDuplicates: true → no-op si une ligne existe déjà (re-inscription même email,
     // webhook Stripe qui aurait déjà tourné, etc.). Ne remplace jamais un abonnement actif.
     try {
-      const service = await createServiceClient();
+      const service = createAdminClient();
       const trialEnd = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
       const { error: trialError } = await service.from("subscriptions").upsert(
         {

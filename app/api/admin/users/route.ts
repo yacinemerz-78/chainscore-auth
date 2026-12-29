@@ -1,48 +1,20 @@
 /**
  * GET  /api/admin/users        — liste des utilisateurs avec abonnement
- * POST /api/admin/users        — actions de support (patch abonnement, reset passkeys, delete)
+ * POST /api/admin/users        — actions de support (accès, essai, résiliation, déconnexion, suppression)
  */
 export const dynamic = "force-dynamic"; // désactive le cache Vercel sur cette route
 
 import { NextRequest, NextResponse } from "next/server";
-import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/server";
 import { logActivity } from "@/lib/activity";
-import type { SubscriptionStatus } from "@/types/supabase";
 import { isAdminEmail, getAdminEmails } from "@/lib/admin";
 import { logAdminError } from "@/lib/admin-log";
-
-async function assertAdmin() {
-  const supabase = await createClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-
-  if (authError) console.warn("[admin/users] getUser error:", authError.message);
-  if (!user) {
-    console.warn("[admin/users] assertAdmin: pas de session utilisateur");
-    return null;
-  }
-
-  // Liste ADMIN_EMAILS (même logique que middleware et admin/page.tsx)
-  const userEmailTrimmed = (user.email ?? "").trim();
-  if (isAdminEmail(user.email)) {
-    console.log(`[admin/users] assertAdmin: admin identifié par la liste ADMIN_EMAILS`);
-    return user;
-  }
-
-  // Fallback : vérification rôle en DB via service_role (bypass RLS)
-  const service = createAdminClient();
-  const { data: profile, error: profileError } = await service
-    .from("profiles").select("role").eq("id", user.id).single();
-  if (profileError) console.warn("[admin/users] lecture profil:", profileError.message);
-  if (profile?.role !== "admin") {
-    console.warn(`[admin/users] assertAdmin: rôle refusé (role="${profile?.role}", email="${userEmailTrimmed}")`);
-    return null;
-  }
-  return user;
-}
+import { requireAdmin } from "@/lib/admin-auth";
+import { cancelNow, liveSubscriptions, moveTrialEnd, stopRenewal, type SubRow } from "@/lib/stripe-admin";
 
 // ── GET — liste utilisateurs ─────────────────────────────────────────────────
 export async function GET(request: NextRequest) {
-  const admin = await assertAdmin();
+  const admin = await requireAdmin();
   if (!admin) return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
 
   const { searchParams } = new URL(request.url);
@@ -121,126 +93,109 @@ export async function GET(request: NextRequest) {
 }
 
 // ── POST — actions de support ─────────────────────────────────────────────────
+// Chaque action répond { message } : ce qui a réellement été fait, affiché tel quel à l'administrateur.
+const DAY = 86_400_000;
+const fmtDay = (d: string | Date) => new Date(d).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", year: "numeric" });
+const refuse = (error: string, status = 409) => NextResponse.json({ error }, { status });
+const done = (message: string) => NextResponse.json({ success: true, message });
+
 export async function POST(request: NextRequest) {
-  const admin = await assertAdmin();
-  if (!admin) return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
+  const admin = await requireAdmin();
+  if (!admin) return refuse("Accès refusé", 403);
 
-  const body = await request.json();
-  const { action, userId } = body as {
-    action:  "set_subscription" | "reset_passkeys" | "force_signout" | "delete_user" | "extend_trial";
-    userId:  string;
-    payload?: Record<string, unknown>;
-  };
-
-  if (!action || !userId) return NextResponse.json({ error: "action et userId requis" }, { status: 400 });
+  const { action, userId, payload } = (await request.json().catch(() => ({}))) as { action?: string; userId?: string; payload?: { days?: number } };
+  if (!action || typeof userId !== "string" || !/^[0-9a-f-]{36}$/i.test(userId)) return refuse("action et userId requis", 400);
 
   const service = createAdminClient();
+  const { data: target, error: targetError } = await service.from("profiles").select("email, role").eq("id", userId).maybeSingle();
+  if (targetError) { logAdminError("admin/users", "lecture du compte", targetError); return refuse("Compte illisible pour le moment. Rien n'a été modifié.", 500); }
+  if (!target) return refuse("Ce compte n'existe plus. Actualisez la liste.", 404);
+  if (target.role === "admin" || isAdminEmail(target.email)) return refuse("Ce compte est administrateur : retirez-lui d'abord ce rôle.", 403);
 
-  // Récupérer l'email pour le log
-  const { data: target } = await service.from("profiles").select("email").eq("id", userId).single();
-  const targetEmail = target?.email ?? "unknown";
+  const log = (event_type: "subscription_change" | "admin_action" | "passkey_reset" | "account_deleted", metadata: Record<string, unknown>) =>
+    logActivity({ event_type, user_id: event_type === "account_deleted" ? null : userId, user_email: target.email, metadata: { action, ...metadata, by_admin: admin.email } });
+  const failed = (step: string, error: unknown, message: string) => { logAdminError("admin/users", step, error); return refuse(message, 502); };
 
-  // ── Action : modifier le statut d'abonnement ────────────────────────────
-  if (action === "set_subscription") {
-    const { status } = body.payload as { status: SubscriptionStatus };
-    const { error } = await service.from("subscriptions").upsert({
-      user_id: userId,
-      status:  status,
-      updated_at: new Date().toISOString(),
-    }, { onConflict: "user_id" });
-
-    if (error) { logAdminError("admin/users", "set_subscription", error); return NextResponse.json({ error: error.message }, { status: 500 }); }
-
-    await logActivity({
-      event_type: "subscription_change",
-      user_id:    userId,
-      user_email: targetEmail,
-      metadata:   { action, new_status: status, by_admin: admin.email },
-    });
-    return NextResponse.json({ success: true });
-  }
-
-  // ── Action : prolonger l'essai ──────────────────────────────────────────
-  if (action === "extend_trial") {
-    const days = (body.payload as { days?: number })?.days ?? 7;
-    const newEnd = new Date(Date.now() + days * 86400000).toISOString();
-
-    const { error: extendError } = await service.from("subscriptions").upsert({
-      user_id:  userId,
-      status:   "trialing",
-      trial_end: newEnd,
-      updated_at: new Date().toISOString(),
-    }, { onConflict: "user_id" });
-    if (extendError) { logAdminError("admin/users", "extend_trial", extendError); return NextResponse.json({ error: extendError.message }, { status: 500 }); }
-
-    await logActivity({
-      event_type: "admin_action",
-      user_id:    userId,
-      user_email: targetEmail,
-      metadata:   { action, days, new_trial_end: newEnd, by_admin: admin.email },
-    });
-    return NextResponse.json({ success: true });
-  }
-
-  // ── Action : reset passkeys ─────────────────────────────────────────────
+  // ── Actions sans rapport avec l'abonnement ──────────────────────────────
   if (action === "reset_passkeys") {
-    const { error } = await service
-      .from("webauthn_credentials")
-      .delete()
-      .eq("user_id", userId);
-
-    if (error) { logAdminError("admin/users", "reset_passkeys", error); return NextResponse.json({ error: error.message }, { status: 500 }); }
-
-    await logActivity({
-      event_type: "passkey_reset",
-      user_id:    userId,
-      user_email: targetEmail,
-      metadata:   { by_admin: admin.email },
-    });
-    return NextResponse.json({ success: true });
+    const { error } = await service.from("webauthn_credentials").delete().eq("user_id", userId);
+    if (error) return failed(action, error, "Réinitialisation impossible : " + error.message);
+    await log("passkey_reset", {});
+    return done("Passkeys réinitialisées.");
   }
 
-  // ── Action : forcer la déconnexion ──────────────────────────────────────
   if (action === "force_signout") {
-    // Révoque toutes les sessions via l'API admin Supabase
-    const { createClient: createSupabaseClient } = await import("@supabase/supabase-js");
-    const adminClient = createSupabaseClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!,
-      { auth: { autoRefreshToken: false, persistSession: false } }
-    );
-    const { error: signOutError } = await adminClient.auth.admin.signOut(userId);
-    if (signOutError) { logAdminError("admin/users", "force_signout", signOutError); return NextResponse.json({ error: signOutError.message }, { status: 500 }); }
-
-    await logActivity({
-      event_type: "admin_action",
-      user_id:    userId,
-      user_email: targetEmail,
-      metadata:   { action: "force_signout", by_admin: admin.email },
-    });
-    return NextResponse.json({ success: true });
+    // Fonction de la migration 007 : Supabase n'offre pas d'autre moyen de fermer les sessions d'un tiers
+    const { data: count, error } = await service.rpc("admin_revoke_sessions", { target: userId });
+    if (error) return failed(action, error, error.code === "PGRST202" || error.code === "42883" ? "Déconnexion indisponible : le script 007 n'a pas encore été exécuté dans Supabase." : "Déconnexion impossible pour le moment.");
+    await log("admin_action", { sessions: count });
+    return done(count ? "Déconnecté de tous ses appareils." : "Aucune session ouverte : cette personne est déjà déconnectée.");
   }
 
-  // ── Action : supprimer le compte ────────────────────────────────────────
-  if (action === "delete_user") {
-    const { createClient: createSupabaseClient } = await import("@supabase/supabase-js");
-    const adminClient = createSupabaseClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!,
-      { auth: { autoRefreshToken: false, persistSession: false } }
-    );
-    // Supprime l'utilisateur auth (cascade supprime le profile + subscriptions via FK)
-    const { error } = await adminClient.auth.admin.deleteUser(userId);
-    if (error) { logAdminError("admin/users", "delete_user", error); return NextResponse.json({ error: error.message }, { status: 500 }); }
+  if (!["give_access", "extend_trial", "cancel_subscription", "delete_user"].includes(action)) return refuse("Action inconnue", 400);
 
-    await logActivity({
-      event_type: "account_deleted",
-      user_id:    null,
-      user_email: targetEmail,
-      metadata:   { deleted_id: userId, by_admin: admin.email },
-    });
-    return NextResponse.json({ success: true });
+  // ── Actions liées à l'abonnement : la situation réelle chez Stripe d'abord ──
+  const { data: row, error: rowError } = await service.from("subscriptions").select("status, trial_end, stripe_customer_id, stripe_subscription_id").eq("user_id", userId).maybeSingle<SubRow>();
+  if (rowError) return failed("lecture abonnement", rowError, "Abonnement illisible pour le moment. Rien n'a été modifié.");
+  let live;
+  try { live = await liveSubscriptions(userId, row); }
+  catch (err) { return failed("lecture Stripe", err, "Stripe ne répond pas. Rien n'a été modifié, réessayez dans un instant."); }
+
+  const save = (values: Record<string, unknown>) => service.from("subscriptions").upsert({ user_id: userId, ...values, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+
+  if (action === "give_access") {
+    if (live.length > 0) return refuse("Cette personne a déjà un abonnement Stripe : son accès suit ses paiements.");
+    const { error } = await save({ status: "active" });
+    if (error) return failed(action, error, "Accès non enregistré : " + error.message);
+    await log("subscription_change", { new_status: "active", offered: true });
+    return done("Accès offert, sans paiement et sans date de fin.");
   }
 
-  return NextResponse.json({ error: "Action inconnue" }, { status: 400 });
+  if (action === "extend_trial") {
+    const days = payload?.days ?? 7;
+    if (!Number.isInteger(days) || days < 1 || days > 90) return refuse("Durée invalide", 400);
+    const paying = live.find((s) => s.status !== "trialing");
+    if (paying) return refuse("Cette personne est déjà abonnée : il n'y a plus d'essai à prolonger.");
+    if (row?.status === "active") return refuse("Cette personne a un accès offert sans date de fin : le prolonger le raccourcirait.");
+
+    // On ajoute les jours à la fin prévue ; on repart d'aujourd'hui seulement si l'essai est terminé
+    const ends = [Date.now(), row?.status === "trialing" && row.trial_end ? Date.parse(row.trial_end) : 0, ...live.map((s) => (s.trial_end ?? 0) * 1000)];
+    const newEnd = new Date(Math.max(...ends) + days * DAY);
+    try { for (const s of live) await moveTrialEnd(s, newEnd); }
+    catch (err) { return failed("report de l'essai Stripe", err, "Stripe a refusé de reporter l'essai. Rien n'a été modifié."); }
+    const { error } = await save({ status: "trialing", trial_end: newEnd.toISOString() });
+    if (error) return failed(action, error, "Prolongation non enregistrée : " + error.message);
+    await log("admin_action", { days, new_trial_end: newEnd.toISOString() });
+    return done(`Essai prolongé de ${days} jours, jusqu'au ${fmtDay(newEnd)}.`);
+  }
+
+  if (action === "cancel_subscription") {
+    if (live.length > 0) {
+      let end: string | null;
+      try { end = await stopRenewal(live); }
+      catch (err) { return failed("résiliation Stripe", err, "Stripe n'a pas confirmé la résiliation. Vérifiez cet abonnement dans Stripe avant de réessayer."); }
+      await log("subscription_change", { stripe: live.map((s) => s.id), access_until: end });
+      return done(`Abonnement résilié : plus aucun prélèvement.${end ? ` Accès ouvert jusqu'au ${fmtDay(end)}.` : ""}`); // le statut en base suivra, par Stripe, à cette date
+    }
+    const { error } = await save({ status: "canceled" });
+    if (error) return failed(action, error, "Fermeture non enregistrée : " + error.message);
+    await log("subscription_change", { new_status: "canceled" });
+    return done("Accès fermé. Aucun abonnement Stripe n'était en cours.");
+  }
+
+  // ── Suppression du compte : arrêt des prélèvements d'abord ──────────────
+  try { await cancelNow(live); }
+  catch (err) { return failed("arrêt Stripe avant suppression", err, "Stripe n'a pas confirmé l'arrêt des prélèvements : le compte n'est pas supprimé. Vérifiez dans Stripe."); }
+
+  const { error } = await service.auth.admin.deleteUser(userId);
+  if (error) return failed(action, error, (live.length ? "Prélèvements arrêtés, mais le compte n'a pas pu être supprimé : " : "Suppression impossible : ") + error.message);
+
+  // La base supprime normalement ces lignes avec le compte ; on s'en assure, sans dépendre de sa configuration
+  let left = 0;
+  for (const [table, column] of [["portfolios", "user_id"], ["alert_state", "user_id"], ["alert_settings", "user_id"], ["subscriptions", "user_id"], ["profiles", "id"]]) {
+    const { error: e } = await service.from(table).delete().eq(column, userId);
+    if (e) { left++; logAdminError("admin/users", `suppression ${table}`, e); }
+  }
+  await log("account_deleted", { deleted_id: userId, stripe: live.map((s) => s.id) });
+  return done("Compte supprimé" + (live.length ? ", prélèvements arrêtés." : ".") + (left ? " Des données restent à effacer : voir les journaux Vercel." : ""));
 }

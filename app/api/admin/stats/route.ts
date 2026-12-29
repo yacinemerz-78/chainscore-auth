@@ -37,7 +37,7 @@ export async function GET() {
 
   const [profiles, subs, authTotal] = await Promise.all([
     readAll<{ id: string; email: string | null; role: string | null }>(service, "profiles", "id, email, role"),
-    readAll<{ status: string | null; trial_end: string | null }>(service, "subscriptions", "status, trial_end"),
+    readAll<{ status: string | null; trial_end: string | null; stripe_subscription_id: string | null }>(service, "subscriptions", "status, trial_end, stripe_subscription_id"),
     service.auth.admin.listUsers({ page: 1, perPage: 1 }),
   ]);
 
@@ -82,12 +82,15 @@ export async function GET() {
   for (const s of subs.rows) byStatus[s.status ?? "null"] = (byStatus[s.status ?? "null"] ?? 0) + 1;
   const trialingNow = subs.rows.filter((s) => s.status === "trialing" && (!s.trial_end || new Date(s.trial_end).getTime() > now)).length;
 
+  // Revenu : seulement les abonnements payés par Stripe (un accès offert par un administrateur ne rapporte rien)
+  const paying = subs.rows.filter((s) => s.status === "active" && s.stripe_subscription_id).length;
+
   const stats = {
     total_users:  customers.length,
     trialing:     trialingNow,
     active:       byStatus["active"] ?? 0,
     canceled:     byStatus["canceled"] ?? 0,
-    mrr_estimate: Math.round((byStatus["active"] ?? 0) * PRICING.monthlyAmount * 100) / 100,
+    mrr_estimate: Math.round(paying * PRICING.monthlyAmount * 100) / 100,
   };
 
   const diagnostic = {
