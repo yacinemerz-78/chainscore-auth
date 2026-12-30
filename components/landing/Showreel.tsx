@@ -10,8 +10,8 @@ import type { Lang } from "@/lib/lang-rules";
 type T = (fr: string, en: string) => string;
 const translator = (lang: Lang): T => (fr, en) => (lang === "en" ? en : fr);
 
-// Durée d'affichage de chaque étape (18 s auparavant)
-const STEP_MS = 10000;
+// Durée d'affichage de chaque étape : 9 s, soit 27 s pour le tour complet
+const STEP_MS = 9000;
 const STEP_COUNT = 3;
 
 const steps = (t: T) => [
@@ -153,7 +153,7 @@ function Step2({ lang }: { lang: Lang }) {
     const step = () => {
       setScore((s) => {
         if (s >= target) return target;
-        frame = setTimeout(step, 25);
+        frame = setTimeout(step, 20);
         return s + 1;
       });
     };
@@ -235,10 +235,10 @@ function Step3({ lang }: { lang: Lang }) {
   const t = translator(lang);
   const lines = [
     { delay: 0,    text: t("🌅 Bonjour ! Voici ton briefing crypto du matin.", "🌅 Good morning! Here is your morning crypto briefing.") },
-    { delay: 850, text: t("📊 Score de santé : 77/100 — Portefeuille en bonne forme.", "📊 Health score: 77/100 — Portfolio in good shape.") },
-    { delay: 1700, text: t("💰 Valeur totale : 39 464 € (+4 724 € depuis l'achat)", "💰 Total value: €39,464 (+€4,724 since purchase)") },
-    { delay: 2550, text: t("₿ Bitcoin : +18.2%  ·  Ξ Ethereum : -4.7%  ·  ◎ Solana : +16.7%", "₿ Bitcoin: +18.2%  ·  Ξ Ethereum: -4.7%  ·  ◎ Solana: +16.7%") },
-    { delay: 3400, text: t("✅ Rien d'urgent aujourd'hui. Bonne journée !", "✅ Nothing urgent today. Have a good day!") },
+    { delay: 700, text: t("📊 Score de santé : 77/100 — Portefeuille en bonne forme.", "📊 Health score: 77/100 — Portfolio in good shape.") },
+    { delay: 1400, text: t("💰 Valeur totale : 39 464 € (+4 724 € depuis l'achat)", "💰 Total value: €39,464 (+€4,724 since purchase)") },
+    { delay: 2100, text: t("₿ Bitcoin : +18.2%  ·  Ξ Ethereum : -4.7%  ·  ◎ Solana : +16.7%", "₿ Bitcoin: +18.2%  ·  Ξ Ethereum: -4.7%  ·  ◎ Solana: +16.7%") },
+    { delay: 2800, text: t("✅ Rien d'urgent aujourd'hui. Bonne journée !", "✅ Nothing urgent today. Have a good day!") },
   ];
 
   const [visible, setVisible] = useState<number[]>([]);
