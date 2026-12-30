@@ -37,6 +37,7 @@ const PUBLIC_PATHS = [
   "/api/stripe/webhook",   // webhook Stripe — signature HMAC propre
   "/_next",
   "/favicon",
+  "/googlecaa1514841370a33.html", // validation Google Search Console : lue par Google, sans connexion
 ];
 
 export async function middleware(request: NextRequest) {
