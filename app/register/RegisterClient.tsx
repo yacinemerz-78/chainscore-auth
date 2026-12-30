@@ -10,10 +10,13 @@ import { signUp } from "@/app/api/auth/actions";
 import Logo from "@/components/ui/Logo";
 import LangFlags from "@/components/ui/LangFlags";
 import LegalLinks from "@/components/legal/LegalLinks";
+import OAuthButtons from "@/components/ui/OAuthButtons";
 import { PRICING } from "@/lib/legal";
+import { priceText } from "@/lib/plans";
+import type { ProviderId } from "@/lib/providers";
 import type { Lang } from "@/lib/lang-rules";
 
-export default function RegisterClient({ lang }: { lang: Lang }) {
+export default function RegisterClient({ lang, providers, yearly }: { lang: Lang; providers: ProviderId[]; yearly: boolean }) {
   const t = (fr: string, en_: string) => (lang === "en" ? en_ : fr);
   const [isPending, startTransition] = useTransition();
 
@@ -93,7 +96,7 @@ export default function RegisterClient({ lang }: { lang: Lang }) {
             ))}
           </ul>
           <p className="text-xs text-ink mt-3 border-t border-line pt-3">
-            {t("Après l'essai :", "After the trial:")} <span className="text-ink-white font-medium">{lang === "en" ? `${PRICING.monthlyEn} / month` : `${PRICING.monthly} / mois`}</span> — {t("résiliable à tout moment.", "cancel anytime.")}
+            {t("Après l'essai :", "After the trial:")} <span className="text-ink-white font-medium">{lang === "en" ? `${PRICING.monthlyEn} / month` : `${PRICING.monthly} / mois`}{yearly && t(` ou ${priceText("yearly", "fr")}`, ` or ${priceText("yearly", "en")}`)}</span> — {t("résiliable à tout moment.", "cancel anytime.")}
           </p>
         </div>
 
@@ -245,6 +248,9 @@ export default function RegisterClient({ lang }: { lang: Lang }) {
               )}
             </button>
           </form>
+
+          {/* Même consentement que le formulaire : la case ci-dessus */}
+          <OAuthButtons providers={providers} lang={lang} accepted={accepted} onError={(msg) => setError(msg)} />
         </div>
 
         <LegalLinks className="mt-6" lang={lang} />

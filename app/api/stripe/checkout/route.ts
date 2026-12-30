@@ -1,6 +1,6 @@
 /**
- * POST /api/stripe/checkout — ouvre la page de paiement Stripe de l'abonnement mensuel.
- * Montant : tarif Stripe STRIPE_PRICE_ID, à garder égal à PRICING (lib/legal.ts).
+ * POST /api/stripe/checkout { plan: "monthly" | "yearly" } — ouvre la page de paiement Stripe.
+ * Montant : tarif Stripe STRIPE_PRICE_ID ou STRIPE_PRICE_ID_YEARLY, vérifié égal au prix affiché (lib/legal.ts) avant chaque paiement.
  *
  * Règles :
  *  - 30 jours d'essai AU TOTAL : ils courent depuis l'inscription. S'abonner pendant l'essai garde sa date de fin
@@ -10,20 +10,26 @@
  *
  * Répond toujours en JSON : { url } ou { error, code? } (code "already" : gérer l'abonnement existant dans les Paramètres).
  */
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getLang } from "@/lib/lang";
 import { firstCharge, isAdminAccount, readSubscription } from "@/lib/access";
-import { ensureCustomer, liveSubscriptions, stripe } from "@/lib/stripe-admin";
+import { ensureCustomer, liveSubscriptions, priceId, priceMatches, stripe } from "@/lib/stripe-admin";
+import { isPlan, priceText } from "@/lib/plans";
+import { visitedUrl } from "@/lib/site-url";
 import { PRICING } from "@/lib/legal";
 
-export async function POST() {
+export async function POST(request: NextRequest) {
   const lang = await getLang();
   const t = (fr: string, en: string) => (lang === "en" ? en : fr);
   const fail = (status: number, fr: string, en: string, code?: string) => NextResponse.json({ error: t(fr, en), ...(code ? { code } : {}) }, { status });
   try {
-    if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_PRICE_ID) {
-      console.error("[stripe/checkout] STRIPE_SECRET_KEY ou STRIPE_PRICE_ID manquante");
+    const body = await request.json().catch(() => null);
+    const plan = body?.plan === undefined ? "monthly" : body.plan;
+    if (!isPlan(plan)) return fail(400, "Formule inconnue.", "Unknown plan.");
+    const price = priceId(plan);
+    if (!process.env.STRIPE_SECRET_KEY || !price) {
+      console.error("[stripe/checkout] STRIPE_SECRET_KEY ou tarif manquant, formule", plan);
       return fail(500, "Le paiement n'est pas encore disponible. Réessaie plus tard.", "Payment is not available yet. Please try again later.");
     }
 
@@ -40,24 +46,29 @@ export async function POST() {
     const live = (await liveSubscriptions(user.id, sub)).filter((s) => s.status !== "incomplete");
     if (live.length > 0) return fail(409, "Tu as déjà un abonnement en cours.", "You already have a subscription.", "already");
 
+    if (!(await priceMatches(price, plan))) {
+      console.error("[stripe/checkout] ⚠️ le tarif Stripe ne correspond pas au prix affiché, formule", plan);
+      return fail(500, "Le paiement n'est pas encore disponible. Réessaie plus tard.", "Payment is not available yet. Please try again later.");
+    }
+
     const customer = await ensureCustomer(user.id, user.email, sub?.stripe_customer_id ?? null);
     for await (const s of stripe().checkout.sessions.list({ customer, status: "open", limit: 100 })) await stripe().checkout.sessions.expire(s.id);
 
     const charge = firstCharge(sub, user.created_at, PRICING.trialDays); // null : essai terminé, premier paiement tout de suite
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+    const appUrl = await visitedUrl();
     const session = await stripe().checkout.sessions.create({
       customer,
       client_reference_id:       user.id,
       mode:                      "subscription",
       payment_method_types:      ["card"],
       payment_method_collection: "always",
-      line_items:                [{ price: process.env.STRIPE_PRICE_ID, quantity: 1 }],
+      line_items:                [{ price, quantity: 1 }],
       subscription_data:         { ...(charge ? { trial_end: Math.ceil(charge.getTime() / 1000) } : {}), metadata: { supabase_user_id: user.id } },
       metadata:                  { supabase_user_id: user.id },
       custom_text:               { submit: { message: t(
-        `Abonnement avec obligation de paiement : ${PRICING.monthly} par mois, sans engagement, résiliable à tout moment depuis Mon compte.`,
-        `Subscription with an obligation to pay: ${PRICING.monthlyEn} per month, no commitment, cancel anytime from My account.`) } },
+        `Abonnement avec obligation de paiement : ${priceText(plan, "fr")}, ${plan === "yearly" ? "renouvelé chaque année, sauf résiliation depuis Mon compte." : "sans engagement, résiliable à tout moment depuis Mon compte."}`,
+        `Subscription with an obligation to pay: ${priceText(plan, "en")}, ${plan === "yearly" ? "renewed every year unless you cancel from My account." : "no commitment, cancel anytime from My account."}`) } },
       success_url:               `${appUrl}/api/auth/app-session?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url:                `${appUrl}/register/checkout?canceled=1`,
       locale:                    lang,

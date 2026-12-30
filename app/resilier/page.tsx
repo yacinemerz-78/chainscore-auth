@@ -5,8 +5,9 @@ import { redirect } from "next/navigation";
 import { accountMetadata, getLang } from "@/lib/lang";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { readSubscription } from "@/lib/access";
-import { liveSubscriptions } from "@/lib/stripe-admin";
+import { liveSubscriptions, planOf } from "@/lib/stripe-admin";
 import { canWithdraw, withdrawalEnd } from "@/lib/contract-end";
+import type { Plan } from "@/lib/plans";
 import EndClient from "./EndClient";
 
 export const generateMetadata = accountMetadata;
@@ -19,15 +20,16 @@ export default async function EndPage({ searchParams }: { searchParams: Promise<
   const { sub, failed } = await readSubscription(user.id);
   const day = (d: Date) => d.toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", year: "numeric" });
 
-  let state: "none" | "unavailable" | "ready" = failed ? "unavailable" : "none", since = "", until: string | null = null, already = false;
+  let state: "none" | "unavailable" | "ready" = failed ? "unavailable" : "none", since = "", until: string | null = null, already = false, plan: Plan = "monthly";
   if (!failed) try {
     const live = await liveSubscriptions(user.id, sub);
     if (live.length > 0) {
       state = "ready";
+      plan = planOf(live[0]);
       since = day(new Date(live[0].created * 1000));
       already = live.every((s) => s.cancel_at_period_end || !!s.cancel_at);
       if (live.every((s) => canWithdraw(s)) && !(already && live.every((s) => s.status === "trialing"))) until = day(withdrawalEnd(live[0]));
     }
   } catch { state = "unavailable"; }
-  return <EndClient lang={lang} state={state} since={since} withdrawUntil={until} already={already} name={profile?.full_name ?? ""} email={user.email ?? ""} />;
+  return <EndClient lang={lang} state={state} plan={plan} since={since} withdrawUntil={until} already={already} name={profile?.full_name ?? ""} email={user.email ?? ""} />;
 }

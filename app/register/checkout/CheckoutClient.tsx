@@ -6,7 +6,7 @@ import { useState } from "react";
 import Logo from "@/components/ui/Logo";
 import LangFlags from "@/components/ui/LangFlags";
 import ManageSubscription from "@/components/settings/ManageSubscription";
-import { PRICING } from "@/lib/legal";
+import { amountText, priceText, yearlySaving, type Plan } from "@/lib/plans";
 import type { Lang } from "@/lib/lang-rules";
 
 // Uniquement ce que l'abonnement ajoute : les scores et la météo restent gratuits dans l'app
@@ -18,13 +18,14 @@ const FEATURES: Record<Lang, string[]> = {
 /** trial : essai en cours, sans carte · trialEnded : essai terminé · ended : abonnement terminé · unpaid : paiement refusé · subscribed : abonné · offered : accès offert */
 export type Situation = "trial" | "trialEnded" | "ended" | "unpaid" | "subscribed" | "offered";
 
-export default function CheckoutClient({ lang, situation, chargeDate, canceled }: { lang: Lang; situation: Situation; chargeDate: string | null; canceled: boolean }) {
+export default function CheckoutClient({ lang, yearly, situation, chargeDate, canceled }: { lang: Lang; yearly: boolean; situation: Situation; chargeDate: string | null; canceled: boolean }) {
   const t = (fr: string, en_: string) => (lang === "en" ? en_ : fr);
   const features = FEATURES[lang];
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState<string | null>(null);
 
-  const price = lang === "en" ? PRICING.monthlyEn : PRICING.monthly;
+  const [plan, setPlan]       = useState<Plan>("monthly");
+  const plans: Plan[] = yearly ? ["monthly", "yearly"] : ["monthly"];
   const canPay = situation === "trial" || situation === "trialEnded" || situation === "ended";
   const kept = t("Tes positions sont conservées.", "Your positions are kept.");
   const texts: Record<Situation, [string, string, string]> = {
@@ -42,7 +43,7 @@ export default function CheckoutClient({ lang, situation, chargeDate, canceled }
     setError(null);
 
     try {
-      const res = await fetch("/api/stripe/checkout", { method: "POST" });
+      const res = await fetch("/api/stripe/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan }) });
 
       // Lire le texte brut d'abord pour éviter "Unexpected end of JSON input"
       const text = await res.text();
@@ -140,6 +141,21 @@ export default function CheckoutClient({ lang, situation, chargeDate, canceled }
               ))}
             </ul>
 
+            {/* Choix de la formule */}
+            {plans.length > 1 && (
+              <div role="radiogroup" aria-label={t("Formule", "Plan")} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 16 }}>
+                {plans.map((p) => (
+                  <button key={p} type="button" role="radio" aria-checked={plan === p} disabled={loading} onClick={() => setPlan(p)}
+                    style={{ textAlign: "left", padding: "12px 12px", borderRadius: 12, cursor: "pointer", fontFamily: "inherit", color: "#e8ecf2",
+                      background: plan === p ? "rgba(245,166,35,.12)" : "transparent", border: `1px solid ${plan === p ? "#f5a623" : "#2a3347"}` }}>
+                    <span style={{ display: "block", fontSize: 12.5, color: plan === p ? "#f5a623" : "#a8b2c0", fontWeight: 600 }}>{p === "yearly" ? t("Annuel", "Yearly") : t("Mensuel", "Monthly")}</span>
+                    <span style={{ display: "block", fontSize: 15, fontWeight: 700, marginTop: 2 }}>{amountText(p, lang)}</span>
+                    <span style={{ display: "block", fontSize: 11.5, color: "#8b95a8", marginTop: 2 }}>{p === "yearly" ? t(`${yearlySaving(lang)} de moins sur l'année`, `${yearlySaving(lang)} less over the year`) : t("sans engagement", "no commitment")}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
             {/* Prix */}
             <div style={{
               marginTop: 14,
@@ -151,7 +167,7 @@ export default function CheckoutClient({ lang, situation, chargeDate, canceled }
             }}>
               <span style={{ fontSize: 12.5, color: "#8b95a8" }}>{situation === "trial" ? t(`À partir du ${chargeDate}`, `From ${chargeDate}`) : t("À partir d'aujourd'hui", "From today")}</span>
               <span style={{ fontSize: 15, fontWeight: 700, color: "#e8ecf2" }}>
-                {lang === "en" ? PRICING.monthlyEn : PRICING.monthly} <span style={{ fontSize: 12, fontWeight: 400, color: "#8b95a8" }}>{t("/ mois", "/ month")}</span>
+                {amountText(plan, lang)} <span style={{ fontSize: 12, fontWeight: 400, color: "#8b95a8" }}>{plan === "yearly" ? t("/ an", "/ year") : t("/ mois", "/ month")}</span>
               </span>
             </div>
           </div>}
@@ -206,14 +222,16 @@ export default function CheckoutClient({ lang, situation, chargeDate, canceled }
                   <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
                   <line x1="1" y1="10" x2="23" y2="10"/>
                 </svg>
-                {t("S'abonner", "Subscribe")} — {price} {t("/ mois", "/ month")}
+                {t("S'abonner", "Subscribe")} — {priceText(plan, lang)}
               </>
             )}
           </button>}
 
           {/* Réassurance */}
           {canPay && <p style={{ fontSize: 11.5, color: "#8b95a8", textAlign: "center", margin: "12px 0 0" }}>
-            {t("Paiement sécurisé par Stripe · Résiliable à tout moment", "Secure payment by Stripe · Cancel anytime")}
+            {plan === "yearly"
+              ? t("Paiement sécurisé par Stripe · Renouvelé chaque année, avec un rappel par e-mail avant · Résiliable en ligne", "Secure payment by Stripe · Renewed every year, with an email reminder before · Cancel online")
+              : t("Paiement sécurisé par Stripe · Résiliable à tout moment", "Secure payment by Stripe · Cancel anytime")}
           </p>}
         </div>
 

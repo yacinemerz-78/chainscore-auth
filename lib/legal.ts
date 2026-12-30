@@ -4,7 +4,7 @@
  * Règle : rien n'est inventé. Toute information non fournie par l'éditeur reste un marqueur
  * « [à compléter : …] » (affiché en surbrillance sur les pages).
  */
-export const LEGAL_VERSION = "2026-12-30-v7";       // incrémenter à chaque modification des CGU / de la confidentialité (enregistré à l'inscription)
+export const LEGAL_VERSION = "2026-12-30-v8";       // incrémenter à chaque modification des CGU / de la confidentialité (enregistré à l'inscription)
 export const TERMS_COOKIE = "cs_terms";             // cookie court (httpOnly) posé avant un parcours OAuth : preuve du consentement donné avant la redirection
 export const LEGAL_VERSION_LABEL = "30 décembre 2026";
 
@@ -41,12 +41,16 @@ export const HOST = {
 /**
  * Prix de l'abonnement — SEUL endroit à modifier : présentation, inscription, essai, paramètres, CGU et estimation admin le lisent ici.
  * Seule autre copie : les e-mails de fin d'essai (constante PRICE de api/alerts.js, dépôt mychainscore).
- * ⚠️ Le montant réellement prélevé est celui du tarif Stripe désigné par STRIPE_PRICE_ID : les deux doivent toujours être identiques.
+ * ⚠️ Le montant réellement prélevé est celui du tarif Stripe désigné par STRIPE_PRICE_ID (mensuel) ou STRIPE_PRICE_ID_YEARLY (annuel) :
+ * la page de paiement refuse de s'ouvrir s'il n'est pas identique.
  */
 export const PRICING = {
   monthly: "4,99 €",
   monthlyEn: "€4.99",
   monthlyAmount: 4.99, // en euros, pour les calculs
+  yearly: "44,99 €",
+  yearlyEn: "€44.99",
+  yearlyAmount: 44.99,
   trialDays: 30,
   taxNote: "TTC",
 };

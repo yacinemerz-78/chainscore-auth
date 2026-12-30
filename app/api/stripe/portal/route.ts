@@ -5,13 +5,14 @@
  *
  * Retourne : { url: string } — URL de redirection vers le portail Stripe
  */
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getLang } from "@/lib/lang";
 import { PUBLISHER } from "@/lib/legal";
 import { portalUrl } from "@/lib/stripe-admin";
+import { visitedUrl } from "@/lib/site-url";
 
-export async function POST(req: NextRequest) {
+export async function POST() {
   // ── 1. Vérifier l'authentification ────────────────────────────────────────
   const supabase = await createClient();
   const {
@@ -36,12 +37,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? new URL(req.url).origin;
-
   // ── 3. Créer la Billing Portal Session ───────────────────────────────────
   // Une erreur Stripe (portail non configuré, client inconnu…) ne doit jamais remonter en page d'erreur brute.
   try {
-    return NextResponse.json({ url: await portalUrl(subscription.stripe_customer_id, await getLang(), appUrl) });
+    return NextResponse.json({ url: await portalUrl(subscription.stripe_customer_id, await getLang(), await visitedUrl()) });
   } catch (err) {
     console.error("[stripe/portal] création de la session échouée :", err instanceof Error ? err.message : err);
     return NextResponse.json(

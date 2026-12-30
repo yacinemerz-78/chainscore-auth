@@ -6,7 +6,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getLang } from "@/lib/lang";
 import { readSubscription } from "@/lib/access";
-import { cancelNow, liveSubscriptions, stopRenewal, syncSubscription } from "@/lib/stripe-admin";
+import { cancelNow, liveSubscriptions, planOf, stopRenewal, syncSubscription } from "@/lib/stripe-admin";
 import { canWithdraw, receiptLines, refundAll, sendReceipt, type EndKind, type Receipt } from "@/lib/contract-end";
 import { logActivity } from "@/lib/activity";
 
@@ -24,13 +24,14 @@ export async function POST(request: NextRequest) {
   const { sub, failed } = await readSubscription(user.id);
   if (failed) return fail(503, "Ton compte est illisible pour le moment. Rien n'a été modifié, réessaie dans un instant.", "Your account cannot be read right now. Nothing has changed, please try again in a moment.");
 
-  const receipt: Receipt = { kind, name, email, lang, at: new Date(), accessUntil: null, refunded: 0, refundPending: false };
+  const receipt: Receipt = { kind, name, email, lang, at: new Date(), accessUntil: null, refunded: 0, refundPending: false, plan: "monthly" };
   let ids: string[] = [];
   try {
     const live = await liveSubscriptions(user.id, sub);
     if (live.length === 0) return fail(404, "Aucun abonnement en cours pour ce compte.", "No current subscription for this account.");
     if (kind === "retractation" && !live.every((s) => canWithdraw(s))) return fail(409, "Le délai de rétractation de 14 jours est passé. Tu peux résilier à tout moment.", "The 14-day withdrawal period has ended. You can cancel at any time.");
     ids = live.map((s) => s.id);
+    receipt.plan = planOf(live[0]);
     // Rétractation pendant l'essai : rien n'a été payé, l'essai offert avant l'abonnement reste acquis
     if (kind === "resiliation" || live.every((s) => s.status === "trialing")) receipt.accessUntil = await stopRenewal(live);
     else await cancelNow(live);

@@ -4,6 +4,7 @@
  */
 import Stripe from "stripe";
 import { createAdminClient } from "@/lib/supabase/server";
+import { planAmount, type Plan } from "@/lib/plans";
 
 export interface SubRow { status: string | null; trial_end: string | null; stripe_customer_id?: string | null; stripe_subscription_id?: string | null }
 
@@ -51,15 +52,28 @@ export async function portalUrl(customerId: string, lang: "fr" | "en", origin: s
   return (await stripe().billingPortal.sessions.create({ customer: customerId, locale: lang, return_url: `${origin}/settings` })).url;
 }
 
-/** Résiliation déjà demandée : date de fin de l'accès. null = l'abonnement continue ; undefined = Stripe ne répond pas. */
-export async function cancellationDate(subscriptionId: string): Promise<string | null | undefined> {
-  if (!process.env.STRIPE_SECRET_KEY) return undefined;
+/** Formule d'un abonnement, d'après sa périodicité réelle chez Stripe. */
+export const planOf = (s: Stripe.Subscription): Plan => (s.items?.data?.[0]?.price?.recurring?.interval === "year" ? "yearly" : "monthly");
+
+/** Tarifs Stripe : variables Vercel. L'annuel n'est proposé nulle part tant que le sien n'est pas renseigné. */
+export const priceId = (plan: Plan) => (plan === "yearly" ? process.env.STRIPE_PRICE_ID_YEARLY : process.env.STRIPE_PRICE_ID) || null;
+export const yearlyOffered = () => !!process.env.STRIPE_PRICE_ID_YEARLY;
+
+/** Le tarif Stripe est-il exactement celui affiché (montant, euros, périodicité) ? Sinon on n'encaisse pas. */
+export async function priceMatches(id: string, plan: Plan): Promise<boolean> {
+  const p = await stripe().prices.retrieve(id);
+  return p.active && p.currency === "eur" && p.unit_amount === Math.round(planAmount(plan) * 100) && p.recurring?.interval === (plan === "yearly" ? "year" : "month") && p.recurring.interval_count === 1;
+}
+
+/** Ce que la base ne note pas : formule, date de fin si la résiliation est demandée, prochaine échéance. null = Stripe ne répond pas. */
+export async function subscriptionState(subscriptionId: string): Promise<{ plan: Plan; endsAt: string | null; renewsAt: string | null } | null> {
+  if (!process.env.STRIPE_SECRET_KEY) return null;
   try {
     const s = await stripe().subscriptions.retrieve(subscriptionId, {}, { timeout: 4_000, maxNetworkRetries: 0 });
-    return day(s.cancel_at ?? (s.cancel_at_period_end ? s.current_period_end : null));
+    return { plan: planOf(s), endsAt: day(s.cancel_at ?? (s.cancel_at_period_end ? s.current_period_end : null)), renewsAt: day(s.current_period_end) };
   } catch (err) {
-    console.error("[stripe] résiliation illisible :", err instanceof Error ? err.message : err);
-    return undefined;
+    console.error("[stripe] abonnement illisible :", err instanceof Error ? err.message : err);
+    return null;
   }
 }
 

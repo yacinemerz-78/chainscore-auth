@@ -34,6 +34,8 @@ const PUBLIC_PATHS = [
   "/auth/reset",           // retour du lien « mot de passe oublié » (échange du code, pas encore de session)
   "/api/webauthn",
   "/api/auth",
+  "/api/cron",              // tâche planifiée : secret vérifié par la route elle-même
+  "/sitemap.xml", "/robots.txt",
   "/api/account",          // « Mon compte » de l'application : jeton vérifié par la route elle-même
   "/api/stripe/webhook",   // webhook Stripe — signature HMAC propre
   "/_next",

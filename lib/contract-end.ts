@@ -6,7 +6,8 @@
  */
 import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe-admin";
-import { PRICING, PUBLISHER } from "@/lib/legal";
+import { PUBLISHER } from "@/lib/legal";
+import { priceText, type Plan } from "@/lib/plans";
 
 const DAY = 86_400_000;
 export const WITHDRAWAL_DAYS = 14;
@@ -30,7 +31,7 @@ export async function refundAll(subscriptionId: string): Promise<number> {
 }
 
 export type EndKind = "resiliation" | "retractation";
-export interface Receipt { kind: EndKind; name: string; email: string; lang: "fr" | "en"; at: Date; accessUntil: string | null; refunded: number; refundPending: boolean }
+export interface Receipt { kind: EndKind; name: string; email: string; lang: "fr" | "en"; at: Date; accessUntil: string | null; refunded: number; refundPending: boolean; plan: Plan }
 
 const dayText = (d: string | Date, en: boolean) => new Date(d).toLocaleDateString(en ? "en-GB" : "fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", year: "numeric" });
 export const money = (cents: number, en: boolean) => (cents / 100).toLocaleString(en ? "en-GB" : "fr-FR", { style: "currency", currency: "EUR" });
@@ -39,7 +40,7 @@ export const money = (cents: number, en: boolean) => (cents / 100).toLocaleStrin
 export function receiptLines(r: Receipt): string[] {
   const en = r.lang === "en", t = (fr: string, english: string) => (en ? english : fr);
   const time = r.at.toLocaleTimeString(en ? "en-GB" : "fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" });
-  const price = en ? `${PRICING.monthlyEn} per month` : `${PRICING.monthly} par mois`;
+  const price = priceText(r.plan, r.lang);
   const when = t(`Demande de ${r.name}, reçue le ${dayText(r.at, en)} à ${time} (heure de Paris).`, `Request from ${r.name}, received on ${dayText(r.at, en)} at ${time} (Paris time).`);
   const contract = t(`Contrat concerné : abonnement MyChainScore, ${price}.`, `Contract: MyChainScore subscription, ${price}.`);
   const until = r.accessUntil ? dayText(r.accessUntil, en) : null;

@@ -5,13 +5,14 @@ import { Loader2 } from "lucide-react";
 import Logo from "@/components/ui/Logo";
 import LangFlags from "@/components/ui/LangFlags";
 import LegalLinks from "@/components/legal/LegalLinks";
-import { PRICING, PUBLISHER } from "@/lib/legal";
+import { PUBLISHER } from "@/lib/legal";
+import { priceText, type Plan } from "@/lib/plans";
 import type { Lang } from "@/lib/lang-rules";
 
 type Kind = "resiliation" | "retractation";
-interface Props { lang: Lang; state: "none" | "unavailable" | "ready"; since: string; withdrawUntil: string | null; already: boolean; name: string; email: string }
+interface Props { lang: Lang; state: "none" | "unavailable" | "ready"; plan: Plan; since: string; withdrawUntil: string | null; already: boolean; name: string; email: string }
 
-export default function EndClient({ lang, state, since, withdrawUntil, already, name: name0, email: email0 }: Props) {
+export default function EndClient({ lang, state, plan, since, withdrawUntil, already, name: name0, email: email0 }: Props) {
   const t = (fr: string, en: string) => (lang === "en" ? en : fr);
   const [kind, setKind] = useState<Kind | null>(null);
   const [name, setName] = useState(name0);
@@ -19,7 +20,7 @@ export default function EndClient({ lang, state, since, withdrawUntil, already, 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ lines: string[]; mailed: boolean } | null>(null);
-  const contract = t(`Abonnement MyChainScore, ${PRICING.monthly} par mois, souscrit le ${since}.`, `MyChainScore subscription, ${PRICING.monthlyEn} per month, started on ${since}.`);
+  const contract = t(`Abonnement MyChainScore, ${priceText(plan, "fr")}, souscrit le ${since}.`, `MyChainScore subscription, ${priceText(plan, "en")}, started on ${since}.`);
   const back = <a href="/settings" className="text-sm text-gold hover:underline">{t("← Mon compte", "← My account")}</a>;
 
   const send = async (e: React.FormEvent) => {

@@ -5,6 +5,7 @@
  * POST /api/webauthn/authenticate/verify   → vérifie et connecte l'utilisateur
  */
 import { NextRequest, NextResponse } from "next/server";
+import { SITE_URL } from "@/lib/site-url";
 import {
   generateAuthenticationOptions,
   verifyAuthenticationResponse,
@@ -12,8 +13,8 @@ import {
 import { createServiceClient } from "@/lib/supabase/server";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 
-const RP_ID  = process.env.WEBAUTHN_RP_ID  ?? "localhost";
-const ORIGIN = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+const RP_ID   = process.env.WEBAUTHN_RP_ID ?? new URL(SITE_URL).hostname;
+const ORIGIN  = SITE_URL;
 
 export async function POST(request: NextRequest) {
   const { pathname } = new URL(request.url);

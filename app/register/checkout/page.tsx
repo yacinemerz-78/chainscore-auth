@@ -6,6 +6,7 @@ import { accountMetadata, getLang } from "@/lib/lang";
 import { createClient } from "@/lib/supabase/server";
 import { firstCharge, hasAccess, isAdminAccount, readSubscription } from "@/lib/access";
 import { PRICING } from "@/lib/legal";
+import { yearlyOffered } from "@/lib/stripe-admin";
 import CheckoutClient, { type Situation } from "./CheckoutClient";
 
 export const generateMetadata = accountMetadata;
@@ -28,5 +29,5 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
     : "trialEnded";
   const chargeDate = charge?.toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", year: "numeric" }) ?? null;
 
-  return <CheckoutClient lang={lang} situation={situation} chargeDate={chargeDate} canceled={(await searchParams).canceled === "1"} />;
+  return <CheckoutClient lang={lang} yearly={yearlyOffered()} situation={situation} chargeDate={chargeDate} canceled={(await searchParams).canceled === "1"} />;
 }

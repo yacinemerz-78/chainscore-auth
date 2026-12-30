@@ -5,15 +5,16 @@
  * POST /api/webauthn/register/verify   → vérifie la réponse et sauvegarde la clé
  */
 import { NextRequest, NextResponse } from "next/server";
+import { SITE_URL } from "@/lib/site-url";
 import {
   generateRegistrationOptions,
   verifyRegistrationResponse,
 } from "@simplewebauthn/server";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 
-const RP_ID   = process.env.WEBAUTHN_RP_ID   ?? "localhost";
+const RP_ID   = process.env.WEBAUTHN_RP_ID ?? new URL(SITE_URL).hostname;
 const RP_NAME = process.env.WEBAUTHN_RP_NAME ?? "MyChainScore";
-const ORIGIN  = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+const ORIGIN  = SITE_URL;
 
 // ── POST /api/webauthn/register/options ───────────────────────────────────────
 export async function POST(request: NextRequest) {

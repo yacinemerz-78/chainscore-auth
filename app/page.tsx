@@ -15,6 +15,9 @@ import { isAdminEmail } from "@/lib/admin";
 import LegalLinks from "@/components/legal/LegalLinks";
 import Logo from "@/components/ui/Logo";
 import { PRICING, PUBLISHER } from "@/lib/legal";
+import { priceText } from "@/lib/plans";
+import { yearlyOffered } from "@/lib/stripe-admin";
+import { SITE_URL, indexable } from "@/lib/site-url";
 import type { Metadata } from "next";
 import { getLang } from "@/lib/lang";
 import LangFlags from "@/components/ui/LangFlags";
@@ -24,15 +27,18 @@ import Showreel from "@/components/landing/Showreel";
 const SPACE_URL = "/api/auth/app-session"; // liens <a> et non <Link> : pas de préchargement
 
 export async function generateMetadata(): Promise<Metadata> {
-  if ((await getLang()) !== "en") return {}; // français : titre et description du site
+  // Visible sur Google seulement à partir du jour du domaine (SITE_INDEXABLE) ; avant, « noindex » vient de app/layout.tsx
+  const open: Metadata = indexable() ? { robots: { index: true, follow: true }, alternates: { canonical: `${SITE_URL}/` } } : {};
+  if ((await getLang()) !== "en") return open; // français : titre et description du site
   const description = "Crypto analysis made simple for beginners.";
-  return { title: "MyChainScore", description, openGraph: { title: "MyChainScore", description, type: "website" } };
+  return { ...open, title: "MyChainScore", description, openGraph: { title: "MyChainScore", description, type: "website" } };
 }
 
 export default async function LandingPage() {
   const lang = await getLang();
   const t = (fr: string, en: string) => (lang === "en" ? en : fr);
   const price = lang === "en" ? PRICING.monthlyEn : PRICING.monthly;
+  const orYearly = yearlyOffered() ? t(` ou ${priceText("yearly", "fr")}`, ` or ${priceText("yearly", "en")}`) : "";
   // ── Vérification session ────────────────────────────────────────────────
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -173,7 +179,7 @@ export default async function LandingPage() {
             <span className="text-line">•</span>
             <span className="flex items-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5 text-up" />
-              {price} {t("/ mois après l'essai", "/ month after the trial")}
+              {price} {t(`/ mois${orYearly} après l'essai`, `/ month${orYearly} after the trial`)}
             </span>
           </p>
         </section>
@@ -297,7 +303,7 @@ export default async function LandingPage() {
               </Link>
             )}
             <p className="mt-3 text-xs text-ink">
-              {t("Après 30 jours :", "After 30 days:")} {price} {t("/ mois — résiliable à tout moment.", "/ month — cancel anytime.")}
+              {t("Après 30 jours :", "After 30 days:")} {price} {t(`/ mois${orYearly} — résiliable à tout moment.`, `/ month${orYearly} — cancel anytime.`)}
             </p>
           </div>
         </section>
@@ -337,7 +343,7 @@ export default async function LandingPage() {
               },
               {
                 q: t("Combien ça coûte après l'essai gratuit ?", "How much does it cost after the free trial?"),
-                a: `${price}${t(" par mois seulement, sans engagement. L'essai dure 30 jours et ne nécessite aucune carte bancaire. Tu décides en connaissance de cause.", " per month, with no commitment. The trial lasts 30 days and requires no credit card. You decide once you have tried it.")}`,
+                a: `${price}${t(` par mois seulement, sans engagement${orYearly}. L'essai dure 30 jours et ne nécessite aucune carte bancaire. Tu décides en connaissance de cause.`, ` per month, with no commitment${orYearly}. The trial lasts 30 days and requires no credit card. You decide once you have tried it.`)}`,
               },
               {
                 q: t("Je suis débutant en crypto — c'est fait pour moi ?", "I'm new to crypto — is it for me?"),

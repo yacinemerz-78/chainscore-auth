@@ -2,7 +2,7 @@
 /**
  * Server Actions d'authentification
  * - Email / password (signIn, signUp, signOut)
- * - OAuth (signInWithOAuth) → Google, GitHub, Apple
+ * - Google, Apple, Microsoft (signInWithOAuth)
  * - Routage admin intelligent (liste ADMIN_EMAILS + rôle DB via service_role)
  */
 import { revalidatePath } from "next/cache";
@@ -14,9 +14,9 @@ import { getAdminEmails, isAdminEmail } from "@/lib/admin";
 import { LEGAL_VERSION, TERMS_COOKIE } from "@/lib/legal";
 import { getLang, type Lang } from "@/lib/lang";
 import { hasAccess, isAdminAccount, readSubscription } from "@/lib/access";
-import type { Provider } from "@supabase/supabase-js";
-
-const APP_URL      = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+import { LOGIN_TARGETS, TARGET_COOKIE, enabledProviders, type ProviderId } from "@/lib/providers";
+import { openAccount } from "@/lib/new-account";
+import { visitedUrl } from "@/lib/site-url";
 
 // Alerte au démarrage si aucune adresse admin n'est configurée sur Vercel (ADMIN_EMAILS).
 if (getAdminEmails().length === 0) {
@@ -146,7 +146,7 @@ export async function signUp(formData: FormData) {
     password,
     options: {
       data: { full_name: fullName, lang }, // langue des e-mails envoyés à ce compte
-      emailRedirectTo: `${APP_URL}/auth/callback`,
+      emailRedirectTo: `${await visitedUrl()}/auth/callback`,
     },
   });
 
@@ -161,47 +161,7 @@ export async function signUp(formData: FormData) {
       metadata:   { method: "email", terms_accepted: true, legal_version: LEGAL_VERSION },
     });
 
-    // Filet de sécurité : s'assure qu'une ligne existe dans profiles même si le
-    // trigger Supabase `on_auth_user_created` n'a pas tourné (schéma non appliqué,
-    // projet réinitialisé, etc.). on_conflict: id → no-op si la ligne existe déjà.
-    try {
-      const service = createAdminClient();
-      const { error: profileError } = await service.from("profiles").upsert(
-        {
-          id:        data.user.id,
-          email:     data.user.email ?? "",
-          full_name: fullName,
-          role:      "user",
-        },
-        { onConflict: "id", ignoreDuplicates: true }
-      );
-      // Supabase ne lève pas d'exception : l'échec est dans `error`
-      if (profileError) console.error(`[auth/actions] ❌ Profil NON créé pour ${data.user.id} :`, profileError.code, profileError.message);
-    } catch (err) {
-      // Non bloquant : le trigger a peut-être déjà inséré la ligne
-      console.warn("[auth/actions] upsert profiles fallback échoué :", err);
-    }
-
-    // Crée automatiquement un essai gratuit de 30 jours pour tout nouvel utilisateur.
-    // ignoreDuplicates: true → no-op si une ligne existe déjà (re-inscription même email,
-    // webhook Stripe qui aurait déjà tourné, etc.). Ne remplace jamais un abonnement actif.
-    try {
-      const service = createAdminClient();
-      const trialEnd = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
-      const { error: trialError } = await service.from("subscriptions").upsert(
-        {
-          user_id:   data.user.id,
-          status:    "trialing",
-          trial_end: trialEnd,
-        },
-        { onConflict: "user_id", ignoreDuplicates: true }
-      );
-      if (trialError) console.error(`[auth/actions] ❌ Essai gratuit NON créé pour ${data.user.id} :`, trialError.code, trialError.message);
-      else console.log(`[auth/actions] ✅ Essai gratuit créé jusqu'au ${trialEnd} pour ${data.user.email}`);
-    } catch (err) {
-      // Non bloquant : l'essai peut déjà exister ou la table peut être indisponible
-      console.warn("[auth/actions] upsert subscriptions (trial) échoué :", err);
-    }
+    await openAccount(data.user, fullName); // profil et essai gratuit de 30 jours, comme pour Google, Apple et Microsoft
   }
 
   if (data.session) {
@@ -216,46 +176,40 @@ export async function signUp(formData: FormData) {
   return { success: true, message: t("Un e-mail de confirmation t'a été envoyé. Vérifie ta boîte mail.", "A confirmation email has been sent to you. Check your inbox.") };
 }
 
-// ── OAuth (Google / GitHub / Apple) ───────────────────────────────────────────
-export async function signInWithOAuth(provider: Provider, acceptedTerms?: boolean) {
-  const { t } = await texts();
-  // Consentement obligatoire AVANT de partir chez Google / GitHub / Apple (vérifié côté serveur).
+// ── Google / Apple / Microsoft ───────────────────────────────────────────────
+// Renvoie l'adresse du fournisseur ; c'est le navigateur qui y va. Le compte est complété au retour, dans /auth/callback.
+export async function signInWithOAuth(provider: ProviderId, acceptedTerms?: boolean, to?: string | null): Promise<{ url: string } | { error: string }> {
+  const { lang, t } = await texts();
+  const unavailable = { error: t("Impossible de démarrer la connexion. Réessaie.", "Unable to start the sign-in. Please try again.") };
+  if (!enabledProviders().includes(provider)) return unavailable;
+  // Consentement obligatoire AVANT de partir chez le fournisseur (vérifié côté serveur).
   if (acceptedTerms !== true) {
     return { error: t("Merci d'accepter les conditions générales d'utilisation et la politique de confidentialité pour continuer.", "Please accept the terms of use and the privacy policy to continue.") };
   }
-  // Preuve du consentement : cookie court (httpOnly) relu par /auth/callback, qui l'enregistre avec la version des textes.
+  // Cookies courts (httpOnly) relus par /auth/callback : version des textes acceptés, et page demandée (valeur fixe).
   // (Pas de paramètre dans l'URL de retour : Supabase exige une correspondance exacte avec la liste d'URL autorisées.)
-  const jar = await cookies();
-  jar.set(TERMS_COOKIE, LEGAL_VERSION, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure:   process.env.NODE_ENV === "production",
-    path:     "/",
-    maxAge:   30 * 60,
-  });
+  const jar = await cookies(), short = { httpOnly: true, sameSite: "lax" as const, secure: process.env.NODE_ENV === "production", path: "/", maxAge: 30 * 60 };
+  jar.set(TERMS_COOKIE, LEGAL_VERSION, short);
+  if (to && Object.hasOwn(LOGIN_TARGETS, to)) jar.set(TARGET_COOKIE, to, short); else jar.delete(TARGET_COOKIE);
 
   const supabase = await createClient();
-
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
     options: {
-      redirectTo: `${APP_URL}/auth/callback`,
-      // Scopes utiles pour chaque provider
-      scopes: provider === "google" ? "email profile" : undefined,
+      redirectTo: `${await visitedUrl()}/auth/callback`,
+      scopes: provider === "azure" ? "email" : undefined, // sans quoi Microsoft ne transmet pas l'adresse
+      queryParams: provider === "apple" ? undefined : { prompt: "select_account", ...(provider === "google" ? { hl: lang } : {}) }, // laisse choisir le compte
     },
   });
-
-  if (error) return { error: t("Impossible de démarrer la connexion. Réessaie.", "Unable to start the sign-in. Please try again.") };
-
-  // Redirige vers l'URL OAuth du provider (gérée côté client)
-  if (data.url) redirect(data.url);
+  if (error || !data.url) { console.error("[auth/actions] fournisseur", provider, ":", error?.message ?? "pas d'adresse"); return unavailable; }
+  return { url: data.url };
 }
 
 // ── Mot de passe oublié ───────────────────────────────────────────────────────
 // Envoie le lien de réinitialisation. La réponse ne dit jamais si le compte existe
 // (Supabase répond « ok » pour une adresse inconnue) : pas d'énumération de comptes.
 // URL de retour à autoriser dans Supabase → Authentication → URL Configuration :
-//   ${APP_URL}/auth/reset   (sans paramètre de requête : correspondance exacte)
+//   <adresse du site>/auth/reset   (sans paramètre de requête : correspondance exacte)
 export async function requestPasswordReset(emailRaw: string): Promise<{ ok: true } | { error: string }> {
   const { t } = await texts();
   const email = (typeof emailRaw === "string" ? emailRaw : "").trim().toLowerCase();
@@ -264,7 +218,7 @@ export async function requestPasswordReset(emailRaw: string): Promise<{ ok: true
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${APP_URL}/auth/reset` });
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${await visitedUrl()}/auth/reset` });
 
   if (error) {
     // L'adresse n'est volontairement pas journalisée.

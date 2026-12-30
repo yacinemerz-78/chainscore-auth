@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import LegalShell, { Section } from "@/components/legal/LegalShell";
 import { PUBLISHER, PRICING, SITE } from "@/lib/legal";
+import { priceText } from "@/lib/plans";
 
 export const metadata: Metadata = {
   title: "Conditions générales d'utilisation — MyChainScore",
@@ -66,8 +67,14 @@ export default function CguPage() {
             Si tu t'abonnes pendant l&apos;essai, le premier prélèvement a lieu à la fin de celui-ci ; après l&apos;essai, il a lieu le jour même.
           </li>
           <li>
-            L&apos;abonnement est de <strong className="text-ink-white">{PRICING.monthly} par mois {PRICING.taxNote}</strong>, payable par carte via
-            Stripe, avec reconduction mensuelle.
+            L&apos;abonnement est, au choix, de <strong className="text-ink-white">{priceText("monthly", "fr")} {PRICING.taxNote}</strong>, avec reconduction mensuelle,
+            ou de <strong className="text-ink-white">{priceText("yearly", "fr")} {PRICING.taxNote}</strong>, avec reconduction annuelle. Il est payable par carte via Stripe.
+          </li>
+          <li>
+            <strong className="text-ink-white">Renouvellement de l&apos;abonnement annuel :</strong> nous t&apos;envoyons un e-mail au plus tôt trois mois et au plus tard un mois avant la date limite
+            pour résilier. Il indique cette date et le prix. Sans résiliation de ta part, l&apos;abonnement est renouvelé pour un an. Si nous oublions ce rappel, tu peux mettre fin
+            gratuitement à ton contrat à tout moment après le renouvellement ; la partie de l&apos;année non utilisée t&apos;est alors remboursée dans les 30 jours
+            (<a href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000034072591/" target="_blank" rel="noopener noreferrer" className="text-gold hover:underline">article L215-1 du Code de la consommation</a>).
           </li>
           <li>
             <strong className="text-ink-white">Résiliation :</strong> tu peux résilier à tout moment, gratuitement et en ligne, avec le lien{" "}

@@ -1,6 +1,6 @@
 /**
  * /api/account — « Mon compte » de l'application (autre adresse : jeton dans l'en-tête Authorization, jamais de cookie).
- *   GET  ?lang=fr|en                               profil, photo, abonnement
+ *   GET  ?lang=fr|en                               profil, abonnement
  *   POST { action: "profile", name, pseudo }       nom et pseudo
  *   POST { action: "portal" }                      page Stripe (carte et factures)
  * Sécurité : identité vérifiée auprès de Supabase à chaque appel ; seule l'application peut lire la réponse ; jamais mise en cache.
@@ -11,8 +11,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { isAdminAccount, readSubscription } from "@/lib/access";
 import { portalUrl } from "@/lib/stripe-admin";
+import { passwordlessProvider } from "@/lib/providers";
+import { visitedUrl } from "@/lib/site-url";
 import { cleanLang, type Lang } from "@/lib/lang-rules";
-import { NAME_MAX, PSEUDO_MAX, cleanText, emailPhoto, subscriptionView } from "@/lib/account";
+import { NAME_MAX, PSEUDO_MAX, cleanText, subscriptionView } from "@/lib/account";
 
 const APP_ORIGIN = new URL(process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://mychainscore.vercel.app").origin;
 const HEADERS = { "Access-Control-Allow-Origin": APP_ORIGIN, "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Max-Age": "600", "Cache-Control": "no-store", Vary: "Origin" };
@@ -32,12 +34,12 @@ export async function GET(request: NextRequest) {
   if (!user) return json(401, { error: "UNAUTHENTICATED" });
   const lang: Lang = cleanLang(request.nextUrl.searchParams.get("lang")) ?? "fr";
   const email = user.email ?? "";
-  const [{ data: profile, error }, { sub, failed }, admin, photo] = await Promise.all([
+  const [{ data: profile, error }, { sub, failed }, admin] = await Promise.all([
     createAdminClient().from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
-    readSubscription(user.id), isAdminAccount(user), emailPhoto(email),
+    readSubscription(user.id), isAdminAccount(user),
   ]);
   if (error) { console.error("[account] profil illisible :", error.code, error.message); return json(503, { error: "UNAVAILABLE" }); }
-  return json(200, { email, name: profile?.full_name ?? "", pseudo: cleanText(user.user_metadata?.pseudo, PSEUDO_MAX) ?? "", photo, subscription: await subscriptionView(sub, failed, admin, lang) });
+  return json(200, { email, name: profile?.full_name ?? "", pseudo: cleanText(user.user_metadata?.pseudo, PSEUDO_MAX) ?? "", signInWith: passwordlessProvider(user.app_metadata), subscription: await subscriptionView(sub, failed, admin, lang) });
 }
 
 export async function POST(request: NextRequest) {
@@ -58,7 +60,7 @@ export async function POST(request: NextRequest) {
   if (body?.action === "portal") {
     const { sub } = await readSubscription(user.id);
     if (!sub?.stripe_customer_id) return json(404, { error: "NO_SUBSCRIPTION" });
-    try { return json(200, { url: await portalUrl(sub.stripe_customer_id, cleanLang(body.lang) ?? "fr", process.env.NEXT_PUBLIC_APP_URL ?? request.nextUrl.origin) }); }
+    try { return json(200, { url: await portalUrl(sub.stripe_customer_id, cleanLang(body.lang) ?? "fr", await visitedUrl()) }); }
     catch (err) { console.error("[account] portail Stripe :", err instanceof Error ? err.message : err); return json(502, { error: "PORTAL_FAILED" }); }
   }
   return json(400, { error: "UNKNOWN_ACTION" });

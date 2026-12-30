@@ -15,9 +15,10 @@ import BiometricButton from "@/components/ui/BiometricButton";
 import { BIOMETRICS_ENABLED } from "@/lib/features";
 import OAuthButtons from "@/components/ui/OAuthButtons";
 import LegalLinks from "@/components/legal/LegalLinks";
+import { LOGIN_TARGETS, type ProviderId } from "@/lib/providers";
 import type { Lang } from "@/lib/lang-rules";
 
-export default function LoginClient({ lang }: { lang: Lang }) {
+export default function LoginClient({ lang, providers }: { lang: Lang; providers: ProviderId[] }) {
   const t = (fr: string, en_: string) => (lang === "en" ? en_ : fr);
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
@@ -36,6 +37,8 @@ export default function LoginClient({ lang }: { lang: Lang }) {
     const err = searchParams.get("error");
     if (err === "callback_failed") setError(t("Lien de confirmation invalide ou expiré.", "This confirmation link is invalid or has expired."));
     if (err === "exchange_failed")  setError(t("Erreur d'authentification. Réessaie.", "Authentication error. Please try again."));
+    if (err === "cancelled")        setInfoMsg(t("Connexion annulée. Tu peux réessayer ou utiliser ton adresse e-mail.", "Sign-in cancelled. You can try again or use your email address."));
+    if (err === "no_email")         setError(t("Ce service ne nous a pas transmis d'adresse e-mail. Inscris-toi avec ton adresse e-mail.", "This service did not share an email address with us. Sign up with your email address instead."));
     if (err === "terms_required")   setError(t("Pour créer ton compte, accepte d'abord les CGU et la politique de confidentialité, puis réessaie.", "To create your account, first accept the terms of use and the privacy policy, then try again."));
     if (err === "reset_failed")     setError(t("Ce lien de réinitialisation est invalide ou a expiré. Demandes-en un nouveau avec « Mot de passe oublié ? ».", "This reset link is invalid or has expired. Request a new one with “Forgot password?”."));
     if (searchParams.get("reset") === "ok") setInfoMsg(t("Mot de passe mis à jour. Connecte-toi avec ton nouveau mot de passe.", "Password updated. Sign in with your new password."));
@@ -81,7 +84,7 @@ export default function LoginClient({ lang }: { lang: Lang }) {
       // On navigue d'abord (synchrone), puis on met à jour l'UI.
       // Venu s'abonner (?to=abonnement) ou voir son compte (?to=compte) : retour à cette page. Valeurs fixes, jamais une adresse lue dans l'URL.
       const to = searchParams.get("to");
-      const dest = to === "compte" ? "/settings" : to === "resilier" ? "/resilier" : to === "motdepasse" ? "/mot-de-passe" : to === "abonnement" && result.redirect === "/api/auth/app-session" ? "/register/checkout" : result.redirect;
+      const dest = to && Object.hasOwn(LOGIN_TARGETS, to) && (to !== "abonnement" || result.redirect === "/api/auth/app-session") ? LOGIN_TARGETS[to] : result.redirect;
       window.location.replace(dest);
     });
   };
@@ -175,8 +178,8 @@ export default function LoginClient({ lang }: { lang: Lang }) {
               onError={(msg) => msg && setError(msg)} />
           )}
 
-          {/* Boutons OAuth : n'apparaissent que si un fournisseur est activé (NEXT_PUBLIC_OAUTH_*) */}
-          <OAuthButtons lang={lang} onError={(msg) => setError(msg)} />
+          {/* Google, Apple, Microsoft : n'apparaissent que si un fournisseur est activé (lib/providers.ts) */}
+          <OAuthButtons providers={providers} lang={lang} to={searchParams.get("to")} onError={(msg) => setError(msg)} />
         </div>
 
         <p className="text-center text-sm text-ink mt-6">
