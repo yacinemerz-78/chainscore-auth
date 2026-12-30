@@ -1,9 +1,9 @@
-/** Ouverture d'un compte, la même pour tous (e-mail, Google, Apple, Microsoft) : profil et essai gratuit de 30 jours. Serveur uniquement. */
+/** Ouverture d'un compte, la même pour tous (e-mail, Google, Microsoft, Facebook) : profil et essai gratuit de 30 jours. Serveur uniquement. */
 import type { User } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/server";
 import { PRICING } from "@/lib/legal";
 
-/** Nom fourni par Google ou Microsoft (Apple n'en donne pas). Une ligne, 80 caractères. */
+/** Nom fourni par le service de connexion, s'il en donne un. Une ligne, 80 caractères. */
 export function providerName(user: User): string | null {
   const m = user.user_metadata ?? {};
   const raw = [m.full_name, m.name].find((x) => typeof x === "string" && x.trim());

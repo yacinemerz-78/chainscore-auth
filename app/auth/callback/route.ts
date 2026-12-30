@@ -1,7 +1,7 @@
 /**
  * Route de callback — échange le code auth après :
  * - Confirmation email
- * - Connexion Google, Apple ou Microsoft (le compte est complété ici : profil, essai gratuit, langue, preuve du consentement)
+ * - Connexion Google, Microsoft ou Facebook (le compte est complété ici : profil, essai gratuit, langue, preuve du consentement)
  * - Magic link WebAuthn
  */
 import { NextResponse } from "next/server";
@@ -25,7 +25,7 @@ export async function GET(request: Request) {
 
   if (error) {
     console.error("[auth/callback]", error, searchParams.get("error_description"));
-    // Retour de Google, Apple ou Microsoft (reconnu au cookie posé au départ) : annulation, ou adresse e-mail non transmise
+    // Retour de Google, Microsoft ou Facebook (reconnu au cookie posé au départ) : annulation, ou adresse e-mail non transmise
     const viaProvider = (await cookies()).has(TERMS_COOKIE);
     const why = !viaProvider ? "callback_failed" : error === "access_denied" ? "cancelled" : /email/i.test(searchParams.get("error_description") ?? "") ? "no_email" : "exchange_failed";
     return NextResponse.redirect(`${origin}/login?error=${why}`);

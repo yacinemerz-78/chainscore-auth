@@ -82,7 +82,7 @@ export default function ConfidentialitePage() {
           <li><strong className="text-ink-white">Supabase</strong> — authentification et base de données (comptes, abonnements, portefeuille synchronisé, réglages, journal). Région : {DB_REGION}.</li>
           <li><strong className="text-ink-white">Stripe</strong> — paiement de l&apos;abonnement (saisie de la carte sur la page sécurisée de Stripe).</li>
           <li><strong className="text-ink-white">Resend</strong> — envoi des e-mails (alertes, bilan quotidien, rappel avant et à la fin de l&apos;essai, e-mail de test).</li>
-          <li><strong className="text-ink-white">Google, Apple, Microsoft</strong> — connexion, seulement si tu choisis leur bouton. Ils nous transmettent ton adresse e-mail et, sauf Apple, ton nom.</li>
+          <li><strong className="text-ink-white">Google, Microsoft, Facebook (Meta)</strong> — connexion, seulement si tu choisis leur bouton. Ils nous transmettent ton adresse e-mail et ton nom. Google et Facebook y joignent le lien de ta photo de profil, que nous n&apos;utilisons pas.</li>
           <li><strong className="text-ink-white">CoinGecko</strong> — cours et indicateurs de marché. Les requêtes passent par nos serveurs : aucune donnée de compte ni de portefeuille ne leur est transmise.</li>
         </ul>
         <p>
@@ -119,7 +119,7 @@ export default function ConfidentialitePage() {
         </p>
       </Section>
 
-      <Section title="6. Tes droits">
+      <Section id="suppression" title="6. Tes droits">
         <p>
           Tu peux demander l&apos;accès à tes données, leur rectification, leur effacement, la limitation ou l&apos;opposition à leur traitement, ainsi que leur
           portabilité. Écris-nous à <Mail /> en indiquant l&apos;adresse e-mail de ton compte ; nous répondons dans un délai d&apos;un mois. La suppression du

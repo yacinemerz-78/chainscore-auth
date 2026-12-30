@@ -2,7 +2,7 @@
 /**
  * Server Actions d'authentification
  * - Email / password (signIn, signUp, signOut)
- * - Google, Apple, Microsoft (signInWithOAuth)
+ * - Google, Microsoft, Facebook (signInWithOAuth)
  * - Routage admin intelligent (liste ADMIN_EMAILS + rôle DB via service_role)
  */
 import { revalidatePath } from "next/cache";
@@ -161,7 +161,7 @@ export async function signUp(formData: FormData) {
       metadata:   { method: "email", terms_accepted: true, legal_version: LEGAL_VERSION },
     });
 
-    await openAccount(data.user, fullName); // profil et essai gratuit de 30 jours, comme pour Google, Apple et Microsoft
+    await openAccount(data.user, fullName); // profil et essai gratuit de 30 jours, comme pour Google, Microsoft et Facebook
   }
 
   if (data.session) {
@@ -176,7 +176,7 @@ export async function signUp(formData: FormData) {
   return { success: true, message: t("Un e-mail de confirmation t'a été envoyé. Vérifie ta boîte mail.", "A confirmation email has been sent to you. Check your inbox.") };
 }
 
-// ── Google / Apple / Microsoft ───────────────────────────────────────────────
+// ── Google / Microsoft / Facebook ──────────────────────────────────────────────
 // Renvoie l'adresse du fournisseur ; c'est le navigateur qui y va. Le compte est complété au retour, dans /auth/callback.
 export async function signInWithOAuth(provider: ProviderId, acceptedTerms?: boolean, to?: string | null): Promise<{ url: string } | { error: string }> {
   const { lang, t } = await texts();
@@ -198,7 +198,7 @@ export async function signInWithOAuth(provider: ProviderId, acceptedTerms?: bool
     options: {
       redirectTo: `${await visitedUrl()}/auth/callback`,
       scopes: provider === "azure" ? "email" : undefined, // sans quoi Microsoft ne transmet pas l'adresse
-      queryParams: provider === "apple" ? undefined : { prompt: "select_account", ...(provider === "google" ? { hl: lang } : {}) }, // laisse choisir le compte
+      queryParams: provider === "facebook" ? undefined : { prompt: "select_account", ...(provider === "google" ? { hl: lang } : {}) }, // laisse choisir le compte
     },
   });
   if (error || !data.url) { console.error("[auth/actions] fournisseur", provider, ":", error?.message ?? "pas d'adresse"); return unavailable; }

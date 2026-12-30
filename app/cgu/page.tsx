@@ -52,7 +52,7 @@ export default function CguPage() {
 
       <Section title="3. Compte">
         <p>
-          Tu crées un compte avec une adresse e-mail valide et un mot de passe. Tu es responsable de la confidentialité de tes identifiants et de
+          Tu crées un compte avec une adresse e-mail valide et un mot de passe, ou avec ton compte Google, Microsoft ou Facebook. Tu es responsable de la confidentialité de tes identifiants et de
           l&apos;activité réalisée depuis ton compte ; préviens-nous sans délai à <Mail /> en cas d&apos;utilisation suspecte. Les informations fournies doivent être exactes.{" "}
           Le service est réservé aux personnes majeures.
         </p>

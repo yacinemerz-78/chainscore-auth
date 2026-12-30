@@ -15,7 +15,7 @@ const STATUS: Record<string, string> = {
   active: "actif", trialing: "en essai", canceled: "terminé", past_due: "paiement en retard", unpaid: "impayé",
   incomplete: "premier paiement non abouti", incomplete_expired: "premier paiement abandonné", paused: "en pause",
 };
-const PROVIDER: Record<string, string> = { google: "Google", github: "GitHub", apple: "Apple", azure: "Microsoft" };
+const PROVIDER: Record<string, string> = { google: "Google", github: "GitHub", azure: "Microsoft", facebook: "Facebook" };
 
 export function journalText({ event_type, metadata }: Pick<JournalEntry, "event_type" | "metadata">): string {
   const m = (metadata && typeof metadata === "object" ? metadata : {}) as Record<string, unknown>;

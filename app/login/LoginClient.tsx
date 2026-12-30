@@ -1,6 +1,6 @@
 "use client";
 /**
- * Page de connexion — email/password + OAuth (Google, GitHub, Apple) + WebAuthn
+ * Page de connexion — email/password + OAuth (Google, Microsoft, Facebook) + WebAuthn
  *
  * Composant client (useSearchParams), enveloppé dans <Suspense> par page.tsx, qui lui donne la langue.
  */
@@ -178,7 +178,7 @@ export default function LoginClient({ lang, providers }: { lang: Lang; providers
               onError={(msg) => msg && setError(msg)} />
           )}
 
-          {/* Google, Apple, Microsoft : n'apparaissent que si un fournisseur est activé (lib/providers.ts) */}
+          {/* Google, Microsoft, Facebook : n'apparaissent que si un fournisseur est activé (lib/providers.ts) */}
           <OAuthButtons providers={providers} lang={lang} to={searchParams.get("to")} onError={(msg) => setError(msg)} />
         </div>
 

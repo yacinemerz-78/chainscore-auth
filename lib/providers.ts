@@ -1,14 +1,14 @@
 /**
- * Connexions Google, Apple et Microsoft. Aucune n'apparaît tant que sa variable ne vaut pas « true » dans Vercel
+ * Connexions Google, Microsoft et Facebook, dans cet ordre (Apple retiré pour le lancement). Aucune n'apparaît tant que sa variable ne vaut pas « true » dans Vercel
  * (à poser APRÈS le réglage du fournisseur dans Supabase). Le serveur refuse aussi un fournisseur non activé.
  * Microsoft : couvre les adresses Hotmail, Outlook et Live (nom « azure » chez Supabase).
  */
-export type ProviderId = "google" | "apple" | "azure";
-export const PROVIDER_NAMES: Record<ProviderId, string> = { google: "Google", apple: "Apple", azure: "Microsoft" };
+export type ProviderId = "google" | "azure" | "facebook";
+export const PROVIDER_NAMES: Record<ProviderId, string> = { google: "Google", azure: "Microsoft", facebook: "Facebook" };
 
 /** Lu côté serveur à chaque affichage. */
 export function enabledProviders(): ProviderId[] {
-  const on = { google: process.env.NEXT_PUBLIC_OAUTH_GOOGLE, apple: process.env.NEXT_PUBLIC_OAUTH_APPLE, azure: process.env.NEXT_PUBLIC_OAUTH_MICROSOFT };
+  const on = { google: process.env.NEXT_PUBLIC_OAUTH_GOOGLE, azure: process.env.NEXT_PUBLIC_OAUTH_MICROSOFT, facebook: process.env.NEXT_PUBLIC_OAUTH_FACEBOOK };
   return (Object.keys(on) as ProviderId[]).filter((p) => on[p] === "true");
 }
 
