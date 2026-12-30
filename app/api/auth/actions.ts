@@ -312,9 +312,8 @@ export async function updatePassword(password: string, confirm: string): Promise
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: t("Ce lien a expiré. Demande un nouveau lien de réinitialisation depuis la page de connexion.", "This link has expired. Request a new reset link from the sign-in page.") };
 
-  if (typeof password !== "string" || password.length < 8) return { error: t("Le mot de passe doit faire au moins 8 caractères.", "The password must be at least 8 characters long.") };
-  if (password.length > 72) return { error: t("Le mot de passe est trop long (72 caractères maximum).", "The password is too long (72 characters maximum).") };
-  if (password !== confirm) return { error: t("Les deux mots de passe ne correspondent pas.", "The two passwords do not match.") };
+  const invalid = passwordProblem(password, confirm, t);
+  if (invalid) return { error: invalid };
 
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
@@ -326,6 +325,41 @@ export async function updatePassword(password: string, confirm: string): Promise
 
   // Toutes les sessions sont fermées : la personne se reconnecte avec le nouveau mot de passe.
   await supabase.auth.signOut();
+  return { ok: true };
+}
+
+/** Règles communes au nouveau mot de passe. null = tout va bien. */
+function passwordProblem(password: unknown, confirm: unknown, t: (fr: string, en: string) => string): string | null {
+  if (typeof password !== "string" || password.length < 8) return t("Le mot de passe doit faire au moins 8 caractères.", "The password must be at least 8 characters long.");
+  if (password.length > 72) return t("Le mot de passe est trop long (72 caractères maximum).", "The password is too long (72 characters maximum).");
+  if (password !== confirm) return t("Les deux mots de passe ne correspondent pas.", "The two passwords do not match.");
+  return null;
+}
+
+/** Mon compte → Sécurité. L'ancien mot de passe est vérifié : un appareil laissé ouvert ne suffit pas. Les autres appareils sont déconnectés. */
+export async function changePassword(current: string, password: string, confirm: string): Promise<{ ok: true } | { error: string }> {
+  const { t } = await texts();
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user?.email) return { error: t("Ta session a expiré. Reconnecte-toi puis réessaie.", "Your session has expired. Sign in again and retry.") };
+  const invalid = passwordProblem(password, confirm, t);
+  if (invalid) return { error: invalid };
+  if (typeof current !== "string" || !current) return { error: t("Saisis ton mot de passe actuel.", "Enter your current password.") };
+  if (current === password) return { error: t("Le nouveau mot de passe doit être différent de l'ancien.", "The new password must be different from the old one.") };
+
+  const check = await supabase.auth.signInWithPassword({ email: user.email, password: current }); // session neuve sur cet appareil
+  if (check.error) {
+    if (check.error.status === 429) return { error: t("Trop de tentatives. Attends quelques minutes avant de réessayer.", "Too many attempts. Wait a few minutes before trying again.") };
+    if (check.error.status === 400) return { error: t("Le mot de passe actuel est incorrect.", "The current password is incorrect.") };
+    return { error: t("Impossible de modifier le mot de passe pour le moment. Réessaie plus tard.", "Unable to change the password right now. Try again later.") };
+  }
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    console.error("[auth/actions] change password :", error.status ?? "", error.code ?? error.message);
+    return { error: error.code === "weak_password" ? t("Ce mot de passe est trop faible. Choisis-en un plus long ou plus varié.", "This password is too weak. Choose a longer or more varied one.") : t("Impossible de modifier le mot de passe pour le moment. Réessaie plus tard.", "Unable to change the password right now. Try again later.") };
+  }
+  const out = await supabase.auth.signOut({ scope: "others" });
+  if (out.error) console.error("[auth/actions] autres sessions non fermées :", out.error.status ?? "", out.error.code ?? "");
   return { ok: true };
 }
 

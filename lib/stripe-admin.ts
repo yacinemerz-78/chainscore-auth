@@ -46,6 +46,11 @@ export async function stopRenewal(subs: Stripe.Subscription[]): Promise<string |
   return end ? new Date(end * 1000).toISOString() : null;
 }
 
+/** Page sécurisée de Stripe pour la carte et les factures. Au retour, /settings ramène à « Mon compte » dans l'application. */
+export async function portalUrl(customerId: string, lang: "fr" | "en", origin: string): Promise<string> {
+  return (await stripe().billingPortal.sessions.create({ customer: customerId, locale: lang, return_url: `${origin}/settings` })).url;
+}
+
 /** Résiliation déjà demandée : date de fin de l'accès. null = l'abonnement continue ; undefined = Stripe ne répond pas. */
 export async function cancellationDate(subscriptionId: string): Promise<string | null | undefined> {
   if (!process.env.STRIPE_SECRET_KEY) return undefined;

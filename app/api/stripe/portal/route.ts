@@ -6,14 +6,10 @@
  * Retourne : { url: string } — URL de redirection vers le portail Stripe
  */
 import { NextRequest, NextResponse } from "next/server";
-import Stripe from "stripe";
 import { createClient } from "@/lib/supabase/server";
 import { getLang } from "@/lib/lang";
 import { PUBLISHER } from "@/lib/legal";
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: "2025-02-24.acacia",
-});
+import { portalUrl } from "@/lib/stripe-admin";
 
 export async function POST(req: NextRequest) {
   // ── 1. Vérifier l'authentification ────────────────────────────────────────
@@ -45,12 +41,7 @@ export async function POST(req: NextRequest) {
   // ── 3. Créer la Billing Portal Session ───────────────────────────────────
   // Une erreur Stripe (portail non configuré, client inconnu…) ne doit jamais remonter en page d'erreur brute.
   try {
-    const portalSession = await stripe.billingPortal.sessions.create({
-      customer:   subscription.stripe_customer_id,
-      locale:     await getLang(),
-      return_url: `${appUrl}/settings`, // retour à la page Mon compte, qui montre la résiliation ou la nouvelle carte
-    });
-    return NextResponse.json({ url: portalSession.url });
+    return NextResponse.json({ url: await portalUrl(subscription.stripe_customer_id, await getLang(), appUrl) });
   } catch (err) {
     console.error("[stripe/portal] création de la session échouée :", err instanceof Error ? err.message : err);
     return NextResponse.json(

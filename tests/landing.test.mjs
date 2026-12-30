@@ -42,7 +42,7 @@ try {
   v = await visit(null, "/", 1280); t("ordinateur : en-tête habituel", (await v.nav()) === "Se connecter | Essai gratuit"); if (SHOT) await v.page.screenshot({ path: SHOT + "/ordinateur.png" }); await v.x.close();
 
   // Prix : 4,99 € partout, plus aucune trace de l'ancien
-  for (const [id, p, n] of [[null, "/", 3], [null, "/register", 1], ["rien", "/register/checkout", 1], [null, "/cgu", 1], ["abo", "/settings", 1], ["abo", "/settings?lang=en", 1]]) { v = await visit(id, p); const x = (await v.page.locator("body").evaluate((b) => b.textContent)).replace(/<!--.*?-->/g, "").replace(/\u00a0/g, " "); const found = (x.match(/4,99 €|€4\.99/g) || []).length;
+  for (const [id, p, n] of [[null, "/", 3], [null, "/register", 1], ["rien", "/register/checkout", 1], [null, "/cgu", 1]]) { v = await visit(id, p); const x = (await v.page.locator("body").evaluate((b) => b.textContent)).replace(/<!--.*?-->/g, "").replace(/\u00a0/g, " "); const found = (x.match(/4,99 €|€4\.99/g) || []).length;
     t(`${p} : 4,99 € (${n}), aucun ancien prix`, v.path() === p.split("?")[0] && found >= n && !/(^|[^\d,.])2 €|€2\b|2,99/.test(x), [v.path(), found, x.match(/.{20}(?:2 €|€2\b|2,99).{10}/g)]); await v.x.close(); }
 
   // Animation

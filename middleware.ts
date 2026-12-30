@@ -34,6 +34,7 @@ const PUBLIC_PATHS = [
   "/auth/reset",           // retour du lien « mot de passe oublié » (échange du code, pas encore de session)
   "/api/webauthn",
   "/api/auth",
+  "/api/account",          // « Mon compte » de l'application : jeton vérifié par la route elle-même
   "/api/stripe/webhook",   // webhook Stripe — signature HMAC propre
   "/_next",
   "/favicon",
@@ -140,6 +141,7 @@ export async function middleware(request: NextRequest) {
     url.pathname = "/login";
     if (pathname === "/settings") url.searchParams.set("to", "compte"); // retour à la page demandée après la connexion
     if (pathname === "/resilier") url.searchParams.set("to", "resilier");
+    if (pathname === "/mot-de-passe") url.searchParams.set("to", "motdepasse");
     return NextResponse.redirect(url);
   }
 

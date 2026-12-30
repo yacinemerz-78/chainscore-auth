@@ -82,6 +82,7 @@ export async function GET(request: NextRequest) {
     `#access_token=${encodeURIComponent(session.access_token)}` +
     `&expires_in=${expiresIn}` +
     (chosenLang ? `&lang=${chosenLang}` : "") +
+    (searchParams.get("from") === "settings" ? "&view=compte" : "") + // ouvre directement « Mon compte » dans l'app
     (admin ? "&admin=1" : ""); // simple indicateur d'affichage côté app (lien « Retour admin »)
   return redirectTo(`${MAIN_APP_URL}/${checkout ? "?checkout=success" : ""}${hash}`);
 }

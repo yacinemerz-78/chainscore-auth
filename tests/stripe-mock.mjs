@@ -9,4 +9,4 @@ https.request = (o, cb) => {
 };
 syncBuiltinESMExports();
 const realFetch = globalThis.fetch; // e-mails (Resend) : même faux service, jamais d'envoi réel
-globalThis.fetch = (u, o) => String(u?.url ?? u).startsWith("https://api.resend.com/") ? realFetch(`http://127.0.0.1:${process.env.STRIPE_MOCK_PORT}/resend`, { method: "POST", body: o.body }) : realFetch(u, o);
+globalThis.fetch = (u, o) => String(u?.url ?? u).startsWith("https://gravatar.com/") ? realFetch(`http://127.0.0.1:${process.env.STRIPE_MOCK_PORT}/gravatar?u=${encodeURIComponent(String(u))}`, { cache: "no-store", signal: o?.signal }) : String(u?.url ?? u).startsWith("https://api.resend.com/") ? realFetch(`http://127.0.0.1:${process.env.STRIPE_MOCK_PORT}/resend`, { method: "POST", body: o.body }) : realFetch(u, o);

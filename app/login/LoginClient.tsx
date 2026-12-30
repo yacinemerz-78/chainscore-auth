@@ -81,7 +81,7 @@ export default function LoginClient({ lang }: { lang: Lang }) {
       // On navigue d'abord (synchrone), puis on met à jour l'UI.
       // Venu s'abonner (?to=abonnement) ou voir son compte (?to=compte) : retour à cette page. Valeurs fixes, jamais une adresse lue dans l'URL.
       const to = searchParams.get("to");
-      const dest = to === "compte" ? "/settings" : to === "resilier" ? "/resilier" : to === "abonnement" && result.redirect === "/api/auth/app-session" ? "/register/checkout" : result.redirect;
+      const dest = to === "compte" ? "/settings" : to === "resilier" ? "/resilier" : to === "motdepasse" ? "/mot-de-passe" : to === "abonnement" && result.redirect === "/api/auth/app-session" ? "/register/checkout" : result.redirect;
       window.location.replace(dest);
     });
   };

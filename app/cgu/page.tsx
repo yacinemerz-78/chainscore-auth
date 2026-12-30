@@ -70,14 +70,15 @@ export default function CguPage() {
             Stripe, avec reconduction mensuelle.
           </li>
           <li>
-            Résiliation : tu peux résilier à tout moment, en un clic, depuis <strong className="text-ink-white">Mon compte → Abonnement</strong> (portail de facturation sécurisé de Stripe).
-            À défaut, écris à <Mail /> depuis l&apos;adresse de ton compte.{" "}
-            La résiliation prend effet à la fin de la période déjà payée ; aucun remboursement au prorata n&apos;est dû pour la période en cours. L&apos;accès reste ouvert jusqu&apos;à cette date.
+            <strong className="text-ink-white">Résiliation :</strong> tu peux résilier à tout moment, gratuitement et en ligne, avec le lien{" "}
+            <Link href="/resilier" className="text-gold hover:underline">Résilier mon contrat</Link>, présent en bas des pages et dans Mon compte → Abonnement.
+            À défaut, écris à <Mail /> depuis l&apos;adresse de ton compte. Tu reçois un accusé de réception par e-mail. Plus aucun prélèvement n&apos;a lieu et ton accès
+            reste ouvert jusqu&apos;à la fin de la période déjà payée, qui n&apos;est pas remboursée au prorata.
           </li>
           <li>
-            {/* RÉSERVE (ne pas afficher) : formulation du droit de rétractation fournie par l'éditeur, à faire valider juridiquement. */}
-            Droit de rétractation : conformément au Code de la consommation, tu disposes d&apos;un délai de 14 jours pour exercer ton droit de rétractation. Si tu demandes
-            expressément l&apos;exécution immédiate du service avant la fin de ce délai, tu reconnais perdre ce droit une fois le service pleinement exécuté.
+            <strong className="text-ink-white">Rétractation :</strong> tu as 14 jours après la souscription de ton abonnement pour changer d&apos;avis, sans avoir à te justifier.
+            Utilise « Renoncer au contrat ici » sur la même page, ou écris à <Mail />. L&apos;abonnement s&apos;arrête immédiatement et tout ce que tu as payé t&apos;est remboursé
+            sur ta carte, au plus tard dans les 14 jours.
           </li>
         </ul>
       </Section>
