@@ -352,7 +352,7 @@ export default function Showreel({ lang }: { lang: Lang }) {
       {/* En-tête */}
       <div className="text-center mb-12">
         <div className="inline-flex items-center gap-2 bg-gold/10 border border-gold/20 rounded-full px-4 py-1.5 text-xs font-medium text-gold mb-5">
-          {t("Démo interactive", "Interactive demo")}
+          {t("Démo interactive · Exemple fictif", "Interactive demo · Fictional example")}
         </div>
         <h2 className="text-3xl font-bold text-ink-white text-balance">
           {t("Comprendre ses cryptos en 3 étapes,", "Understand your cryptos in 3 steps,")}{" "}
