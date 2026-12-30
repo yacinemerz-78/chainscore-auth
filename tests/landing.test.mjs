@@ -1,7 +1,7 @@
 // Présentation toujours visible et liens de retour : site compilé, faux Supabase local (données fictives).
 //   NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54999 NEXT_PUBLIC_SUPABASE_ANON_KEY=anon npx next build
 //   LIBS=<dossier contenant node_modules/playwright-core> CHROME=<chemin> node tests/landing.test.mjs
-import http from "node:http"; import path from "node:path"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
+import fs from "node:fs"; import http from "node:http"; import path from "node:path"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 const { chromium } = createRequire(path.join(process.env.LIBS, "x.js"))("playwright-core");
 const SB = 54999, PORT = 3996, B = `http://127.0.0.1:${PORT}`, APP = "https://mychainscore.vercel.app", SHOT = process.env.SHOTS;
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url"), now = () => Math.floor(Date.now() / 1000);
@@ -44,6 +44,13 @@ try {
   // Prix : 4,99 € partout, plus aucune trace de l'ancien
   for (const [id, p, n] of [[null, "/", 3], [null, "/register", 1], ["rien", "/register/checkout", 1], [null, "/cgu", 1]]) { v = await visit(id, p); const x = (await v.page.locator("body").evaluate((b) => b.textContent)).replace(/<!--.*?-->/g, "").replace(/\u00a0/g, " "); const found = (x.match(/4,99 €|€4\.99/g) || []).length;
     t(`${p} : 4,99 € (${n}), aucun ancien prix`, v.path() === p.split("?")[0] && found >= n && !/(^|[^\d,.])2 €|€2\b|2,99/.test(x), [v.path(), found, x.match(/.{20}(?:2 €|€2\b|2,99).{10}/g)]); await v.x.close(); }
+
+  // CGU : renouvellement annuel, articles de loi en entier et visibles ; confidentialité : connexions
+  v = await visit(null, "/cgu"); { const x = (await v.page.locator("main").innerText()).replace(/\s+/g, " "), law = await v.page.locator("#code-de-la-consommation").innerText(), src = fs.readFileSync(new URL("../lib/law.ts", import.meta.url), "utf8"), wanted = [...src.matchAll(/^    "(.+)",$/gm)].map((m) => m[1]);
+    t("CGU : rappel avant le renouvellement annuel, texte validé", x.includes("nous t'envoyons un e-mail au plus tôt trois mois et au plus tard un mois avant la date limite pour résilier. Il indique cette date et le prix. Sans résiliation de ta part, l'abonnement est renouvelé pour un an. Si nous oublions ce rappel, tu peux mettre fin gratuitement à ton contrat à tout moment après le renouvellement ; la partie de l'année non utilisée t'est alors remboursée dans les 30 jours"), x.match(/Renouvellement de l.{300}/)?.[0]);
+    t("CGU : quatre articles de loi, huit alinéas, visibles sans rien déplier", wanted.length === 8 && wanted.every((p) => law.includes(p)) && ["L215-1", "L215-2", "L215-3", "L241-3"].every((a) => law.includes("Article " + a)), [wanted.length, law.slice(0, 200)]);
+    await v.page.getByRole("link", { name: /article L215-1 du Code/ }).click(); t("…le lien de l'article 4 y mène", v.page.url().endsWith("#code-de-la-consommation")); t("…lisible sur téléphone, sans débordement", (await v.page.evaluate(() => document.documentElement.scrollWidth)) <= 390); if (SHOT) await v.page.locator("#code-de-la-consommation").screenshot({ path: SHOT + "/cgu-articles.png" }); await v.x.close(); }
+  v = await visit(null, "/confidentialite"); t("confidentialité : Google, Apple, Microsoft ; Gravatar absent", (await v.page.locator("main").innerText()).includes("Google, Apple, Microsoft — connexion, seulement si tu choisis leur bouton. Ils nous transmettent ton adresse e-mail et, sauf Apple, ton nom.") && !/gravatar/i.test(await v.page.content())); await v.x.close();
 
   // Animation
   v = await visit(null); await v.page.getByRole("button", { name: /Bilan par e-mail/ }).click(); let t0 = Date.now(); await v.page.waitForFunction(() => { const e = [...document.querySelectorAll("p")].find((x) => x.textContent.includes("Rien d'urgent")); return e && +getComputedStyle(e.closest(".transition-all")).opacity > 0.98; }, null, { timeout: 9000 }); let d = Date.now() - t0;

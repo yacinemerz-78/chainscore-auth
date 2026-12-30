@@ -3,6 +3,7 @@ import Link from "next/link";
 import LegalShell, { Section } from "@/components/legal/LegalShell";
 import { PUBLISHER, PRICING, SITE } from "@/lib/legal";
 import { priceText } from "@/lib/plans";
+import { RENEWAL_LAW } from "@/lib/law";
 
 export const metadata: Metadata = {
   title: "Conditions générales d'utilisation — MyChainScore",
@@ -74,7 +75,7 @@ export default function CguPage() {
             <strong className="text-ink-white">Renouvellement de l&apos;abonnement annuel :</strong> nous t&apos;envoyons un e-mail au plus tôt trois mois et au plus tard un mois avant la date limite
             pour résilier. Il indique cette date et le prix. Sans résiliation de ta part, l&apos;abonnement est renouvelé pour un an. Si nous oublions ce rappel, tu peux mettre fin
             gratuitement à ton contrat à tout moment après le renouvellement ; la partie de l&apos;année non utilisée t&apos;est alors remboursée dans les 30 jours
-            (<a href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000034072591/" target="_blank" rel="noopener noreferrer" className="text-gold hover:underline">article L215-1 du Code de la consommation</a>).
+            (<a href="#code-de-la-consommation" className="text-gold hover:underline">article L215-1 du Code de la consommation</a>).
           </li>
           <li>
             <strong className="text-ink-white">Résiliation :</strong> tu peux résilier à tout moment, gratuitement et en ligne, avec le lien{" "}
@@ -148,6 +149,20 @@ export default function CguPage() {
 
       <Section title="12. Contact">
         <p>Pour toute question : <Mail />.</p>
+      </Section>
+
+      {/* Reproduction intégrale exigée par l'article L. 215-4 : toujours visible, jamais reformulée (lib/law.ts) */}
+      <Section id="code-de-la-consommation" title="Annexe. Code de la consommation : renouvellement des contrats">
+        <p>Textes de loi reproduits intégralement, applicables à l&apos;abonnement annuel (article 4).</p>
+        {RENEWAL_LAW.map((a) => (
+          <div key={a.ref} className="space-y-2 border-l-2 border-line pl-4">
+            <h3 className="text-sm font-semibold text-ink-white">
+              <a href={a.url} target="_blank" rel="noopener noreferrer" className="hover:text-gold hover:underline">{a.ref}</a>
+              <span className="font-normal text-ink"> — en vigueur depuis le {a.since}</span>
+            </h3>
+            {a.text.map((p) => <p key={p}>{p}</p>)}
+          </div>
+        ))}
       </Section>
     </LegalShell>
   );
