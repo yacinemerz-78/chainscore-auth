@@ -10,5 +10,5 @@
 Chaque modèle contient le français et l'anglais. La langue est celle du compte (`user_metadata.lang`) ; sans langue
 enregistrée (comptes créés avant), l'e-mail part en français. Contrôle : `cd tests/templates && go run .`
 
-Si l'adresse du site change, remplacer `https://chainscore-auth.vercel.app` dans les deux fichiers et dans Supabase.
+Si l'adresse du site change, remplacer `https://mychainscore-auth.vercel.app` dans les deux fichiers et dans Supabase.
 Les anciens liens (`/auth/callback`, `/auth/reset`) continuent de fonctionner.

@@ -11,7 +11,7 @@ export const LEGAL_VERSION_LABEL = "29 décembre 2026";
 export const SITE = {
   name: "MyChainScore",
   appUrl: "https://mychainscore.vercel.app",
-  accessUrl: "https://chainscore-auth.vercel.app",
+  accessUrl: "https://mychainscore-auth.vercel.app",
 };
 
 // Éditeur : la société (et non une personne physique).
@@ -40,7 +40,7 @@ export const HOST = {
 
 /**
  * Prix de l'abonnement — SEUL endroit à modifier : présentation, inscription, essai, paramètres, CGU et estimation admin le lisent ici.
- * Seule autre copie : les e-mails de fin d'essai (constante PRICE de api/alerts.js, dépôt chainscore-).
+ * Seule autre copie : les e-mails de fin d'essai (constante PRICE de api/alerts.js, dépôt mychainscore).
  * ⚠️ Le montant réellement prélevé est celui du tarif Stripe désigné par STRIPE_PRICE_ID : les deux doivent toujours être identiques.
  */
 export const PRICING = {

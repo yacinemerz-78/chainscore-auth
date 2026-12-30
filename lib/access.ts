@@ -1,6 +1,6 @@
 /**
  * Accès d'un compte : la même règle partout (connexion, ouverture de l'app, page d'abonnement, paramètres).
- * L'application applique la même de son côté (dépôt chainscore- : api/portfolio-sync.js et api/alerts.js).
+ * L'application applique la même de son côté (dépôt mychainscore : api/portfolio-sync.js et api/alerts.js).
  */
 import { createAdminClient } from "@/lib/supabase/server";
 import { isAdminEmail } from "@/lib/admin";
