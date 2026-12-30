@@ -42,11 +42,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     iso ? new Date(iso).toLocaleDateString(en ? "en-GB" : "fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", year: "numeric" }) : null;
   const subLine = en
     ? (sub?.status === "trialing" ? `Free trial in progress${fmtDate(sub.trial_end) ? ` — until ${fmtDate(sub.trial_end)}` : ""}.` :
-       sub?.status === "active"   ? "Subscription active (€2 per month)." :
+       sub?.status === "active"   ? "Subscription active (€4.99 per month)." :
        sub?.status                ? `Subscription status: ${sub.status}.` :
        "No subscription found for this account.")
     : (sub?.status === "trialing" ? `Essai gratuit en cours${fmtDate(sub.trial_end) ? ` — jusqu'au ${fmtDate(sub.trial_end)}` : ""}.` :
-       sub?.status === "active"   ? "Abonnement actif (2 € par mois)." :
+       sub?.status === "active"   ? "Abonnement actif (4,99 € par mois)." :
        sub?.status                ? `Statut de l'abonnement : ${sub.status}.` :
        "Aucun abonnement trouvé pour ce compte.");
 

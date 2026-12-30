@@ -88,7 +88,7 @@ export default function RegisterPage() {
             ))}
           </ul>
           <p className="text-xs text-ink mt-3 border-t border-line pt-3">
-            Après l'essai : <span className="text-ink-white font-medium">2 € / mois</span> — résiliable à tout moment.
+            Après l'essai : <span className="text-ink-white font-medium">4,99 € / mois</span> — résiliable à tout moment.
           </p>
         </div>
 

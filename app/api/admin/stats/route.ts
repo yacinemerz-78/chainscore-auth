@@ -86,7 +86,7 @@ export async function GET() {
     trialing:     trialingNow,
     active:       byStatus["active"] ?? 0,
     canceled:     byStatus["canceled"] ?? 0,
-    mrr_estimate: (byStatus["active"] ?? 0) * 2,
+    mrr_estimate: Math.round((byStatus["active"] ?? 0) * 499) / 100,
   };
 
   const diagnostic = {

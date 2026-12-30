@@ -137,7 +137,7 @@ export default async function LandingPage() {
             <span className="text-line">•</span>
             <span className="flex items-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5 text-up" />
-              2 € / mois après l&apos;essai
+              4,99 € / mois après l&apos;essai
             </span>
           </p>
         </section>
@@ -255,7 +255,7 @@ export default async function LandingPage() {
               <ArrowRight className="w-4 h-4" />
             </Link>
             <p className="mt-3 text-xs text-ink">
-              Après 30 jours : 2 € / mois — résiliable à tout moment.
+              Après 30 jours : 4,99 € / mois — résiliable à tout moment.
             </p>
           </div>
         </section>
@@ -295,7 +295,7 @@ export default async function LandingPage() {
               },
               {
                 q: "Combien ça coûte après l'essai gratuit ?",
-                a: "2 € par mois seulement, sans engagement. L'essai dure 30 jours et ne nécessite aucune carte bancaire. Vous décidez en connaissance de cause.",
+                a: "4,99 € par mois seulement, sans engagement. L'essai dure 30 jours et ne nécessite aucune carte bancaire. Vous décidez en connaissance de cause.",
               },
               {
                 q: "Je suis débutant en crypto — c'est fait pour moi ?",

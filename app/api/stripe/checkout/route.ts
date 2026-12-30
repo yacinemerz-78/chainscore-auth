@@ -1,6 +1,6 @@
 /**
  * POST /api/stripe/checkout
- * Crée une Stripe Checkout Session pour l'abonnement à 2 €/mois
+ * Crée une Stripe Checkout Session pour l'abonnement à 4,99 €/mois
  * avec 30 jours d'essai gratuit.
  *
  * Body JSON (optionnel) : {}
