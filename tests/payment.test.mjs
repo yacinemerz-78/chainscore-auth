@@ -2,7 +2,7 @@
 //   LIBS=<dossier contenant node_modules/playwright-core> CHROME=<chemin> node tests/payment.test.mjs   (après next build, voir signup.test.mjs)
 import http from "node:http"; import path from "node:path"; import { createHmac } from "node:crypto"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 const { chromium } = createRequire(path.join(process.env.LIBS, "x.js"))("playwright-core");
-const SB = 54999, ST = 54998, PORT = 3992, B = `http://127.0.0.1:${PORT}`, APP = "https://chainscore-app.vercel.app", SHOT = process.env.SHOTS, DAY = 864e5, SECRET = "whsec_fictif";
+const SB = 54999, ST = 54998, PORT = 3992, B = `http://127.0.0.1:${PORT}`, APP = "https://mychainscore.vercel.app", SHOT = process.env.SHOTS, DAY = 864e5, SECRET = "whsec_fictif";
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url"), sec = (ms) => Math.floor(ms / 1000), iso = (ms) => new Date(ms).toISOString();
 const NAMES = ["boss", "role", "essai", "presque", "expire", "paye", "offert", "resilie", "refuse", "abotrial", "sansligne", "vieux", "test", "jourj", "retard"], ID = Object.fromEntries(NAMES.map((n, i) => [n, `00000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`])), nameOf = (id) => NAMES.find((n) => ID[n] === id);
 let mails = [], mailDown = false, refundDown = false, charges = {}, outs = [], logoutDown = false, db, S, C, sessions, calls, down, dbDown, logs = "";

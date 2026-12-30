@@ -12,7 +12,7 @@ import { TERMS_COOKIE } from "@/lib/legal";
 import { LANG_COOKIE, cleanLang } from "@/lib/lang-rules";
 import { hasAccess, isAdminAccount, readSubscription } from "@/lib/access";
 
-const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://chainscore-app.vercel.app";
+const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://mychainscore.vercel.app";
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);

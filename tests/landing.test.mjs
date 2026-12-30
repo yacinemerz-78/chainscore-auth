@@ -3,7 +3,7 @@
 //   LIBS=<dossier contenant node_modules/playwright-core> CHROME=<chemin> node tests/landing.test.mjs
 import http from "node:http"; import path from "node:path"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 const { chromium } = createRequire(path.join(process.env.LIBS, "x.js"))("playwright-core");
-const SB = 54999, PORT = 3996, B = `http://127.0.0.1:${PORT}`, APP = "https://chainscore-app.vercel.app", SHOT = process.env.SHOTS;
+const SB = 54999, PORT = 3996, B = `http://127.0.0.1:${PORT}`, APP = "https://mychainscore.vercel.app", SHOT = process.env.SHOTS;
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url"), now = () => Math.floor(Date.now() / 1000);
 const user = (id) => ({ id, aud: "authenticated", email: id + "@test.dev", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" });
 let dbDown = false;

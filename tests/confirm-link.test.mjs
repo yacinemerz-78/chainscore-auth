@@ -3,7 +3,7 @@
 //   LIBS=<dossier contenant node_modules/playwright-core> CHROME=<chemin> node tests/confirm-link.test.mjs
 import fs from "node:fs"; import http from "node:http"; import path from "node:path"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 const { chromium } = createRequire(path.join(process.env.LIBS, "x.js"))("playwright-core");
-const SB = 54999, PORT = 3995, B = `http://127.0.0.1:${PORT}`, APP = "https://chainscore-app.vercel.app", SHOT = process.env.SHOTS;
+const SB = 54999, PORT = 3995, B = `http://127.0.0.1:${PORT}`, APP = "https://mychainscore.vercel.app", SHOT = process.env.SHOTS;
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url"), now = () => Math.floor(Date.now() / 1000);
 const user = (id) => ({ id, aud: "authenticated", email: id + "@test.dev", app_metadata: { provider: "email" }, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" });
 const session = (id) => ({ access_token: `${b64({ alg: "HS256" })}.${b64({ sub: id, exp: now() + 3600 })}.${b64("s")}`, token_type: "bearer", expires_in: 3600, expires_at: now() + 3600, refresh_token: "r-" + id, user: user(id) });

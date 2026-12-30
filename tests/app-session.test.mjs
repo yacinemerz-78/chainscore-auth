@@ -1,7 +1,7 @@
 // Tests de /api/auth/app-session sur le site compilé, avec un faux Supabase local (données fictives).
 //   NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54999 NEXT_PUBLIC_SUPABASE_ANON_KEY=anon npx next build && node tests/app-session.test.mjs
 import http from "node:http"; import { spawn } from "node:child_process";
-const SB = 54999, PORT = 3999, BASE = `http://127.0.0.1:${PORT}`, APP = "https://chainscore-app.vercel.app";
+const SB = 54999, PORT = 3999, BASE = `http://127.0.0.1:${PORT}`, APP = "https://mychainscore.vercel.app";
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const now = () => Math.floor(Date.now() / 1000);
 const users = { sub: "active", trial: "trialing", none: null, boss: null, role: null };

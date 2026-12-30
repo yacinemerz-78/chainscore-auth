@@ -1,7 +1,7 @@
 /**
  * GET /api/admin/app-link — « Accéder à l'application » (administrateur)
  *
- * L'application (chainscore-app) est sur un autre domaine : sa session ne vient pas
+ * L'application (mychainscore) est sur un autre domaine : sa session ne vient pas
  * des cookies d'ici mais d'un jeton transmis dans le fragment d'URL (#access_token=…),
  * exactement comme le fait /auth/callback pour les utilisateurs.
  *
@@ -17,7 +17,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { isAdminEmail } from "@/lib/admin";
 import { LANG_COOKIE, cleanLang } from "@/lib/lang-rules";
-const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://chainscore-app.vercel.app";
+const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://mychainscore.vercel.app";
 
 function redirectTo(url: string) {
   const res = NextResponse.redirect(url);

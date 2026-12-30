@@ -10,7 +10,7 @@ export const LEGAL_VERSION_LABEL = "29 décembre 2026";
 
 export const SITE = {
   name: "MyChainScore",
-  appUrl: "https://chainscore-app.vercel.app",
+  appUrl: "https://mychainscore.vercel.app",
   accessUrl: "https://chainscore-auth.vercel.app",
 };
 

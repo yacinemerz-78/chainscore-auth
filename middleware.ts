@@ -15,7 +15,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getAdminEmails, isAdminEmail } from "@/lib/admin";
 import { LANG_COOKIE, LANG_COOKIE_OPTIONS, cleanLang } from "@/lib/lang-rules";
 
-const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://chainscore-app.vercel.app";
+const MAIN_APP_URL = process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://mychainscore.vercel.app";
 
 if (getAdminEmails().length === 0) {
   console.error("[middleware] ⛔ ADMIN_EMAILS manquant — seuls les profils role='admin' en base accèdent à /admin. Configure cette variable sur Vercel.");

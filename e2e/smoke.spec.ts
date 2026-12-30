@@ -1,12 +1,12 @@
 /**
- * Tests de fumée E2E — chainscore-auth
+ * Tests de fumée E2E — mychainscore-auth
  * Lance avec : npx playwright test e2e/smoke.spec.ts --headed
  *
  * Prérequis : npx playwright install chromium
  */
 import { test, expect } from "@playwright/test";
 
-const BASE = process.env.BASE_URL ?? "https://chainscore-auth.vercel.app";
+const BASE = process.env.BASE_URL ?? "https://mychainscore-auth.vercel.app";
 
 // ── 1. Redirections publiques ────────────────────────────────────────────────
 

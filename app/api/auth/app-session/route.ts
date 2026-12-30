@@ -1,7 +1,7 @@
 /**
  * GET /api/auth/app-session — ouvre l'application avec la session du compte connecté.
  *
- * L'application (chainscore-app) est sur un autre domaine : elle ne voit pas les cookies d'ici.
+ * L'application (mychainscore) est sur un autre domaine : elle ne voit pas les cookies d'ici.
  * Le jeton d'accès lui est transmis dans le fragment d'URL, comme le fait déjà /auth/callback.
  *
  *   (sans paramètre)   arrivée après connexion
@@ -25,7 +25,7 @@ import { LANG_COOKIE, cleanLang } from "@/lib/lang-rules";
 import { hasAccess, isAdminAccount, readSubscription } from "@/lib/access";
 import { stripe, syncSubscription } from "@/lib/stripe-admin";
 
-const MAIN_APP_URL = (process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://chainscore-app.vercel.app").replace(/\/+$/, "");
+const MAIN_APP_URL = (process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://mychainscore.vercel.app").replace(/\/+$/, "");
 const MIN_REMAINING_S = 15 * 60; // en dessous, on renouvelle le jeton avant de le transmettre
 
 function redirectTo(url: string) {

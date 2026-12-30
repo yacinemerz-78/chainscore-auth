@@ -11,7 +11,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 
-const MAIN_APP_URL = (process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://chainscore-app.vercel.app").replace(/\/+$/, "");
+const MAIN_APP_URL = (process.env.NEXT_PUBLIC_MAIN_APP_URL ?? "https://mychainscore.vercel.app").replace(/\/+$/, "");
 
 export async function GET(request: NextRequest) {
   const dest = request.headers.get("sec-fetch-dest");
